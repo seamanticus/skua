@@ -192,13 +192,14 @@ func (w *IMAPWorker) handleMessage(msg types.WorkerMessage) error {
 
 		c, err := w.connect()
 		if err != nil {
-			if errors.Is(err, types.ErrAuth) {
-				// the generic ConnError below would start the retry loop
-				w.worker.PostMessage(&types.ConnError{Error: err}, nil)
-				return types.ErrNoop
-			}
-			w.observer.EmitIfNotConnected()
-			return err
+			// One ConnError with the real cause, answering this Connect so
+			// that a :connect callback still runs. The account retries
+			// unless err is types.ErrAuth.
+			w.worker.PostMessage(&types.ConnError{
+				Message: types.RespondTo(msg),
+				Error:   err,
+			}, nil)
+			return types.ErrNoop
 		}
 
 		w.newClient(c)

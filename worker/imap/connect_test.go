@@ -9,7 +9,9 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/seamanticus/aerc/lib/auth"
 	"github.com/seamanticus/aerc/worker/types"
@@ -50,5 +52,44 @@ func TestAuthError(t *testing.T) {
 				t.Errorf("authError(%v) lost the original error", v.err)
 			}
 		})
+	}
+}
+
+// A failed Connect reports one ConnError carrying the real cause, in
+// response to the Connect, and no generic observer error.
+func TestConnectFailureReportedOnce(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Skipf("cannot listen on loopback: %v", err)
+	}
+	addr := ln.Addr().String()
+	_ = ln.Close() // nothing listens: the dial is refused
+
+	messages := make(chan types.WorkerMessage, 8)
+	b, err := NewIMAPWorker(types.NewWorker("imap", messages))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := b.(*IMAPWorker)
+	w.config.url = &url.URL{Scheme: "imap+insecure", Host: addr}
+	w.config.connection_timeout = 5 * time.Second
+	connect := &types.Connect{}
+	if err := w.handleMessage(connect); !errors.Is(err, types.ErrNoop) {
+		t.Fatalf("handleMessage = %v, want ErrNoop", err)
+	}
+	close(messages)
+	var got []types.WorkerMessage
+	for m := range messages {
+		got = append(got, m)
+	}
+	if len(got) != 1 {
+		t.Fatalf("%d messages, want 1: %v", len(got), got)
+	}
+	ce, ok := got[0].(*types.ConnError)
+	if !ok || ce.InResponseTo() != connect {
+		t.Fatalf("got %#v, want a ConnError answering the Connect", got[0])
+	}
+	if !strings.Contains(ce.Error.Error(), "refused") {
+		t.Errorf("error %q does not carry the cause", ce.Error)
 	}
 }
