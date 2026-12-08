@@ -202,7 +202,8 @@ func TestExchanges(t *testing.T) {
 			steps: []step{{"UIDL", "+OK\r\n1 abc\r\n2 ..x\r\n.\r\n", false}},
 			run: func(ctx context.Context, c *Client) error {
 				msgs, err := c.Uidl(ctx)
-				want := []Message{{1, "abc"}, {2, ".x"}}
+				// Dot-stuffing applies at line start only; a UID's dots are kept.
+				want := []Message{{1, "abc"}, {2, "..x"}}
 				if err == nil && !slices.Equal(msgs, want) {
 					return errors.New("wrong UIDL list")
 				}
