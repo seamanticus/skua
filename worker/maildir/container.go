@@ -89,6 +89,32 @@ func (c *Container) SaveHeaderCache(d maildir.Dir, listing []models.UID) {
 	c.hcache.save(c.folderKey(d), live)
 }
 
+// ForgetHeaderCache drops the cached headers of a removed folder.
+func (c *Container) ForgetHeaderCache(d maildir.Dir) {
+	if c.hcache != nil {
+		c.hcache.forget(c.folderKey(d))
+	}
+}
+
+// PruneHeaderCache drops the cached headers of folders that no longer exist,
+// e.g. renamed or removed by another program.
+func (c *Container) PruneHeaderCache() {
+	if c.hcache == nil {
+		return
+	}
+	dirs, err := c.Store.FolderMap()
+	if err != nil {
+		return
+	}
+	keep := make(map[string]struct{}, len(dirs)+1)
+	for _, d := range dirs {
+		keep[c.folderKey(d)] = struct{}{}
+	}
+	// FolderMap leaves out the maildir++ INBOX, the root.
+	keep[c.folderKey(c.Store.Dir("INBOX"))] = struct{}{}
+	c.hcache.prune(keep)
+}
+
 // SyncNewMail adds emails from new to cur, tracking them
 func (c *Container) SyncNewMail(dir maildir.Dir) error {
 	unseen, err := dir.Unseen()

@@ -1436,3 +1436,48 @@ func TestAccountFileName(t *testing.T) {
 		seen[f] = n
 	}
 }
+
+// Values of removed folders go: at once through aerc, at the next start
+// for folders removed or renamed by other programs.
+func TestHeaderCacheForgetFolders(t *testing.T) {
+	for _, pp := range []bool{false, true} {
+		root := t.TempDir()
+		c, err := NewContainer(root, pp)
+		if err != nil {
+			t.Fatal(err)
+		}
+		db, err := leveldb.OpenFile(filepath.Join(t.TempDir(), "db"), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hc := &headerCache{db: db}
+		c.hcache = hc
+		names := []string{"INBOX", "Kept", "Removed", "Gone"}
+		for _, n := range names {
+			d := c.Store.Dir(n)
+			if err := d.Init(); err != nil {
+				t.Fatal(err)
+			}
+			hc.put(c.folderKey(d), "k", hcRecord{Subject: n})
+			hc.save(c.folderKey(d), nil)
+		}
+		w := newTestWorker("hc", nil)
+		w.c = c
+		if err := w.handleRemoveDirectory(&types.RemoveDirectory{Directory: "Removed"}); err != nil {
+			t.Fatal(err)
+		}
+		// removed behind aerc's back
+		if err := os.RemoveAll(string(c.Store.Dir("Gone"))); err != nil {
+			t.Fatal(err)
+		}
+		c.PruneHeaderCache()
+		for _, n := range names {
+			_, err := db.Get([]byte(c.folderKey(c.Store.Dir(n))), nil)
+			present := err == nil
+			if want := n == "INBOX" || n == "Kept"; present != want {
+				t.Errorf("maildirpp=%v %s: cached %v, want %v", pp, n, present, want)
+			}
+		}
+		_ = hc.close()
+	}
+}

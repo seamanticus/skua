@@ -700,6 +700,7 @@ func (w *Worker) handleRemoveDirectory(msg *types.RemoveDirectory) error {
 			msg.Directory, err)
 		return err
 	}
+	w.c.ForgetHeaderCache(dir)
 	return nil
 }
 

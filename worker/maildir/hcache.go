@@ -294,6 +294,40 @@ func (hc *headerCache) saveLocked(live map[string]struct{}) {
 	hc.dirty = false
 }
 
+// forget deletes the value of folder.
+func (hc *headerCache) forget(folder string) {
+	hc.mu.Lock()
+	defer hc.mu.Unlock()
+	if hc.folder == folder {
+		hc.entries, hc.dirty = nil, false
+	}
+	if err := hc.db.Delete([]byte(folder), nil); err != nil {
+		log.Warnf("header cache: forgetting %s: %v", folder, err)
+	}
+}
+
+// prune deletes the values of the folders not in keep.
+func (hc *headerCache) prune(keep map[string]struct{}) {
+	hc.mu.Lock()
+	defer hc.mu.Unlock()
+	it := hc.db.NewIterator(nil, nil)
+	var stale []string
+	for it.Next() {
+		if _, ok := keep[string(it.Key())]; !ok {
+			stale = append(stale, string(it.Key()))
+		}
+	}
+	it.Release()
+	for _, folder := range stale {
+		if hc.folder == folder {
+			hc.entries, hc.dirty = nil, false
+		}
+		if err := hc.db.Delete([]byte(folder), nil); err != nil {
+			log.Warnf("header cache: pruning %s: %v", folder, err)
+		}
+	}
+}
+
 // close saves the folder in memory and closes the database.
 func (hc *headerCache) close() error {
 	hc.mu.Lock()
@@ -333,6 +367,11 @@ func (w *Worker) configureHeaderCache(conf *config.AccountConfig) error {
 		return nil
 	}
 	w.c.hcache = &headerCache{db: db, verify: verify}
+	// Walks the whole maildir: off the worker loop.
+	go func() {
+		defer log.PanicHandler()
+		w.c.PruneHeaderCache()
+	}()
 	w.worker.Debugf("header cache: %s", p)
 	return nil
 }
