@@ -521,6 +521,8 @@ func NewPartViewer(
 				filter = exec.Command("sh", "-c", f.Command)
 				log.Tracef("command %v", f.Command)
 			}
+		case config.FILTER_HEADERS:
+			// applies to the header block, see writeMailHeaders
 		}
 		if filter == nil {
 			continue

@@ -815,6 +815,8 @@ func (wizard *AccountWizard) discoverServices() {
 	case autoconfig.ProtocolJMAP:
 		wizard.sourceProtocol.Select(JMAP)
 		wizard.outgoingProtocol.Select(JMAP)
+	case autoconfig.ProtocolUnknown:
+		// nothing found, keep the selected protocols
 	}
 	wizard.sourceServer.Set("")
 	wizard.outgoingServer.Set("")
@@ -843,6 +845,8 @@ func (wizard *AccountWizard) autofill() {
 					wizard.sourceTransport.Select(SSL_TLS)
 				case autoconfig.EncryptionSTARTTLS:
 					wizard.sourceTransport.Select(STARTTLS)
+				case autoconfig.EncryptionUnknown, autoconfig.EncryptionInsecure:
+					// keep the transport the user selected
 				}
 			}
 		case JMAP:
@@ -871,6 +875,8 @@ func (wizard *AccountWizard) autofill() {
 					wizard.outgoingTransport.Select(SSL_TLS)
 				case autoconfig.EncryptionSTARTTLS:
 					wizard.outgoingTransport.Select(STARTTLS)
+				case autoconfig.EncryptionUnknown, autoconfig.EncryptionInsecure:
+					// keep the transport the user selected
 				}
 			}
 		case JMAP:

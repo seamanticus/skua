@@ -45,7 +45,8 @@ func (p *PGPInfo) DrawSignature(ctx *ui.Context) {
 		indicatorStyle = validStyle
 		indicatorText = "Authentic"
 		messageText = fmt.Sprintf("Signature from %s (%8X)", p.details.SignedBy, p.details.SignedByKeyId)
-	default:
+	case models.UnknownValidity, models.InvalidSignature,
+		models.UnsupportedMicalg, models.MicalgMismatch:
 		icon = p.uiConfig.IconInvalid
 		indicatorStyle = errorStyle
 		indicatorText = "Invalid signature!"

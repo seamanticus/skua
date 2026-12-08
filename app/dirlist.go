@@ -401,6 +401,16 @@ func (dirlist *DirectoryList) MouseEvent(localX int, localY int, event vaxis.Eve
 			dirlist.Next()
 		case vaxis.MouseWheelUp:
 			dirlist.Prev()
+		case vaxis.MouseMiddleButton,
+			vaxis.MouseRightButton,
+			vaxis.MouseNoButton,
+			vaxis.MouseWheelLeft,
+			vaxis.MouseWheelRight,
+			vaxis.MouseButton8,
+			vaxis.MouseButton9,
+			vaxis.MouseButton10,
+			vaxis.MouseButton11:
+			// not handled here
 		}
 	}
 }

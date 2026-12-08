@@ -50,8 +50,9 @@ func (w *inotifyWatcher) watch() {
 				Operation: FSRename,
 				Path:      ev.Name,
 			}
+		case fsnotify.Write, fsnotify.Chmod:
 		default:
-			continue
+			// several bits at once (Op is a bit set)
 		}
 	}
 }

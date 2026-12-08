@@ -195,6 +195,16 @@ func (ps *PartSwitcher) MouseEvent(localX int, localY int, event vaxis.Event) {
 	case vaxis.MouseWheelUp:
 		ps.PreviousPart()
 		ps.Invalidate()
+	case vaxis.MouseMiddleButton,
+		vaxis.MouseRightButton,
+		vaxis.MouseNoButton,
+		vaxis.MouseWheelLeft,
+		vaxis.MouseWheelRight,
+		vaxis.MouseButton8,
+		vaxis.MouseButton9,
+		vaxis.MouseButton10,
+		vaxis.MouseButton11:
+		// not handled here
 	}
 
 	if ps.parts[ps.selected].term != nil {

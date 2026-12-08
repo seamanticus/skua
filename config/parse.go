@@ -191,8 +191,12 @@ func setField(
 				panic(fmt.Sprintf("unsupported type %s", typePath(ft)))
 			}
 		}
-	default:
+	case reflect.Invalid, reflect.Uintptr, reflect.Complex64, reflect.Complex128,
+		reflect.Chan, reflect.Func, reflect.Interface, reflect.Map,
+		reflect.UnsafePointer:
 		panic(fmt.Sprintf("unsupported type %s", typePath(ft)))
+	default:
+		panic(fmt.Sprintf("invariant: unknown reflect.Kind %v", ft.Kind()))
 	}
 	return nil
 }

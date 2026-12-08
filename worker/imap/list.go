@@ -56,6 +56,8 @@ func (imapw *IMAPWorker) handleListDirectories(msg *types.ListDirectories) error
 			if after, ok := strings.CutPrefix(mbox.Name, "Labels/"); ok {
 				labels = append(labels, after)
 			}
+		case Unknown, Office365, Zoho, FastMail, iCloud:
+			// labels are folders only on GMail and Proton
 		}
 		for _, attr := range mbox.Attributes {
 			attr = strings.TrimPrefix(attr, "\\")

@@ -129,6 +129,7 @@ func (acct *AccountView) Configure() {
 		acct.Split(acct.SplitSize())
 	case config.SPLIT_VERTICAL:
 		acct.Vsplit(acct.SplitSize())
+	case config.SPLIT_NONE:
 	}
 }
 
@@ -736,6 +737,7 @@ func (acct *AccountView) updateSplitView(msg *models.MessageInfo) {
 			acct.Split(uiConf.MessageListSplit.Size)
 		case config.SPLIT_VERTICAL:
 			acct.Vsplit(uiConf.MessageListSplit.Size)
+		case config.SPLIT_NONE:
 		}
 		acct.splitLoaded = true
 	}
@@ -775,6 +777,8 @@ func (acct *AccountView) updateSplitView(msg *models.MessageInfo) {
 					} else {
 						acct.grid.AddChild(acct.split).At(0, 1)
 					}
+				case config.SPLIT_NONE:
+					// no split, nothing to place
 				}
 				// If the user wants to, start a timer to mark the message read
 				// if it stays in the message viewer longer than the requested
@@ -828,7 +832,7 @@ func (acct *AccountView) ToggleSidebar() {
 	case config.SPLIT_VERTICAL:
 		acct.splitDir = config.SPLIT_NONE
 		acct.Vsplit(acct.splitSize)
-	default:
+	case config.SPLIT_NONE:
 		acct.buildGrid()
 	}
 	ui.Invalidate()
