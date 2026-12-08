@@ -1058,7 +1058,11 @@ func runCheckMailCmd(command string, timeout, waitDelay time.Duration) error {
 	// gpg), not only sh, so none outlives the check.
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
-		return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
+		// A stopped member (e.g. by SIGTTIN after reading the terminal)
+		// only acts on SIGTERM once continued.
+		return errors.Join(
+			syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM),
+			syscall.Kill(-cmd.Process.Pid, syscall.SIGCONT))
 	}
 	// Bounds the wait for a child that ignores SIGTERM and keeps stdout open.
 	cmd.WaitDelay = waitDelay

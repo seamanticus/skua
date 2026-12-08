@@ -58,6 +58,11 @@ func TestRunCheckMailCmd(t *testing.T) {
 		// one-hour wait delay, only killing the process group lets the
 		// call return; a regression shows up as a test timeout.
 		{"timeout kills children", "sleep 3600 & sleep 3600", 200 * time.Millisecond, "timed out"},
+		// A stopped child acts on SIGTERM only once continued.
+		{
+			"timeout ends stopped children", "trap '' HUP; sleep 3600 & kill -STOP $!; wait",
+			200 * time.Millisecond, "timed out",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
