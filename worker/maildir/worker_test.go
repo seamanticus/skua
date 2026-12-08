@@ -47,18 +47,21 @@ func TestRunCheckMailCmd(t *testing.T) {
 	tests := []struct {
 		name    string
 		command string
+		timeout time.Duration
 		want    string // error substring, "" for success
 	}{
-		{"success", "true", ""},
-		{"exit status with stderr", "echo boom >&2; exit 3", "boom"},
+		// Generous: a loaded machine or -race must not turn these into
+		// timeouts.
+		{"success", "true", time.Minute, ""},
+		{"exit status with stderr", "echo boom >&2; exit 3", time.Minute, "boom"},
 		// A background child keeps stdout open after sh is killed. With a
 		// one-hour wait delay, only killing the process group lets the
 		// call return; a regression shows up as a test timeout.
-		{"timeout kills children", "sleep 3600 & sleep 3600", "timed out"},
+		{"timeout kills children", "sleep 3600 & sleep 3600", 200 * time.Millisecond, "timed out"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := runCheckMailCmd(tt.command, 200*time.Millisecond, time.Hour)
+			err := runCheckMailCmd(tt.command, tt.timeout, time.Hour)
 			switch {
 			case tt.want == "" && err != nil:
 				t.Fatalf("unexpected error: %v", err)
