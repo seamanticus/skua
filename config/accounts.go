@@ -34,7 +34,22 @@ type RemoteConfig struct {
 }
 
 func (c *RemoteConfig) parseValue() (*url.URL, error) {
-	return url.Parse(c.Value)
+	return ParseURLRedacted(c.Value)
+}
+
+// ParseURLRedacted is url.Parse with errors that never quote the URL, which
+// may hold a password.
+func ParseURLRedacted(s string) (*url.URL, error) {
+	u, err := url.Parse(s)
+	if ue, ok := errors.AsType[*url.Error](err); ok {
+		err = ue.Err
+		// An escape error quotes the bad sequence, part of the URL.
+		if _, ok := errors.AsType[url.EscapeError](err); ok {
+			err = errors.New("invalid URL escape")
+		}
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+	return u, err
 }
 
 func (c *RemoteConfig) ConnectionString() (string, error) {

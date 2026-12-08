@@ -166,6 +166,7 @@ func TestParsePop3Config(t *testing.T) {
 		{name: "no password", source: "pop3s://u@h", err: "password"},
 		{name: "no host", source: "pop3s://u:pw@", err: "host"},
 		{name: "path", source: "pop3s://u:pw@h/INBOX", err: "path"},
+		{name: "invalid URL", source: "pop3s://u:se%zzcret@h", err: "invalid URL"},
 		{
 			name: "bad timeout", source: "pop3s://u:pw@h",
 			params: map[string]string{"pop3-timeout": "0s"}, err: "pop3-timeout",
@@ -181,6 +182,10 @@ func TestParsePop3Config(t *testing.T) {
 			if tt.err != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.err) {
 					t.Fatalf("err = %v, want it to contain %q", err, tt.err)
+				}
+				// Errors reach the status line and the log.
+				if strings.Contains(err.Error(), "pw") || strings.Contains(err.Error(), "cret") {
+					t.Errorf("error %q shows the password", err)
 				}
 				return
 			}

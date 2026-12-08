@@ -5,12 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/auth"
 	"github.com/seamanticus/aerc/lib/pop3"
 	"github.com/seamanticus/aerc/lib/xdg"
@@ -121,7 +121,7 @@ func parsePop3Config(
 	source string, params map[string]string, checkMailTimeout time.Duration,
 ) (pop3Config, error) {
 	var c pop3Config
-	u, err := url.Parse(source)
+	u, err := config.ParseURLRedacted(source)
 	if err != nil {
 		return c, fmt.Errorf("pop3-source: %w", err)
 	}
