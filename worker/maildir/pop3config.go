@@ -106,6 +106,8 @@ type pop3Config struct {
 	user      string
 	password  string
 	retention serverRetention
+	// statePath is the UIDL state file, set by the worker.
+	statePath string
 }
 
 // parsePop3Config reads pop3-source, pop3-server-retention and pop3-timeout.

@@ -370,6 +370,7 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 		if err != nil {
 			return err
 		}
+		conf.statePath = xdg.StatePath("aerc", "pop3", msg.Config.Name+".uidl")
 		w.pop3 = &conf
 	}
 
@@ -996,13 +997,23 @@ func (w *Worker) msgHeadersFromUid(dir maildir.Dir, uid models.UID) (*models.Mes
 
 func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 	defer log.PanicHandler()
-	if msg.Command == "" {
+	if msg.Command == "" && w.pop3 == nil {
 		w.err(msg, fmt.Errorf("checkmail: no command specified"))
 		return
 	}
-	if err := runCheckMailCmd(msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
-		w.err(msg, err)
-		return
+	if w.pop3 != nil {
+		n, err := fetchPop3(context.Background(), *w.pop3, w.c.Store.Dir("INBOX"), time.Now())
+		if err != nil {
+			w.err(msg, fmt.Errorf("checkmail: %w", err))
+			return
+		}
+		log.Debugf("checkmail: %d new messages from POP3", n)
+	}
+	if msg.Command != "" {
+		if err := runCheckMailCmd(msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
+			w.err(msg, err)
+			return
+		}
 	}
 	dirs, err := w.c.Store.FolderMap()
 	if err != nil {

@@ -57,7 +57,7 @@ type Options struct {
 	// ServerName unless verification is disabled.
 	TLSConfig *tls.Config
 	// Timeout fails an operation when the connection stays idle this long
-	// (no byte read or written). Zero disables it.
+	// (no byte read or written); it also bounds connecting. Zero disables it.
 	Timeout time.Duration
 }
 
@@ -130,7 +130,7 @@ type Client struct {
 // Dial connects to addr (host:port), sets up TLS as opts.Security says and
 // reads the greeting.
 func Dial(ctx context.Context, addr string, opts Options) (*Client, error) {
-	var d net.Dialer
+	d := net.Dialer{Timeout: opts.Timeout}
 	conn, err := d.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return nil, fmt.Errorf("pop3: dial %s: %w", addr, err)

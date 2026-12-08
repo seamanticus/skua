@@ -16,17 +16,80 @@ command.
 The following maildir-specific options are available:
 
 *check-mail-cmd* = _<command>_
-	Command to run in conjunction with *check-mail* option.
+	Command to run in conjunction with *check-mail* option. When
+	*pop3-source* is also set, the command runs after the POP3 fetch.
 
 	Example:
 		check-mail-cmd = mbsync -a
 
 *check-mail-timeout* = _<duration>_
-	Timeout for the *check-mail-cmd*. The command will be stopped if it does
-	not complete in this interval and an error will be displayed. Increase from
-	the default if repeated errors occur
+	Timeout for the *check-mail-cmd*. The command and the processes it
+	started will be stopped if it does not complete in this interval and an
+	error will be displayed. Increase from the default if repeated errors
+	occur. Also the POP3 timeout when *pop3-timeout* is not set.
 
 	Default: 10s
+
+*pop3-source* = _<scheme>_://_<user>_[:_<password>_]@_<host>_[:_<port>_]
+	Fetch mail from a POP3 server into the _INBOX_ folder on every
+	*check-mail*, without an external program such as *mpop*(1). Messages
+	already fetched are remembered by their POP3 unique-id in
+	_$XDG_STATE_HOME/aerc/pop3/<account>.uidl_ and never fetched twice. A
+	message is written to disk before it is recorded, and recorded before it
+	is deleted from the server, so an interrupted fetch loses nothing.
+
+	_scheme_ is one of:
+
+	_pop3s_
+		TLS (default port 995).
+
+	_pop3_
+		STARTTLS (default port 110). The fetch fails if the server does
+		not offer it.
+
+	_pop3+insecure_
+		No encryption (default port 110). The password is sent in clear
+		text: only use it on loopback or a trusted network.
+
+	Append _+plain_ (SASL PLAIN) or _+user_ (USER/PASS) to the scheme to
+	choose the login method, e.g. _pop3s+user://_. Without it, PLAIN is used
+	when the server offers it, USER/PASS otherwise. OAuth2 is not supported.
+	The server must support the UIDL command.
+
+	The user name must be URL encoded (_@_ becomes _%40_). Example:
+
+	```
+	pop3-source = pop3s://me%40example.com@pop.example.com
+	pop3-cred-cmd = pass email/me@example.com
+	pop3-server-retention = 30d
+	```
+
+*pop3-cred-cmd* = _<command>_
+	Command run with _sh -c_ to get the password for *pop3-source*. It runs
+	once, when aerc loads _accounts.conf_, so *check-mail* never prompts for
+	a passphrase. A password in *pop3-source* takes precedence.
+
+*pop3-server-retention* = _keep_|_delete_|_<N>d_
+	What happens to fetched messages on the POP3 server:
+
+	_keep_
+		Leave them on the server.
+
+	_delete_
+		Delete them once they are fetched.
+
+	_<N>d_
+		Delete them _N_ days (1 to 36500) after aerc first fetched them,
+		e.g. _30d_.
+
+	Default: _keep_
+
+*pop3-timeout* = _<duration>_
+	Fail a POP3 fetch when the server sends nothing for this long, and
+	bound connecting to it. A slow but progressing download is not
+	interrupted. See https://pkg.go.dev/time#ParseDuration.
+
+	Default: the value of *check-mail-timeout*
 
 *source* = _maildir_|_maildirpp_://_<path>_
 	The *source* indicates the path to the directory containing your maildirs

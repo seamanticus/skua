@@ -1,0 +1,320 @@
+package maildir
+
+import (
+	"bufio"
+	"context"
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/emersion/go-maildir"
+	"github.com/emersion/go-sasl"
+
+	"github.com/seamanticus/aerc/lib/pop3"
+)
+
+// fetchPop3 delivers the messages of the POP3 maildrop that were not fetched
+// before into inbox and applies the server retention. It returns the number
+// of messages delivered.
+func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time.Time) (int, error) {
+	if err := inbox.Init(); err != nil {
+		return 0, fmt.Errorf("pop3: inbox: %w", err)
+	}
+	// Locked before connecting: a second aerc must not fetch the same
+	// messages concurrently.
+	state, err := openUidlState(conf.statePath)
+	if err != nil {
+		return 0, err
+	}
+	defer state.close()
+	c, err := pop3.Dial(ctx, conf.addr, conf.options)
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = c.Close() }()
+	if err := login(ctx, c, conf); err != nil {
+		return 0, err
+	}
+	return syncPop3(ctx, c, state, conf.retention, inbox, now)
+}
+
+func login(ctx context.Context, c *pop3.Client, conf pop3Config) error {
+	method := conf.login
+	if method == loginAuto {
+		caps, err := c.Capa(ctx)
+		if err != nil {
+			return err
+		}
+		method = loginUser
+		if caps.SASL("PLAIN") {
+			method = loginPlain
+		}
+	}
+	switch method {
+	case loginPlain:
+		return c.Auth(ctx, sasl.NewPlainClient("", conf.user, conf.password))
+	case loginUser:
+		return c.User(ctx, conf.user, conf.password)
+	case loginAuto:
+		panic("invariant: loginAuto resolved above")
+	default:
+		panic("invariant: unknown loginMethod")
+	}
+}
+
+// syncPop3 follows mpop's order so that a crash never loses a message and
+// never fetches it twice: deliver, record the UIDL, then DELE, which the
+// server only applies on QUIT.
+func syncPop3(
+	ctx context.Context, c *pop3.Client, state *uidlState,
+	retention serverRetention, inbox maildir.Dir, now time.Time,
+) (int, error) {
+	msgs, err := c.Uidl(ctx)
+	if _, ok := errors.AsType[*pop3.ServerError](err); ok {
+		return 0, fmt.Errorf("pop3: server does not support UIDL, which is required: %w", err)
+	}
+	if err != nil {
+		return 0, err
+	}
+	delivered := 0
+	listed := make(map[string]struct{}, len(msgs))
+	for _, m := range msgs {
+		listed[m.UID] = struct{}{}
+		firstSeen, ok := state.seen[m.UID]
+		if !ok {
+			err := deliver(inbox, func(w io.Writer) error {
+				return c.Retr(ctx, m.Number, w)
+			})
+			if err != nil {
+				return delivered, fmt.Errorf("pop3: message %s: %w", m.UID, err)
+			}
+			if err := state.record(m.UID, now); err != nil {
+				return delivered, err
+			}
+			firstSeen = now
+			delivered++
+		}
+		if expired(retention, firstSeen, now) {
+			if err := c.Dele(ctx, m.Number); err != nil {
+				return delivered, err
+			}
+		}
+	}
+	if err := state.prune(listed); err != nil {
+		return delivered, err
+	}
+	return delivered, c.Quit(ctx)
+}
+
+// expired reports whether a message first seen at firstSeen is deleted
+// from the server at now.
+func expired(r serverRetention, firstSeen, now time.Time) bool {
+	return r.Match(
+		func() bool { return false },
+		func() bool { return true },
+		func(days int) bool {
+			return now.Sub(firstSeen) >= time.Duration(days)*24*time.Hour
+		})
+}
+
+// deliver writes a message into inbox/tmp, syncs it to disk and only then
+// moves it into inbox/new, so new/ never holds a partial message.
+func deliver(inbox maildir.Dir, write func(io.Writer) error) error {
+	host, err := os.Hostname()
+	if err != nil {
+		host = "localhost"
+	}
+	// Maildir names are time.unique.host; '/' and ':' are escaped in host.
+	host = strings.NewReplacer("/", `\057`, ":", `\072`).Replace(host)
+	name := fmt.Sprintf("%d.R%s.%s", time.Now().Unix(), rand.Text(), host)
+	tmp := filepath.Join(string(inbox), "tmp", name)
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	bw := bufio.NewWriter(f)
+	err = write(bw)
+	if err == nil {
+		err = bw.Flush()
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	newDir := filepath.Join(string(inbox), "new")
+	if err := os.Rename(tmp, filepath.Join(newDir, name)); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return syncDir(newDir)
+}
+
+func syncDir(dir string) error {
+	d, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	err = d.Sync()
+	if cerr := d.Close(); err == nil {
+		err = cerr
+	}
+	return err
+}
+
+// uidlState is the list of UIDLs already delivered, with the time each was
+// first seen, in a text file of "<unix seconds> <uidl>" lines. Deliveries
+// are appended and synced one by one; prune rewrites the file atomically.
+type uidlState struct {
+	path string
+	seen map[string]time.Time
+	file *os.File
+	lock *os.File
+}
+
+func openUidlState(path string) (*uidlState, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, fmt.Errorf("pop3 state: %w", err)
+	}
+	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, fmt.Errorf("pop3 state: %w", err)
+	}
+	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		_ = lock.Close()
+		if errors.Is(err, syscall.EWOULDBLOCK) {
+			return nil, errors.New("pop3: another fetch for this account is running")
+		}
+		return nil, fmt.Errorf("pop3 state: lock: %w", err)
+	}
+	s := &uidlState{path: path, seen: make(map[string]time.Time), lock: lock}
+	if err := s.load(); err != nil {
+		s.close()
+		return nil, err
+	}
+	if s.file, err = os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err != nil {
+		s.close()
+		return nil, fmt.Errorf("pop3 state: %w", err)
+	}
+	return s, nil
+}
+
+func (s *uidlState) load() error {
+	f, err := os.Open(s.path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	sc := bufio.NewScanner(f)
+	for n := 1; sc.Scan(); n++ {
+		unix, uid, ok := parseStateLine(sc.Text())
+		if !ok {
+			// Refuse rather than fetch every message again.
+			return fmt.Errorf("pop3 state: %s:%d: malformed line", s.path, n)
+		}
+		s.seen[uid] = time.Unix(unix, 0)
+	}
+	if err := sc.Err(); err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	return nil
+}
+
+func parseStateLine(line string) (int64, string, bool) {
+	ts, uid, ok := strings.Cut(line, " ")
+	if !ok || uid == "" || strings.ContainsAny(uid, " \t") {
+		return 0, "", false
+	}
+	unix, err := strconv.ParseInt(ts, 10, 64)
+	if err != nil {
+		return 0, "", false
+	}
+	return unix, uid, true
+}
+
+func (s *uidlState) record(uid string, t time.Time) error {
+	if _, err := fmt.Fprintf(s.file, "%d %s\n", t.Unix(), uid); err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	if err := s.file.Sync(); err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	s.seen[uid] = t
+	return nil
+}
+
+// prune forgets the UIDLs the server no longer lists.
+func (s *uidlState) prune(listed map[string]struct{}) error {
+	changed := false
+	for uid := range s.seen {
+		if _, ok := listed[uid]; !ok {
+			delete(s.seen, uid)
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	tmp := s.path + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	if err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	bw := bufio.NewWriter(f)
+	for _, uid := range slices.Sorted(maps.Keys(s.seen)) {
+		_, err = fmt.Fprintf(bw, "%d %s\n", s.seen[uid].Unix(), uid)
+		if err != nil {
+			break
+		}
+	}
+	if err == nil {
+		err = bw.Flush()
+	}
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(tmp, s.path)
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	if err := syncDir(filepath.Dir(s.path)); err != nil {
+		return err
+	}
+	// The append handle still refers to the replaced file.
+	_ = s.file.Close()
+	if s.file, err = os.OpenFile(s.path, os.O_WRONLY|os.O_APPEND, 0o600); err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	return nil
+}
+
+// close releases the lock.
+func (s *uidlState) close() {
+	if s.file != nil {
+		_ = s.file.Close()
+	}
+	_ = s.lock.Close()
+}

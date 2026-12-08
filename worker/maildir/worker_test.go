@@ -1,10 +1,20 @@
 package maildir
 
 import (
+	"bufio"
+	"fmt"
 	"maps"
+	"net"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
+
+	"github.com/emersion/go-maildir"
 
 	"github.com/seamanticus/aerc/lib/pop3"
 	"github.com/seamanticus/aerc/worker/types"
@@ -162,5 +172,295 @@ func TestParsePop3Config(t *testing.T) {
 				t.Errorf("got %+v", c)
 			}
 		})
+	}
+}
+
+type fakeMsg struct {
+	uid  string
+	body string
+}
+
+// fakeMaildrop is a POP3 server holding msgs. DELE takes effect on QUIT,
+// as in RFC 1939. Setting failRetr makes RETR of that number drop the
+// connection after half the message.
+type fakeMaildrop struct {
+	msgs     []fakeMsg
+	failRetr int
+	deleted  []string // UIDLs removed by QUIT
+}
+
+func (m *fakeMaildrop) serve(conn net.Conn) {
+	defer func() { _ = conn.Close() }()
+	br := bufio.NewReader(conn)
+	write := func(s string) { _, _ = conn.Write([]byte(s)) }
+	marked := map[int]bool{}
+	write("+OK ready\r\n")
+	for {
+		line, err := br.ReadString('\n')
+		if err != nil {
+			return
+		}
+		f := strings.Fields(line)
+		n := 0
+		if len(f) > 1 {
+			n, _ = strconv.Atoi(f[1])
+		}
+		switch f[0] {
+		case "UIDL":
+			var b strings.Builder
+			b.WriteString("+OK\r\n")
+			for i, msg := range m.msgs {
+				fmt.Fprintf(&b, "%d %s\r\n", i+1, msg.uid)
+			}
+			write(b.String() + ".\r\n")
+		case "RETR":
+			body := strings.ReplaceAll(m.msgs[n-1].body, "\n", "\r\n")
+			if n == m.failRetr {
+				write("+OK\r\n" + body[:len(body)/2])
+				return
+			}
+			write("+OK\r\n" + body + ".\r\n")
+		case "DELE":
+			marked[n] = true
+			write("+OK\r\n")
+		case "QUIT":
+			var kept []fakeMsg
+			for i, msg := range m.msgs {
+				if marked[i+1] {
+					m.deleted = append(m.deleted, msg.uid)
+				} else {
+					kept = append(kept, msg)
+				}
+			}
+			m.msgs = kept
+			write("+OK bye\r\n")
+			return
+		default:
+			write("-ERR unknown\r\n")
+		}
+	}
+}
+
+// runSync runs one fetch session against m and returns the number of
+// messages delivered.
+func runSync(
+	t *testing.T, m *fakeMaildrop, statePath string, inbox maildir.Dir,
+	r serverRetention, now time.Time,
+) (int, error) {
+	t.Helper()
+	srv, cli := net.Pipe()
+	var wg sync.WaitGroup
+	wg.Go(func() { m.serve(srv) })
+	defer wg.Wait()
+	c, err := pop3.NewClient(t.Context(), cli, pop3.Options{Security: pop3.SecurityNone})
+	if err != nil {
+		return 0, err
+	}
+	defer func() { _ = c.Close() }()
+	state, err := openUidlState(statePath)
+	if err != nil {
+		return 0, err
+	}
+	defer state.close()
+	return syncPop3(t.Context(), c, state, r, inbox, now)
+}
+
+func newInbox(t *testing.T) maildir.Dir {
+	t.Helper()
+	inbox := maildir.Dir(filepath.Join(t.TempDir(), "INBOX"))
+	if err := inbox.Init(); err != nil {
+		t.Fatal(err)
+	}
+	return inbox
+}
+
+func dirEntries(t *testing.T, dir string) []string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	return names
+}
+
+func newBodies(t *testing.T, inbox maildir.Dir) []string {
+	t.Helper()
+	var bodies []string
+	for _, name := range dirEntries(t, filepath.Join(string(inbox), "new")) {
+		b, err := os.ReadFile(filepath.Join(string(inbox), "new", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		bodies = append(bodies, string(b))
+	}
+	slices.Sort(bodies)
+	return bodies
+}
+
+var (
+	msgA = fakeMsg{"uid-a", "Subject: a\n\nfirst\n"}
+	msgB = fakeMsg{"uid-b", "Subject: b\n\nsecond\n"}
+)
+
+func TestSyncPop3(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	day := 24 * time.Hour
+	week, _ := keepDays(7)
+	tests := []struct {
+		name string
+		// state is the initial state file content.
+		state     string
+		retention serverRetention
+		delivered int
+		bodies    []string
+		deleted   []string
+		// wantState is the state file content afterwards.
+		wantState string
+	}{
+		{
+			name:      "keep delivers new messages once",
+			state:     fmt.Sprintf("%d uid-a\n", now.Unix()),
+			delivered: 1,
+			bodies:    []string{msgB.body},
+			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Unix(), now.Unix()),
+		},
+		{
+			name:      "delete removes every message",
+			retention: deleteRetention(),
+			delivered: 2,
+			bodies:    []string{msgA.body, msgB.body},
+			deleted:   []string{"uid-a", "uid-b"},
+			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Unix(), now.Unix()),
+		},
+		{
+			name:      "days deletes only expired messages",
+			state:     fmt.Sprintf("%d uid-a\n", now.Add(-7*day).Unix()),
+			retention: week,
+			delivered: 1,
+			bodies:    []string{msgB.body},
+			deleted:   []string{"uid-a"},
+			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Add(-7*day).Unix(), now.Unix()),
+		},
+		{
+			name:      "uidls gone from the server are forgotten",
+			state:     fmt.Sprintf("1 gone\n%d uid-a\n%d uid-b\n", now.Unix(), now.Unix()),
+			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Unix(), now.Unix()),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inbox := newInbox(t)
+			statePath := filepath.Join(t.TempDir(), "acct.uidl")
+			if err := os.WriteFile(statePath, []byte(tt.state), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			m := &fakeMaildrop{msgs: []fakeMsg{msgA, msgB}}
+			n, err := runSync(t, m, statePath, inbox, tt.retention, now)
+			if err != nil {
+				t.Fatalf("syncPop3: %v", err)
+			}
+			if n != tt.delivered {
+				t.Errorf("delivered %d, want %d", n, tt.delivered)
+			}
+			if got := newBodies(t, inbox); !slices.Equal(got, tt.bodies) {
+				t.Errorf("new/ = %q, want %q", got, tt.bodies)
+			}
+			if !slices.Equal(m.deleted, tt.deleted) {
+				t.Errorf("deleted %q, want %q", m.deleted, tt.deleted)
+			}
+			if got, _ := os.ReadFile(statePath); string(got) != tt.wantState {
+				t.Errorf("state = %q, want %q", got, tt.wantState)
+			}
+			// A second session fetches nothing new.
+			if n, err := runSync(t, m, statePath, inbox, tt.retention, now); err != nil || n != 0 {
+				t.Errorf("second session: delivered %d, err %v", n, err)
+			}
+		})
+	}
+}
+
+func TestSyncPop3InterruptedRetr(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	inbox := newInbox(t)
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	m := &fakeMaildrop{msgs: []fakeMsg{msgA, msgB}, failRetr: 2}
+	n, err := runSync(t, m, statePath, inbox, deleteRetention(), now)
+	if err == nil || n != 1 {
+		t.Fatalf("delivered %d, err %v; want 1 and an error", n, err)
+	}
+	if got := newBodies(t, inbox); !slices.Equal(got, []string{msgA.body}) {
+		t.Errorf("new/ = %q, want only the first message", got)
+	}
+	if tmp := dirEntries(t, filepath.Join(string(inbox), "tmp")); len(tmp) != 0 {
+		t.Errorf("tmp/ not cleaned: %q", tmp)
+	}
+	// No QUIT, so the DELE of the first message was not applied.
+	if len(m.deleted) != 0 {
+		t.Errorf("deleted %q without QUIT", m.deleted)
+	}
+	m.failRetr = 0
+	n, err = runSync(t, m, statePath, inbox, deleteRetention(), now)
+	if err != nil || n != 1 {
+		t.Fatalf("retry: delivered %d, err %v; want 1", n, err)
+	}
+	if got := newBodies(t, inbox); len(got) != 2 {
+		t.Errorf("after retry new/ has %d messages, want 2", len(got))
+	}
+}
+
+func TestUidlStateLock(t *testing.T) {
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	first, err := openUidlState(statePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := openUidlState(statePath); err == nil {
+		t.Fatal("second open succeeded while locked")
+	}
+	first.close()
+	second, err := openUidlState(statePath)
+	if err != nil {
+		t.Fatalf("open after close: %v", err)
+	}
+	second.close()
+}
+
+func TestUidlStateMalformed(t *testing.T) {
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	for _, content := range []string{"x uid\n", "1\n", "1 \n", "1 a b\n"} {
+		if err := os.WriteFile(statePath, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if s, err := openUidlState(statePath); err == nil {
+			s.close()
+			t.Errorf("state %q accepted", content)
+		}
+	}
+}
+
+// evidence: witnesses
+func TestExpired(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	day := 24 * time.Hour
+	week, _ := keepDays(7)
+	tests := []struct {
+		r         serverRetention
+		firstSeen time.Time
+		want      bool
+	}{
+		{serverRetention{}, now.Add(-1000 * day), false},
+		{deleteRetention(), now, true},
+		{week, now.Add(-7*day + time.Second), false},
+		{week, now.Add(-7 * day), true},
+		{week, now.Add(day), false},
+	}
+	for _, tt := range tests {
+		if got := expired(tt.r, tt.firstSeen, now); got != tt.want {
+			t.Errorf("expired(%v, %v) = %v, want %v", tt.r, now.Sub(tt.firstSeen), got, tt.want)
+		}
 	}
 }
