@@ -91,6 +91,11 @@ func PushStatus(text string, expiry time.Duration) *StatusMessage {
 	return aerc.PushStatus(text, expiry)
 }
 
+func PushSticky(text string, expiry time.Duration) *StatusMessage {
+	return aerc.PushSticky(text, expiry)
+}
+func RemoveStatus(msg *StatusMessage) { aerc.RemoveStatus(msg) }
+
 func RegisterChoices(choices []Choice)         { aerc.RegisterChoices(choices) }
 func RegisterPrompt(prompt string, cmd string) { aerc.RegisterPrompt(prompt, cmd) }
 

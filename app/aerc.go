@@ -708,6 +708,14 @@ func (aerc *Aerc) PushStatus(text string, expiry time.Duration) *StatusMessage {
 	return aerc.statusline.Push(text, expiry)
 }
 
+func (aerc *Aerc) PushSticky(text string, expiry time.Duration) *StatusMessage {
+	return aerc.statusline.PushSticky(text, expiry)
+}
+
+func (aerc *Aerc) RemoveStatus(msg *StatusMessage) {
+	aerc.statusline.Remove(msg)
+}
+
 func (aerc *Aerc) PushError(text string) *StatusMessage {
 	return aerc.statusline.PushError(text)
 }

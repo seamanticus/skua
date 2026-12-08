@@ -83,7 +83,12 @@ func (l OAuth2Login) Execute(args []string) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 		defer cancel()
 
-		tok, err := l.login(ctx, o, u)
+		var shown *app.StatusMessage
+		tok, err := l.login(ctx, o, u, &shown)
+		// The code or the "waiting" message is obsolete once login ends.
+		if shown != nil {
+			app.RemoveStatus(shown)
+		}
 		if err == nil {
 			err = store.Store(tok)
 		}
@@ -107,18 +112,19 @@ func (l OAuth2Login) Execute(args []string) error {
 }
 
 func (l OAuth2Login) login(
-	ctx context.Context, o *oauth2.Config, u *url.URL,
+	ctx context.Context, o *oauth2.Config, u *url.URL, shown **app.StatusMessage,
 ) (*oauth2.Token, error) {
 	if l.Device {
 		return auth.DeviceLogin(ctx, o, func(uri, code string) {
 			msg := fmt.Sprintf("oauth2-login: open %s and enter code %s", uri, code)
 			log.Infof("%s", msg)
-			app.PushStatus(msg, 15*time.Minute)
+			// Sticky: the user needs the code while typing elsewhere.
+			*shown = app.PushSticky(msg, 15*time.Minute)
 		})
 	}
 	return auth.BrowserLogin(ctx, o, auth.LoginHint(u), func(authURL string) error {
 		log.Infof("oauth2-login: opening %s", authURL)
-		app.PushStatus("oauth2-login: waiting for authorization in web browser", 15*time.Minute)
+		*shown = app.PushStatus("oauth2-login: waiting for authorization in web browser", 15*time.Minute)
 		return lib.XDGOpenMime(authURL, "x-scheme-handler/https", "")
 	})
 }

@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"slices"
 	"sync"
 	"time"
 
@@ -25,6 +26,9 @@ type StatusLine struct {
 type StatusMessage struct {
 	style   vaxis.Style
 	message string
+	// sticky messages survive Expire (a key press) and leave only by
+	// expiry or Remove.
+	sticky bool
 }
 
 func (status *StatusLine) Invalidate() {
@@ -103,27 +107,24 @@ func (status *StatusLine) Clear() {
 }
 
 func (status *StatusLine) Push(text string, expiry time.Duration) *StatusMessage {
+	return status.push(text, expiry, false)
+}
+
+func (status *StatusLine) push(text string, expiry time.Duration, sticky bool) *StatusMessage {
 	status.Lock()
 	defer status.Unlock()
 	log.Debugf(text)
 	msg := &StatusMessage{
 		style:   status.uiConfig().GetStyle(config.STYLE_STATUSLINE_DEFAULT),
 		message: text,
+		sticky:  sticky,
 	}
 	status.stack = append(status.stack, msg)
 	go func() {
 		defer log.PanicHandler()
 
 		time.Sleep(expiry)
-		status.Lock()
-		defer status.Unlock()
-		for i, m := range status.stack {
-			if m == msg {
-				status.stack = append(status.stack[:i], status.stack[i+1:]...)
-				break
-			}
-		}
-		status.Invalidate()
+		status.Remove(msg)
 	}()
 	status.Invalidate()
 	return msg
@@ -150,10 +151,25 @@ func (status *StatusLine) PushSuccess(text string) *StatusMessage {
 	return msg
 }
 
+// PushSticky shows text until Remove or expiry, whatever keys are pressed:
+// for information the user must read and act on, such as a login code.
+func (status *StatusLine) PushSticky(text string, expiry time.Duration) *StatusMessage {
+	return status.push(text, expiry, true)
+}
+
+// Remove takes msg off the status line, e.g. once what it announced is over.
+func (status *StatusLine) Remove(msg *StatusMessage) {
+	status.Lock()
+	defer status.Unlock()
+	status.stack = slices.DeleteFunc(status.stack, func(m *StatusMessage) bool { return m == msg })
+	status.Invalidate()
+}
+
+// Expire drops every message but the sticky ones.
 func (status *StatusLine) Expire() {
 	status.Lock()
 	defer status.Unlock()
-	status.stack = nil
+	status.stack = slices.DeleteFunc(status.stack, func(m *StatusMessage) bool { return !m.sticky })
 }
 
 func (status *StatusLine) uiConfig() *config.UIConfig {
