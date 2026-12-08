@@ -186,6 +186,8 @@ type fakeMsg struct {
 type fakeMaildrop struct {
 	msgs     []fakeMsg
 	failRetr int
+	// failQuit drops the connection instead of answering QUIT.
+	failQuit bool
 	deleted  []string // UIDLs removed by QUIT
 }
 
@@ -224,6 +226,9 @@ func (m *fakeMaildrop) serve(conn net.Conn) {
 			marked[n] = true
 			write("+OK\r\n")
 		case "QUIT":
+			if m.failQuit {
+				return
+			}
 			var kept []fakeMsg
 			for i, msg := range m.msgs {
 				if marked[i+1] {
@@ -352,7 +357,7 @@ func TestSyncPop3(t *testing.T) {
 			delivered: 2,
 			bodies:    []string{msgA.body, msgB.body},
 			deleted:   []string{"uid-a", "uid-b"},
-			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Unix(), now.Unix()),
+			wantState: "",
 		},
 		{
 			name:      "days deletes only expired messages",
@@ -361,7 +366,7 @@ func TestSyncPop3(t *testing.T) {
 			delivered: 1,
 			bodies:    []string{msgB.body},
 			deleted:   []string{"uid-a"},
-			wantState: fmt.Sprintf("%d uid-a\n%d uid-b\n", now.Add(-7*day).Unix(), now.Unix()),
+			wantState: fmt.Sprintf("%d uid-b\n", now.Unix()),
 		},
 		{
 			name:      "uidls gone from the server are forgotten",
@@ -543,5 +548,45 @@ func TestUidlStateTornLastLine(t *testing.T) {
 				t.Errorf("after record seen = %q, want %q", got, want)
 			}
 		})
+	}
+}
+
+// A server may reuse the unique-id of a deleted message (RFC 1939).
+func TestSyncPop3ReusedUID(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	inbox := newInbox(t)
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	m := &fakeMaildrop{msgs: []fakeMsg{msgA}}
+	if _, err := runSync(t, m, statePath, inbox, deleteRetention(), now); err != nil {
+		t.Fatal(err)
+	}
+	reused := fakeMsg{"uid-a", "Subject: new\n\nreused id\n"}
+	m.msgs = []fakeMsg{reused}
+	n, err := runSync(t, m, statePath, inbox, deleteRetention(), now)
+	if err != nil || n != 1 {
+		t.Fatalf("delivered %d, err %v; want the new message", n, err)
+	}
+	if got := newBodies(t, inbox); !slices.Contains(got, reused.body) {
+		t.Errorf("new/ = %q, missing the message with the reused id", got)
+	}
+}
+
+// When QUIT fails the DELEs are not applied and the ids are already
+// forgotten: the messages are fetched again, never lost.
+func TestSyncPop3QuitFails(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	inbox := newInbox(t)
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	m := &fakeMaildrop{msgs: []fakeMsg{msgA}, failQuit: true}
+	if n, err := runSync(t, m, statePath, inbox, deleteRetention(), now); err == nil || n != 1 {
+		t.Fatalf("delivered %d, err %v; want 1 and an error", n, err)
+	}
+	if len(m.msgs) != 1 || len(m.deleted) != 0 {
+		t.Fatalf("server applied DELE without QUIT")
+	}
+	m.failQuit = false
+	n, err := runSync(t, m, statePath, inbox, deleteRetention(), now)
+	if err != nil || n != 1 || len(m.msgs) != 0 {
+		t.Fatalf("retry: delivered %d, err %v, left %d; want 1, nil, 0", n, err, len(m.msgs))
 	}
 }

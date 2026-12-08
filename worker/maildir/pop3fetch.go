@@ -116,9 +116,16 @@ func syncPop3(
 			if err := c.Dele(ctx, m.Number); err != nil {
 				return delivered, err
 			}
+			// A server may give this unique-id to a new message once
+			// this one is gone (RFC 1939 only forbids reuse while it
+			// exists); remembering it would skip and delete that one.
+			delete(listed, m.UID)
 		}
 	}
-	if err := state.prune(listed); err != nil {
+	// Forgotten on disk before QUIT applies the DELEs. If QUIT fails, the
+	// messages stay on the server and are fetched again: a duplicate,
+	// never a loss.
+	if err := state.keepOnly(listed); err != nil {
 		return delivered, err
 	}
 	return delivered, c.Quit(ctx)
@@ -187,7 +194,7 @@ func syncDir(dir string) error {
 
 // uidlState is the list of UIDLs already delivered, with the time each was
 // first seen, in a text file of "<unix seconds> <uidl>" lines. Deliveries
-// are appended and synced one by one; prune rewrites the file atomically.
+// are appended and synced one by one; keepOnly rewrites the file atomically.
 type uidlState struct {
 	path string
 	seen map[string]time.Time
@@ -287,11 +294,12 @@ func (s *uidlState) record(uid string, t time.Time) error {
 	return nil
 }
 
-// prune forgets the UIDLs the server no longer lists.
-func (s *uidlState) prune(listed map[string]struct{}) error {
+// keepOnly forgets every unique-id not in keep: those the server no longer
+// lists and those deleted in this session.
+func (s *uidlState) keepOnly(keep map[string]struct{}) error {
 	changed := false
 	for uid := range s.seen {
-		if _, ok := listed[uid]; !ok {
+		if _, ok := keep[uid]; !ok {
 			delete(s.seen, uid)
 			changed = true
 		}
