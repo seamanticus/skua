@@ -31,7 +31,7 @@ The following maildir-specific options are available:
 	Default: 10s
 
 *pop3-source* = _<scheme>_://_<user>_[:_<password>_]@_<host>_[:_<port>_]
-	Fetch mail from a POP3 server into the _INBOX_ folder on every
+	Fetch mail from a POP3 server into the *pop3-folder* on every
 	*check-mail*, without an external program such as *mpop*(1). Messages
 	already fetched are remembered by their POP3 unique-id in
 	_$XDG_STATE_HOME/aerc/pop3/<account>.uidl_ and never fetched twice. A
@@ -68,6 +68,14 @@ The following maildir-specific options are available:
 	Command run with _sh -c_ to get the password for *pop3-source*. It runs
 	once, when aerc loads _accounts.conf_, so *check-mail* never prompts for
 	a passphrase. A password in *pop3-source* takes precedence.
+
+*pop3-folder* = _<folder>_
+	Maildir folder receiving the messages fetched by *pop3-source*, named
+	as on disk (before any *folder-map*), with _/_ between levels for both
+	_maildir_ and _maildirpp_ sources. The folder must exist: aerc does not
+	create it, so a misspelt name fails instead of hiding new mail.
+
+	Default: _INBOX_
 
 *pop3-server-retention* = _keep_|_delete_|_<N>d_
 	What happens to fetched messages on the POP3 server:

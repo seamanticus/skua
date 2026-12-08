@@ -58,8 +58,12 @@ func (f *pop3Fetcher) fetch(ctx context.Context, inbox maildir.Dir, now time.Tim
 // before into inbox and applies the server retention. It returns the number
 // of messages delivered.
 func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time.Time) (int, error) {
-	if err := inbox.Init(); err != nil {
-		return 0, fmt.Errorf("pop3: inbox: %w", err)
+	// Never created here: a mistyped name would hide new mail in a folder
+	// nobody looks at.
+	for _, sub := range []string{"tmp", "new", "cur"} {
+		if fi, err := os.Stat(filepath.Join(string(inbox), sub)); err != nil || !fi.IsDir() {
+			return 0, fmt.Errorf("pop3-folder %q: %s is not a maildir folder", conf.folder, inbox)
+		}
 	}
 	// Locked before connecting: a second aerc must not fetch the same
 	// messages concurrently.

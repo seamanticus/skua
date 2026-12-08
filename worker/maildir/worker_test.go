@@ -123,6 +123,7 @@ func TestParsePop3Config(t *testing.T) {
 		security pop3.Security
 		login    loginMethod
 		timeout  time.Duration
+		folder   string // "" means INBOX
 		err      string // error substring, "" for success
 	}{
 		{
@@ -141,6 +142,23 @@ func TestParsePop3Config(t *testing.T) {
 			name: "user login and pop3-timeout wins", source: "pop3s+user://u:pw@[::1]",
 			params: map[string]string{"pop3-timeout": "1m"},
 			addr:   "[::1]:995", security: pop3.SecurityTLS, login: loginUser, timeout: time.Minute,
+		},
+		{
+			name: "pop3-folder", source: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-folder": "Lists/pop"},
+			addr:   "h:995", security: pop3.SecurityTLS, timeout: timeout, folder: "Lists/pop",
+		},
+		{
+			name: "pop3-folder outside the maildir", source: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-folder": "../other"}, err: "pop3-folder",
+		},
+		{
+			name: "pop3-folder absolute", source: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-folder": "/tmp/x"}, err: "pop3-folder",
+		},
+		{
+			name: "pop3-folder empty", source: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-folder": ""}, err: "pop3-folder",
 		},
 		{name: "oauth refused", source: "pop3s+xoauth2://u:pw@h", err: "auth method"},
 		{name: "imap scheme refused", source: "imaps://u:pw@h", err: "scheme"},
@@ -168,9 +186,13 @@ func TestParsePop3Config(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
+			wantFolder := tt.folder
+			if wantFolder == "" {
+				wantFolder = "INBOX"
+			}
 			if c.addr != tt.addr || c.options.Security != tt.security ||
 				c.login != tt.login || c.options.Timeout != tt.timeout ||
-				c.password != "pw" {
+				c.password != "pw" || c.folder != wantFolder {
 				t.Errorf("got %+v", c)
 			}
 		})
@@ -696,5 +718,50 @@ func TestSyncPop3RefusedRetr(t *testing.T) {
 	}
 	if got := newBodies(t, inbox); len(got) != 2 {
 		t.Errorf("new/ has %d messages, want 2", len(got))
+	}
+}
+
+// pop3-folder goes through the maildir store, so both layouts work. The
+// folder must already exist; nothing is created and no connection is made.
+func TestPop3Folder(t *testing.T) {
+	for _, pp := range []bool{false, true} {
+		root := t.TempDir()
+		c, err := NewContainer(root, pp)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if pp {
+			// Maildir++: INBOX is the root, other folders are ".a.b".
+			if err := maildir.Dir(root).Init(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		lists := c.Store.Dir("Lists/pop")
+		if err := lists.Init(); err != nil {
+			t.Fatal(err)
+		}
+		want := map[bool]string{false: "Lists/pop", true: ".Lists.pop"}[pp]
+		if rel, _ := filepath.Rel(root, string(lists)); rel != want {
+			t.Errorf("maildirpp=%v: Lists/pop is %s, want %s", pp, rel, want)
+		}
+		exists := map[string]bool{"Lists/pop": true, "INBOX": pp, "Missing": false}
+		for _, name := range slices.Sorted(maps.Keys(exists)) {
+			ok := exists[name]
+			f := &pop3Fetcher{conf: pop3Config{
+				// Port 1 on loopback: a connection attempt fails fast.
+				addr:      "127.0.0.1:1",
+				options:   pop3.Options{Security: pop3.SecurityNone, Timeout: time.Second},
+				folder:    name,
+				statePath: filepath.Join(t.TempDir(), "acct.uidl"),
+			}}
+			_, err := f.fetch(t.Context(), c.Store.Dir(name), time.Now())
+			refused := err != nil && strings.Contains(err.Error(), "pop3-folder")
+			if refused == ok {
+				t.Errorf("maildirpp=%v folder %s: err = %v", pp, name, err)
+			}
+		}
+		if _, err := os.Stat(filepath.Join(root, "Missing")); err == nil {
+			t.Errorf("maildirpp=%v: Missing was created", pp)
+		}
 	}
 }

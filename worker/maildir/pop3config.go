@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -106,6 +107,9 @@ type pop3Config struct {
 	user      string
 	password  string
 	retention serverRetention
+	// folder is the maildir folder receiving the messages, as named on
+	// disk (before folder-map).
+	folder string
 	// statePath is the UIDL state file, set by the worker.
 	statePath string
 }
@@ -169,6 +173,14 @@ func parsePop3Config(
 		if c.retention, err = parseServerRetention(s); err != nil {
 			return c, err
 		}
+	}
+	c.folder = "INBOX"
+	if s, ok := params["pop3-folder"]; ok {
+		// Relative and without "..", so it cannot leave the maildir.
+		if !filepath.IsLocal(s) {
+			return c, fmt.Errorf("pop3-folder: %q: expected a folder name inside the maildir", s)
+		}
+		c.folder = s
 	}
 	c.options.Timeout = checkMailTimeout
 	if s, ok := params["pop3-timeout"]; ok {
