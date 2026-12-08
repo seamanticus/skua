@@ -999,6 +999,11 @@ func (w *Worker) msgHeadersFromUid(dir maildir.Dir, uid models.UID) (*models.Mes
 
 func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 	defer log.PanicHandler()
+	// Configure failed, e.g. on a bad source; see handleListDirectories.
+	if w.c == nil {
+		w.err(msg, errors.New("checkmail: incorrect maildir directory"))
+		return
+	}
 	if msg.Command == "" && w.pop3 == nil {
 		w.err(msg, fmt.Errorf("checkmail: no command specified"))
 		return

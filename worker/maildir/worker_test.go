@@ -21,6 +21,7 @@ import (
 
 	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/pop3"
+	"github.com/seamanticus/aerc/lib/watchers"
 	"github.com/seamanticus/aerc/worker/types"
 )
 
@@ -851,12 +852,8 @@ func TestConfigurePop3(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			b, err := NewWorker(types.NewWorker(tt.name, nil))
-			if err != nil {
-				t.Skipf("cannot create file system watcher: %v", err)
-			}
-			w := b.(*Worker)
-			err = w.handleConfigure(&types.Configure{Config: &config.AccountConfig{
+			w := newTestWorker(tt.name, nil)
+			err := w.handleConfigure(&types.Configure{Config: &config.AccountConfig{
 				Name:             tt.account,
 				Source:           "maildir://" + t.TempDir(),
 				Pop3Source:       tt.pop3,
@@ -1004,4 +1001,27 @@ func TestValidFolderName(t *testing.T) {
 			t.Errorf("validFolderName(%q) = %v, want %v", tt.name, got, tt.ok)
 		}
 	}
+}
+
+// A failed Configure leaves no container; check-mail must not crash aerc.
+func TestCheckMailUnconfigured(t *testing.T) {
+	messages := make(chan types.WorkerMessage, 1)
+	w := newTestWorker("unconfigured", messages)
+	w.handleCheckMail(&types.CheckMail{Command: "true", Timeout: time.Minute}, "")
+	if _, ok := (<-messages).(*types.Error); !ok {
+		t.Fatal("want an error reply")
+	}
+}
+
+// nopWatcher stands in for the inotify watcher, which has no Close and
+// would leak a file descriptor per test.
+type nopWatcher struct{}
+
+func (nopWatcher) Configure(string) error         { return nil }
+func (nopWatcher) Events() chan *watchers.FSEvent { return nil }
+func (nopWatcher) Add(string) error               { return nil }
+func (nopWatcher) Remove(string) error            { return nil }
+
+func newTestWorker(name string, messages chan types.WorkerMessage) *Worker {
+	return &Worker{worker: types.NewWorker(name, messages), watcher: nopWatcher{}}
 }
