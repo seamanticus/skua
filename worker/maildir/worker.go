@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/emersion/go-maildir"
@@ -987,45 +988,55 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 		w.err(msg, fmt.Errorf("checkmail: no command specified"))
 		return
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), msg.Timeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "sh", "-c", msg.Command)
-	ch := make(chan error)
-	go func() {
-		defer log.PanicHandler()
-
-		_, err := cmd.Output()
-		if err != nil {
-			var exitError *exec.ExitError
-			if errors.As(err, &exitError) {
-				err = fmt.Errorf("%w\n%s", err, string(exitError.Stderr))
-			}
-		}
-		ch <- err
-	}()
-	select {
-	case <-ctx.Done():
-		w.err(msg, fmt.Errorf("checkmail: timed out"))
-	case err := <-ch:
-		if err != nil {
-			w.err(msg, fmt.Errorf("checkmail: error running command: %w", err))
-		} else {
-			dirs, err := w.c.Store.FolderMap()
-			if err != nil {
-				w.err(msg, fmt.Errorf("failed listing directories: %w", err))
-			}
-			for name, dir := range dirs {
-				err := w.c.SyncNewMail(dir)
-				if err != nil {
-					w.err(msg, fmt.Errorf("could not sync new mail: %w", err))
-				}
-				dirInfo := w.getDirectoryInfo(name)
-				w.worker.PostMessage(&types.DirectoryInfo{
-					Info:    dirInfo,
-					Refetch: name == selectedName,
-				}, nil)
-			}
-			w.done(msg)
-		}
+	if err := runCheckMailCmd(msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
+		w.err(msg, err)
+		return
 	}
+	dirs, err := w.c.Store.FolderMap()
+	if err != nil {
+		w.err(msg, fmt.Errorf("failed listing directories: %w", err))
+	}
+	for name, dir := range dirs {
+		err := w.c.SyncNewMail(dir)
+		if err != nil {
+			w.err(msg, fmt.Errorf("could not sync new mail: %w", err))
+		}
+		dirInfo := w.getDirectoryInfo(name)
+		w.worker.PostMessage(&types.DirectoryInfo{
+			Info:    dirInfo,
+			Refetch: name == selectedName,
+		}, nil)
+	}
+	w.done(msg)
+}
+
+// How long a timed-out check-mail-cmd may take to exit after SIGTERM before
+// its pipes are closed and it is killed.
+const checkMailWaitDelay = 5 * time.Second
+
+// runCheckMailCmd returns only once the command and its children have
+// exited, so the account never starts a second check-mail while one runs.
+func runCheckMailCmd(command string, timeout, waitDelay time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "sh", "-c", command)
+	// Own process group: on timeout, stop the children too (e.g. mpop and
+	// gpg), not only sh, so none outlives the check.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM)
+	}
+	// Bounds the wait for a child that ignores SIGTERM and keeps stdout open.
+	cmd.WaitDelay = waitDelay
+	_, err := cmd.Output()
+	switch {
+	case ctx.Err() != nil:
+		return fmt.Errorf("checkmail: timed out")
+	case err != nil:
+		if exitError, ok := errors.AsType[*exec.ExitError](err); ok {
+			err = fmt.Errorf("%w\n%s", err, string(exitError.Stderr))
+		}
+		return fmt.Errorf("checkmail: error running command: %w", err)
+	}
+	return nil
 }
