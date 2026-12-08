@@ -823,3 +823,22 @@ func TestConfigurePop3(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenUidlStateCreatesDirectories(t *testing.T) {
+	statePath := filepath.Join(t.TempDir(), "aerc", "pop3", "acct.uidl")
+	s, err := openUidlState(statePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.close()
+	if fi, err := os.Stat(statePath); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("state file: %v, %v; want mode 0600", fi, err)
+	}
+	notDir := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(notDir, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := openUidlState(filepath.Join(notDir, "acct.uidl")); err == nil {
+		t.Error("state under a regular file accepted")
+	}
+}

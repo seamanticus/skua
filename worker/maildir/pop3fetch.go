@@ -239,6 +239,27 @@ func deliver(inbox maildir.Dir, write func(io.Writer) error) error {
 	return syncDir(newDir)
 }
 
+// mkdirAllSync is os.MkdirAll that also syncs the parent of every directory
+// it creates, so the state directory survives a crash right after.
+func mkdirAllSync(dir string) error {
+	if fi, err := os.Stat(dir); err == nil {
+		if !fi.IsDir() {
+			return fmt.Errorf("%s is not a directory", dir)
+		}
+		return nil
+	}
+	parent := filepath.Dir(dir)
+	if parent != dir {
+		if err := mkdirAllSync(parent); err != nil {
+			return err
+		}
+	}
+	if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
+		return err
+	}
+	return syncDir(parent)
+}
+
 func syncDir(dir string) error {
 	d, err := os.Open(dir)
 	if err != nil {
@@ -262,7 +283,7 @@ type uidlState struct {
 }
 
 func openUidlState(path string) (*uidlState, error) {
-	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	if err := mkdirAllSync(filepath.Dir(path)); err != nil {
 		return nil, fmt.Errorf("pop3 state: %w", err)
 	}
 	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0o600)
