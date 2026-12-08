@@ -672,9 +672,10 @@ func TestSyncPop3QuitFails(t *testing.T) {
 	}
 }
 
-// loginServer accepts connections on loopback and answers every PASS with
-// passReply. It counts the connections.
-func loginServer(t *testing.T, passReply string) (addr string, conns *atomic.Int32) {
+// loginServer accepts connections on loopback and answers PASS on the n-th
+// connection (from 1) with passReply(n). After an accepted login it drops the
+// connection, a network error. It counts the connections.
+func loginServer(t *testing.T, passReply func(n int32) string) (addr string, conns *atomic.Int32) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -692,7 +693,7 @@ func loginServer(t *testing.T, passReply string) (addr string, conns *atomic.Int
 			if err != nil {
 				return
 			}
-			conns.Add(1)
+			n := conns.Add(1)
 			wg.Go(func() {
 				defer func() { _ = conn.Close() }()
 				br := bufio.NewReader(conn)
@@ -707,7 +708,9 @@ func loginServer(t *testing.T, passReply string) (addr string, conns *atomic.Int
 					case "CAPA":
 						reply = "-ERR\r\n"
 					case "PASS":
-						reply = passReply + "\r\n"
+						reply = passReply(n) + "\r\n"
+					case "UIDL":
+						return
 					}
 					_, _ = conn.Write([]byte(reply))
 				}
@@ -718,14 +721,29 @@ func loginServer(t *testing.T, passReply string) (addr string, conns *atomic.Int
 }
 
 func TestPop3FetcherLoginFailures(t *testing.T) {
+	always := func(reply string) func(int32) string {
+		return func(int32) string { return reply }
+	}
 	tests := []struct {
 		name      string
-		passReply string
+		passReply func(int32) string
 		// want is the number of connections after four fetches.
 		want int32
 	}{
-		{"rejected password: one retry, then give up", "-ERR [AUTH] invalid", maxLoginFailures},
-		{"maildrop in use is not a login failure", "-ERR [IN-USE] locked", 4},
+		{"rejected password: one retry, then give up", always("-ERR [AUTH] invalid"), maxLoginFailures},
+		{"maildrop in use is not a login failure", always("-ERR [IN-USE] locked"), 4},
+		{
+			// The second login succeeds and the session then fails: the
+			// count restarts, so the next rejection is not the second.
+			"an accepted login resets the count",
+			func(n int32) string {
+				if n == 2 {
+					return "+OK"
+				}
+				return "-ERR [AUTH] invalid"
+			},
+			4,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

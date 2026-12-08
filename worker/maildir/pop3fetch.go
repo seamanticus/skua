@@ -41,23 +41,23 @@ func (f *pop3Fetcher) fetch(ctx context.Context, inbox maildir.Dir, now time.Tim
 	if f.loginFailures.Load() >= maxLoginFailures {
 		return 0, errors.New("pop3: login failed twice; not trying again until aerc restarts")
 	}
-	n, err := fetchPop3(ctx, f.conf, inbox, now)
+	// Failures count only when consecutive: any accepted login resets them.
+	n, err := fetchPop3(ctx, f.conf, inbox, now, func() { f.loginFailures.Store(0) })
 	if ae, ok := errors.AsType[*pop3.AuthError](err); ok && !ae.Temporary() {
 		if f.loginFailures.Add(1) >= maxLoginFailures {
 			return n, fmt.Errorf("%w; giving up until aerc restarts", err)
 		}
 		return n, fmt.Errorf("%w; trying once more at the next check", err)
 	}
-	if _, skipped := errors.AsType[*skippedError](err); err == nil || skipped {
-		f.loginFailures.Store(0)
-	}
 	return n, err
 }
 
 // fetchPop3 delivers the messages of the POP3 maildrop that were not fetched
 // before into inbox and applies the server retention. It returns the number
-// of messages delivered.
-func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time.Time) (int, error) {
+// of messages delivered. loggedIn is called once the server accepts the login.
+func fetchPop3(
+	ctx context.Context, conf pop3Config, inbox maildir.Dir, now time.Time, loggedIn func(),
+) (int, error) {
 	// Never created here: a mistyped name would hide new mail in a folder
 	// nobody looks at.
 	for _, sub := range []string{"tmp", "new", "cur"} {
@@ -80,6 +80,7 @@ func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time
 	if err := login(ctx, c, conf); err != nil {
 		return 0, err
 	}
+	loggedIn()
 	return syncPop3(ctx, c, state, conf.retention, conf.maxMessageSize, inbox, now)
 }
 
