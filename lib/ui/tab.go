@@ -67,6 +67,9 @@ func (tabs *Tabs) Add(content Drawable, name string, background bool) *Tab {
 		Content: content,
 		Name:    name,
 	}
+	// Callers include goroutines, e.g. a failed send reopening its composer.
+	tabs.m.Lock()
+	defer tabs.m.Unlock()
 	tabs.tabs = append(tabs.tabs, tab)
 	if !background {
 		tabs.selectPriv(len(tabs.tabs)-1, true)
