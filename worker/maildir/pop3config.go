@@ -195,8 +195,7 @@ func parsePop3Config(
 	}
 	c.folder = "INBOX"
 	if s, ok := params["pop3-folder"]; ok {
-		// Relative and without "..", so it cannot leave the maildir.
-		if !filepath.IsLocal(s) {
+		if !validFolderName(s) {
 			return c, fmt.Errorf("pop3-folder: %q: expected a folder name inside the maildir", s)
 		}
 		c.folder = s
@@ -225,4 +224,17 @@ func pop3StatePath(account string, c pop3Config) (string, error) {
 	// user, since hosts have none. Host names are case insensitive.
 	name := url.PathEscape(c.user) + "@" + strings.ToLower(c.addr) + ".uidl"
 	return xdg.StatePath("aerc", "pop3", account, name), nil
+}
+
+// validFolderName accepts names whose "/"-separated parts are neither empty,
+// "." nor "..". The maildir store maps them inside the maildir: "." alone
+// would be the root, which plain maildir never lists, and in maildir++ it
+// becomes ".." (Store.Dir prefixes a dot), the parent of the maildir.
+func validFolderName(name string) bool {
+	for part := range strings.SplitSeq(name, "/") {
+		if part == "" || part == "." || part == ".." || strings.ContainsRune(part, 0) {
+			return false
+		}
+	}
+	return true
 }

@@ -977,3 +977,31 @@ func TestFetchPop3Cancelled(t *testing.T) {
 		t.Fatalf("err = %v, want context.Canceled", err)
 	}
 }
+
+// evidence: witnesses
+func TestValidFolderName(t *testing.T) {
+	tests := []struct {
+		name string
+		ok   bool
+	}{
+		{"INBOX", true},
+		{"Lists/pop", true},
+		{".hidden", true},
+		{"a..b", true},
+		{"", false},
+		{".", false},
+		{"..", false},
+		{"./INBOX", false},
+		{"INBOX/.", false},
+		{"a/../b", false},
+		{"/abs", false},
+		{"a//b", false},
+		{"a/", false},
+		{"a\x00b", false},
+	}
+	for _, tt := range tests {
+		if got := validFolderName(tt.name); got != tt.ok {
+			t.Errorf("validFolderName(%q) = %v, want %v", tt.name, got, tt.ok)
+		}
+	}
+}
