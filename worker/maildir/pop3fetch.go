@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -23,6 +24,35 @@ import (
 	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/pop3"
 )
+
+// After this many consecutive rejected logins the fetcher stops trying until
+// aerc restarts: servers may lock an account after repeated failures, and
+// the password, read once at startup, cannot change before then.
+const maxLoginFailures = 2
+
+// pop3Fetcher is the POP3 fetcher of one account. check-mail runs it from
+// its own goroutine.
+type pop3Fetcher struct {
+	conf          pop3Config
+	loginFailures atomic.Int32
+}
+
+func (f *pop3Fetcher) fetch(ctx context.Context, inbox maildir.Dir, now time.Time) (int, error) {
+	if f.loginFailures.Load() >= maxLoginFailures {
+		return 0, errors.New("pop3: login failed twice; not trying again until aerc restarts")
+	}
+	n, err := fetchPop3(ctx, f.conf, inbox, now)
+	if ae, ok := errors.AsType[*pop3.AuthError](err); ok && !ae.Temporary() {
+		if f.loginFailures.Add(1) >= maxLoginFailures {
+			return n, fmt.Errorf("%w; giving up until aerc restarts", err)
+		}
+		return n, fmt.Errorf("%w; trying once more at the next check", err)
+	}
+	if err == nil {
+		f.loginFailures.Store(0)
+	}
+	return n, err
+}
 
 // fetchPop3 delivers the messages of the POP3 maildrop that were not fetched
 // before into inbox and applies the server retention. It returns the number

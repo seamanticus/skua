@@ -80,6 +80,22 @@ func (e *AuthError) Error() string {
 	return "pop3: authentication failed: " + e.Message
 }
 
+// Temporary reports whether the server said the credentials may be right
+// but the login cannot proceed now: the maildrop is locked by another
+// client ([IN-USE], [LOGIN-DELAY], RFC 2449) or the server has a transient
+// problem ([SYS/TEMP], RFC 3206).
+func (e *AuthError) Temporary() bool {
+	code, _, ok := strings.Cut(strings.TrimPrefix(e.Message, "["), "]")
+	if !ok || !strings.HasPrefix(e.Message, "[") {
+		return false
+	}
+	switch strings.ToUpper(code) {
+	case "IN-USE", "LOGIN-DELAY", "SYS/TEMP":
+		return true
+	}
+	return false
+}
+
 // Message identifies a message in the maildrop of the current session.
 type Message struct {
 	// Number is only valid in this session.

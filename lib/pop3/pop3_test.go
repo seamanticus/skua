@@ -490,3 +490,25 @@ func TestParseUidl(t *testing.T) {
 		}
 	}
 }
+
+// evidence: witnesses
+func TestAuthErrorTemporary(t *testing.T) {
+	tests := []struct {
+		msg  string
+		want bool
+	}{
+		{"[IN-USE] maildrop locked", true},
+		{"[login-delay] wait", true},
+		{"[SYS/TEMP] try later", true},
+		{"[AUTH] invalid password", false},
+		{"[SYS/PERM] account disabled", false},
+		{"invalid password [IN-USE]", false},
+		{"[IN-USE", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		if got := (&AuthError{Message: tt.msg}).Temporary(); got != tt.want {
+			t.Errorf("Temporary(%q) = %v, want %v", tt.msg, got, tt.want)
+		}
+	}
+}

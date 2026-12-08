@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -588,5 +589,83 @@ func TestSyncPop3QuitFails(t *testing.T) {
 	n, err := runSync(t, m, statePath, inbox, deleteRetention(), now)
 	if err != nil || n != 1 || len(m.msgs) != 0 {
 		t.Fatalf("retry: delivered %d, err %v, left %d; want 1, nil, 0", n, err, len(m.msgs))
+	}
+}
+
+// loginServer accepts connections on loopback and answers every PASS with
+// passReply. It counts the connections.
+func loginServer(t *testing.T, passReply string) (addr string, conns *atomic.Int32) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Skipf("cannot listen on loopback: %v", err)
+	}
+	conns = new(atomic.Int32)
+	var wg sync.WaitGroup
+	t.Cleanup(func() {
+		_ = ln.Close()
+		wg.Wait()
+	})
+	wg.Go(func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			conns.Add(1)
+			wg.Go(func() {
+				defer func() { _ = conn.Close() }()
+				br := bufio.NewReader(conn)
+				_, _ = conn.Write([]byte("+OK\r\n"))
+				for {
+					line, err := br.ReadString('\n')
+					if err != nil {
+						return
+					}
+					reply := "+OK\r\n"
+					switch strings.Fields(line)[0] {
+					case "CAPA":
+						reply = "-ERR\r\n"
+					case "PASS":
+						reply = passReply + "\r\n"
+					}
+					_, _ = conn.Write([]byte(reply))
+				}
+			})
+		}
+	})
+	return ln.Addr().String(), conns
+}
+
+func TestPop3FetcherLoginFailures(t *testing.T) {
+	tests := []struct {
+		name      string
+		passReply string
+		// want is the number of connections after four fetches.
+		want int32
+	}{
+		{"rejected password: one retry, then give up", "-ERR [AUTH] invalid", maxLoginFailures},
+		{"maildrop in use is not a login failure", "-ERR [IN-USE] locked", 4},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			addr, conns := loginServer(t, tt.passReply)
+			f := &pop3Fetcher{conf: pop3Config{
+				addr:      addr,
+				options:   pop3.Options{Security: pop3.SecurityNone, Timeout: time.Minute},
+				user:      "u",
+				password:  "p",
+				statePath: filepath.Join(t.TempDir(), "acct.uidl"),
+			}}
+			inbox := newInbox(t)
+			for i := range 4 {
+				if _, err := f.fetch(t.Context(), inbox, time.Now()); err == nil {
+					t.Fatalf("fetch %d succeeded", i)
+				}
+			}
+			if got := conns.Load(); got != tt.want {
+				t.Errorf("%d connections, want %d", got, tt.want)
+			}
+		})
 	}
 }

@@ -54,7 +54,7 @@ type Worker struct {
 	headersExclude  []string
 	// nil unless pop3-source is set. Written by Configure only, read by
 	// the check-mail goroutines it starts afterwards.
-	pop3 *pop3Config
+	pop3 *pop3Fetcher
 }
 
 // NewWorker creates a new maildir worker with the provided worker.
@@ -371,7 +371,7 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 			return err
 		}
 		conf.statePath = xdg.StatePath("aerc", "pop3", msg.Config.Name+".uidl")
-		w.pop3 = &conf
+		w.pop3 = &pop3Fetcher{conf: conf}
 	}
 
 	if name, ok := msg.Config.Params["folder-map"]; ok {
@@ -1002,7 +1002,7 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 		return
 	}
 	if w.pop3 != nil {
-		n, err := fetchPop3(context.Background(), *w.pop3, w.c.Store.Dir("INBOX"), time.Now())
+		n, err := w.pop3.fetch(context.Background(), w.c.Store.Dir("INBOX"), time.Now())
 		if err != nil {
 			w.err(msg, fmt.Errorf("checkmail: %w", err))
 			return
