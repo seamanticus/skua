@@ -262,7 +262,25 @@ func runSync(
 		return 0, err
 	}
 	defer state.close()
-	return syncPop3(t.Context(), c, state, r, inbox, now)
+	known := maps.Clone(state.seen)
+	bodies := make(map[string]string, len(m.msgs))
+	for _, msg := range m.msgs {
+		bodies[msg.uid] = msg.body
+	}
+	before := len(m.deleted)
+	n, err := syncPop3(t.Context(), c, state, r, inbox, now)
+	// The server returns once the client hangs up (QUIT or an error path).
+	_ = c.Close()
+	wg.Wait()
+	// No loss: a message leaves the server only when it is in new/, or
+	// when the state said it was delivered in an earlier session.
+	inNew := newBodies(t, inbox)
+	for _, uid := range m.deleted[before:] {
+		if _, ok := known[uid]; !ok && !slices.Contains(inNew, bodies[uid]) {
+			t.Errorf("message %s deleted from the server but not delivered", uid)
+		}
+	}
+	return n, err
 }
 
 func newInbox(t *testing.T) maildir.Dir {
@@ -462,5 +480,19 @@ func TestExpired(t *testing.T) {
 		if got := expired(tt.r, tt.firstSeen, now); got != tt.want {
 			t.Errorf("expired(%v, %v) = %v, want %v", tt.r, now.Sub(tt.firstSeen), got, tt.want)
 		}
+	}
+}
+
+func TestSyncPop3DuplicateUID(t *testing.T) {
+	inbox := newInbox(t)
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	dup := fakeMsg{"uid-a", "Subject: other\n\nsame uid\n"}
+	m := &fakeMaildrop{msgs: []fakeMsg{msgA, dup}}
+	n, err := runSync(t, m, statePath, inbox, deleteRetention(), time.Unix(1_800_000_000, 0))
+	if err == nil || n != 0 {
+		t.Fatalf("delivered %d, err %v; want 0 and an error", n, err)
+	}
+	if got := newBodies(t, inbox); len(got) != 0 || len(m.deleted) != 0 {
+		t.Errorf("new/ = %q, deleted %q; want nothing", got, m.deleted)
 	}
 }

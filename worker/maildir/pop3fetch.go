@@ -85,10 +85,17 @@ func syncPop3(
 	if err != nil {
 		return 0, err
 	}
-	delivered := 0
+	// The state is keyed by UID: a second message with the same UID would
+	// count as fetched and could be deleted without ever being delivered.
 	listed := make(map[string]struct{}, len(msgs))
 	for _, m := range msgs {
+		if _, dup := listed[m.UID]; dup {
+			return 0, fmt.Errorf("pop3: server lists unique-id %q twice; nothing fetched", m.UID)
+		}
 		listed[m.UID] = struct{}{}
+	}
+	delivered := 0
+	for _, m := range msgs {
 		firstSeen, ok := state.seen[m.UID]
 		if !ok {
 			err := deliver(inbox, func(w io.Writer) error {
