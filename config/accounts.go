@@ -301,9 +301,6 @@ func ParseAccountConfig(name string, section *ini.Section) (*AccountConfig, erro
 	}
 
 	account.Backend = parseBackend(account.Source)
-	if account.Pop3Source != "" && account.Backend != "maildir" {
-		return nil, fmt.Errorf("pop3-source is only supported by maildir accounts")
-	}
 	if account.From == nil {
 		return nil, fmt.Errorf("missing 'from' parameter")
 	}
@@ -355,6 +352,10 @@ func (a *AccountConfig) ParseSource(sec *ini.Section, key *ini.Key) (string, err
 // ParsePop3Source runs pop3-cred-cmd once, when accounts.conf is loaded, so
 // later check-mail runs need no password prompt.
 func (a *AccountConfig) ParsePop3Source(sec *ini.Section, key *ini.Key) (string, error) {
+	// Before pop3-cred-cmd, which may prompt for a passphrase for nothing.
+	if parseBackend(sec.Key("source").String()) != "maildir" {
+		return "", errors.New("pop3-source is only supported by maildir accounts")
+	}
 	var remote RemoteConfig
 	remote.Value = key.String()
 	if k, err := sec.GetKey("pop3-cred-cmd"); err == nil {
