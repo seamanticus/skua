@@ -14,6 +14,7 @@ import (
 	"github.com/emersion/go-message"
 	_ "github.com/emersion/go-message/charset"
 	"github.com/emersion/go-message/mail"
+	"github.com/emersion/go-message/textproto"
 	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/parse"
 	"github.com/seamanticus/aerc/models"
@@ -188,12 +189,33 @@ func CreateTextPlainBody() *models.BodyStructure {
 	return body
 }
 
-func ParseEnvelope(h *mail.Header) *models.Envelope {
+// Subject returns the decoded Subject header, or the raw one when it cannot
+// be decoded.
+func Subject(h *mail.Header) string {
 	subj, err := h.Subject()
 	if err != nil {
 		log.Errorf("could not decode subject: %v", err)
 		subj = h.Get("Subject")
 	}
+	return subj
+}
+
+// ReadHeader reads only the header block of raw, not its body.
+func ReadHeader(raw RawMessage) (*mail.Header, error) {
+	r, err := raw.NewReader()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = r.Close() }()
+	h, err := textproto.ReadHeader(bufio.NewReader(r))
+	if err != nil {
+		return nil, fmt.Errorf("could not read header: %w", err)
+	}
+	return &mail.Header{Header: message.Header{Header: h}}, nil
+}
+
+func ParseEnvelope(h *mail.Header) *models.Envelope {
+	subj := Subject(h)
 	msgID := parse.MsgID(h)
 	var irt string
 	irtList := parse.MsgIDList(h, "in-reply-to")

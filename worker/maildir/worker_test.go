@@ -22,6 +22,7 @@ import (
 	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/pop3"
 	"github.com/seamanticus/aerc/lib/watchers"
+	"github.com/seamanticus/aerc/models"
 	"github.com/seamanticus/aerc/worker/types"
 )
 
@@ -1091,5 +1092,46 @@ func TestCheckMailReportsSkippedAndCommandErrors(t *testing.T) {
 		default:
 			t.Fatal("no error reply")
 		}
+	}
+}
+
+func TestSearchFolder(t *testing.T) {
+	root := t.TempDir()
+	c, err := NewContainer(root, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inbox := c.Store.Dir("INBOX")
+	if err := inbox.Init(); err != nil {
+		t.Fatal(err)
+	}
+	for i, flags := range []string{"S", "", "FS"} {
+		name := fmt.Sprintf("%d.M%d.host:2,%s", 1700000000+i, i, flags)
+		body := fmt.Sprintf("Subject: message %d\n\nbody\n", i)
+		if err := os.WriteFile(filepath.Join(string(inbox), "cur", name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := newTestWorker("search", nil)
+	w.c = c
+	tests := []struct {
+		name string
+		part types.SearchCriteriaPart
+		want int
+	}{
+		{"flags only, sequential", types.SearchCriteriaPart{WithFlags: models.SeenFlag}, 2},
+		{"subject, worker pool", types.SearchCriteriaPart{Terms: []string{"message 1"}}, 1},
+	}
+	for _, tt := range tests {
+		got, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &tt.part})
+		if err != nil || len(got) != tt.want {
+			t.Errorf("%s: %v, %v; want %d results", tt.name, got, err, tt.want)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	part := types.SearchCriteriaPart{Terms: []string{"message"}}
+	if _, err := w.search(ctx, inbox, &types.SearchCriteria{Match: &part}); !errors.Is(err, context.Canceled) {
+		t.Errorf("cancelled search: err = %v", err)
 	}
 }

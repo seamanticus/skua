@@ -1,11 +1,17 @@
 package lib
 
 import (
+	"bufio"
+	"bytes"
+	"fmt"
 	"io"
 	"strings"
 	"unicode"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
+	"github.com/emersion/go-message"
+	"github.com/emersion/go-message/mail"
+	"github.com/emersion/go-message/textproto"
 	"github.com/seamanticus/aerc/lib"
 	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/rfc822"
@@ -30,130 +36,139 @@ func Search(messages []rfc822.RawMessage, criteria *types.SearchCriteria) ([]mod
 	return matchedUids, nil
 }
 
-// searchMessage executes the search criteria for the given RawMessage,
-// returns true if search succeeded
+// SearchMessage executes the search criteria for the given RawMessage,
+// returns true if search succeeded. parts must be GetRequiredParts(criteria).
 func SearchMessage(
 	message rfc822.RawMessage, criteria *types.SearchCriteria, parts MsgParts,
 ) (bool, error) {
 	if criteria == nil {
 		return true, nil
 	}
-	if criteria.Exclude != nil {
-		excluded, err := searchMessage(message, criteria.Exclude, parts)
-		if err != nil || excluded {
-			return false, err
-		}
-	}
-	return searchMessage(message, criteria.Match, parts)
-}
-
-func searchMessage(
-	message rfc822.RawMessage, criteria *types.SearchCriteriaPart, parts MsgParts,
-) (bool, error) {
-	if criteria == nil {
-		return true, nil
-	}
-	// setup parts of the message to use in the search
-	// this is so that we try to minimise reading unnecessary parts
-	var (
-		flags models.Flags
-		info  *models.MessageInfo
-		text  string
-		err   error
-	)
-
-	if parts&FLAGS > 0 {
-		flags, err = message.ModelFlags()
-		if err != nil {
-			return false, err
-		}
-	}
-	info, err = rfc822.MessageInfo(message)
+	d, err := loadSearchData(message, parts)
 	if err != nil {
 		return false, err
 	}
+	if criteria.Exclude != nil && d.matches(criteria.Exclude, parts) {
+		return false, nil
+	}
+	return d.matches(criteria.Match, parts), nil
+}
+
+// searchData is what the criteria of one search look at in a message.
+type searchData struct {
+	flags  models.Flags
+	header *mail.Header
+	// text is what the terms are searched in: the first text part with
+	// BODY, the whole message with ALL, the subject otherwise.
+	text string
+}
+
+// loadSearchData reads only what parts needs: nothing for flags, which come
+// from the message (the file name for maildir), the header block for
+// headers, dates and subject terms, the whole message for BODY and ALL.
+func loadSearchData(raw rfc822.RawMessage, parts MsgParts) (*searchData, error) {
+	var d searchData
+	var err error
+	if parts&FLAGS > 0 {
+		if d.flags, err = raw.ModelFlags(); err != nil {
+			return nil, err
+		}
+	}
 	switch {
 	case parts&BODY > 0:
-		path := lib.FindFirstNonMultipart(info.BodyStructure, nil)
-		reader, err := message.NewReader()
+		info, err := rfc822.MessageInfo(raw)
 		if err != nil {
-			return false, err
+			return nil, err
+		}
+		d.header = info.RFC822Headers
+		path := lib.FindFirstNonMultipart(info.BodyStructure, nil)
+		reader, err := raw.NewReader()
+		if err != nil {
+			return nil, err
 		}
 		defer func() { _ = reader.Close() }()
 		msg, err := rfc822.ReadMessage(reader)
 		if err != nil {
-			return false, err
+			return nil, err
 		}
 		part, err := rfc822.FetchEntityPartReader(msg, path)
 		if err != nil {
-			return false, err
+			return nil, err
 		}
-		bytes, err := io.ReadAll(part)
+		b, err := io.ReadAll(part)
 		if err != nil {
-			return false, err
+			return nil, err
 		}
-		text = string(bytes)
+		d.text = string(b)
 	case parts&ALL > 0:
-		reader, err := message.NewReader()
+		reader, err := raw.NewReader()
 		if err != nil {
-			return false, err
+			return nil, err
 		}
 		defer func() { _ = reader.Close() }()
-		bytes, err := io.ReadAll(reader)
+		b, err := io.ReadAll(reader)
 		if err != nil {
-			return false, err
+			return nil, err
 		}
-		text = string(bytes)
-	default:
-		text = info.Envelope.Subject
+		d.text = string(b)
+		if parts&(HEADER|DATE) > 0 {
+			h, err := textproto.ReadHeader(bufio.NewReader(bytes.NewReader(b)))
+			if err != nil {
+				return nil, fmt.Errorf("could not read header: %w", err)
+			}
+			d.header = &mail.Header{Header: message.Header{Header: h}}
+		}
+	case parts&(HEADER|DATE|SUBJECT) > 0:
+		if d.header, err = rfc822.ReadHeader(raw); err != nil {
+			return nil, err
+		}
+		if parts&SUBJECT > 0 {
+			d.text = rfc822.Subject(d.header)
+		}
 	}
+	return &d, nil
+}
 
-	// now search through the criteria
-	// implicit AND at the moment so fail fast
-	if criteria.Headers != nil {
-		for k, v := range criteria.Headers {
-			headerValue := info.RFC822Headers.Get(k)
-			for _, text := range v {
-				if !containsSmartCase(headerValue, text) {
-					return false, nil
-				}
+// matches reports whether the loaded message satisfies criteria; all of its
+// conditions must hold.
+func (d *searchData) matches(criteria *types.SearchCriteriaPart, parts MsgParts) bool {
+	if criteria == nil {
+		return true
+	}
+	for k, v := range criteria.Headers {
+		headerValue := d.header.Get(k)
+		for _, text := range v {
+			if !containsSmartCase(headerValue, text) {
+				return false
 			}
 		}
 	}
-
 	args := opt.LexArgs(strings.Join(criteria.Terms, " "))
 	for _, searchTerm := range args.Args() {
-		if !containsSmartCase(text, searchTerm) {
-			return false, nil
+		if !containsSmartCase(d.text, searchTerm) {
+			return false
 		}
 	}
-	if criteria.WithFlags != 0 {
-		if !flags.Has(criteria.WithFlags) {
-			return false, nil
-		}
+	if criteria.WithFlags != 0 && !d.flags.Has(criteria.WithFlags) {
+		return false
 	}
-	if criteria.WithoutFlags != 0 {
-		if flags.Has(criteria.WithoutFlags) {
-			return false, nil
-		}
+	if criteria.WithoutFlags != 0 && d.flags.Has(criteria.WithoutFlags) {
+		return false
 	}
-	if parts&DATE > 0 {
-		if date, err := info.RFC822Headers.Date(); err != nil {
+	if parts&DATE > 0 && (!criteria.StartDate.IsZero() || !criteria.EndDate.IsZero()) {
+		date, err := d.header.Date()
+		if err != nil {
 			log.Errorf("Failed to get date from header: %v", err)
-		} else {
-			if !criteria.StartDate.IsZero() {
-				if date.Before(criteria.StartDate) {
-					return false, nil
-				}
-			}
-			if !criteria.EndDate.IsZero() {
-				if date.After(criteria.EndDate) {
-					return false, nil
-				}
-			}
+			return true
+		}
+		if !criteria.StartDate.IsZero() && date.Before(criteria.StartDate) {
+			return false
+		}
+		if !criteria.EndDate.IsZero() && date.After(criteria.EndDate) {
+			return false
 		}
 	}
-	return true, nil
+	return true
 }
 
 // containsSmartCase is a smarter version of strings.Contains for searching.
@@ -184,6 +199,8 @@ const (
 	DATE
 	BODY
 	ALL
+	// SUBJECT: terms searched in the subject (neither BODY nor ALL)
+	SUBJECT
 )
 
 // Returns a bitmask of the parts of the message required to be loaded for the
@@ -217,6 +234,10 @@ func getRequiredParts(criteria *types.SearchCriteriaPart) MsgParts {
 	}
 	if criteria.WithoutFlags != 0 {
 		required |= FLAGS
+	}
+	if len(opt.LexArgs(strings.Join(criteria.Terms, " ")).Args()) > 0 &&
+		!criteria.SearchBody && !criteria.SearchAll {
+		required |= SUBJECT
 	}
 
 	return required

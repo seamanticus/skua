@@ -25,37 +25,53 @@ func (w *Worker) search(
 		return nil, err
 	}
 
+	// Flags come from the file names listed by UIDs: no I/O, so goroutines
+	// would only add overhead.
+	workers := 1
+	if requiredParts&^lib.FLAGS != 0 {
+		// file reads: keep the disk queue busy
+		workers = runtime.NumCPU() * 2
+	}
 	var matchedUids []models.UID
-	mu := sync.Mutex{}
-	wg := sync.WaitGroup{}
-	// Hard limit at 2x CPU cores
-	max := runtime.NumCPU() * 2
-	limit := make(chan struct{}, max)
-	for _, key := range keys {
-		select {
-		case <-ctx.Done():
-			return nil, context.Canceled
-		default:
-			limit <- struct{}{}
-			wg.Add(1)
-			go func(key models.UID) {
-				defer log.PanicHandler()
-				defer wg.Done()
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	todo := make(chan models.UID)
+	for range workers {
+		wg.Go(func() {
+			defer log.PanicHandler()
+			for key := range todo {
 				success, err := w.searchKey(dir, key, criteria, requiredParts)
 				if err != nil {
 					// don't return early so that we can still get some results
-					w.worker.Errorf("Failed to search key %d: %v", key, err)
+					w.worker.Errorf("Failed to search message %v: %v", key, err)
 				} else if success {
 					mu.Lock()
 					matchedUids = append(matchedUids, key)
 					mu.Unlock()
 				}
-				<-limit
-			}(key)
-
+			}
+		})
+	}
+	cancelled := false
+feed:
+	for _, key := range keys {
+		// Checked first: select picks at random among ready cases.
+		if ctx.Err() != nil {
+			cancelled = true
+			break
+		}
+		select {
+		case <-ctx.Done():
+			cancelled = true
+			break feed
+		case todo <- key:
 		}
 	}
+	close(todo)
 	wg.Wait()
+	if cancelled {
+		return nil, context.Canceled
+	}
 	return matchedUids, nil
 }
 
