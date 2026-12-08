@@ -19,6 +19,13 @@ The following maildir-specific options are available:
 	Command to run in conjunction with *check-mail* option. When
 	*pop3-source* is also set, the command runs after the POP3 fetch.
 
+	The command runs in its own process group, so it cannot read from
+	aerc's terminal: a program that tries is stopped by the system until
+	the timeout. A passphrase it needs (e.g. *gpg* in *mpop*'s
+	_passwordeval_) must come from a running agent or a graphical
+	pinentry; or use *pop3-source* with *pop3-cred-cmd*, which prompts
+	once at startup.
+
 	Example:
 		check-mail-cmd = mbsync -a
 
