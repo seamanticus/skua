@@ -97,7 +97,7 @@ are available:
 
 		```
 		source = imaps+xoauth2://you%40outlook.com@outlook.office365.com:993
-		outgoing = smtp+xoauth2://you%40outlook.com@smtp-mail.outlook.com:587
+		outgoing = smtp+xoauth2://you%40outlook.com@smtp.office365.com:587
 		oauth2-encrypt-cmd = gpg --encrypt --default-recipient-self
 		oauth2-decrypt-cmd = gpg --decrypt --quiet
 		```
