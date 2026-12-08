@@ -787,6 +787,10 @@ func TestPop3Folder(t *testing.T) {
 			}
 		}
 		lists := c.Store.Dir("Lists/pop")
+		// Init only creates the last level; plain maildir nests "Lists/".
+		if err := os.MkdirAll(string(lists), 0o700); err != nil {
+			t.Fatal(err)
+		}
 		if err := lists.Init(); err != nil {
 			t.Fatal(err)
 		}
