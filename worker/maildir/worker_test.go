@@ -449,7 +449,11 @@ func TestUidlStateLock(t *testing.T) {
 
 func TestUidlStateMalformed(t *testing.T) {
 	statePath := filepath.Join(t.TempDir(), "acct.uidl")
-	for _, content := range []string{"x uid\n", "1\n", "1 \n", "1 a b\n"} {
+	for _, content := range []string{
+		"x uid\n", "1\n", "1 \n", "1 a b\n", "1 caf\u00e9\n", "\n",
+		// Corruption before the last line is not a torn write.
+		"\x00\x00\n1 a\n",
+	} {
 		if err := os.WriteFile(statePath, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -494,5 +498,50 @@ func TestSyncPop3DuplicateUID(t *testing.T) {
 	}
 	if got := newBodies(t, inbox); len(got) != 0 || len(m.deleted) != 0 {
 		t.Errorf("new/ = %q, deleted %q; want nothing", got, m.deleted)
+	}
+}
+
+// A crash while recording leaves a last line without '\n'. It is dropped and
+// cut off, so the next record starts on its own line.
+func TestUidlStateTornLastLine(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	tests := []struct {
+		name    string
+		content string
+		seen    []string
+	}{
+		{"empty", "", nil},
+		{"complete", "1 uid-a\n", []string{"uid-a"}},
+		{"truncated unique-id", "1 uid-a\n1800000000 uid-", []string{"uid-a"}},
+		{"zero filled", "1 uid-a\n\x00\x00\x00\x00", []string{"uid-a"}},
+		{"only a fragment", "18000", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			statePath := filepath.Join(t.TempDir(), "acct.uidl")
+			if err := os.WriteFile(statePath, []byte(tt.content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			s, err := openUidlState(statePath)
+			if err != nil {
+				t.Fatalf("open: %v", err)
+			}
+			if got := slices.Sorted(maps.Keys(s.seen)); !slices.Equal(got, tt.seen) {
+				t.Errorf("seen = %q, want %q", got, tt.seen)
+			}
+			if err := s.record("uid-b", now); err != nil {
+				t.Fatal(err)
+			}
+			s.close()
+			s, err = openUidlState(statePath)
+			if err != nil {
+				t.Fatalf("reopen after record: %v", err)
+			}
+			defer s.close()
+			want := append(slices.Clone(tt.seen), "uid-b")
+			if got := slices.Sorted(maps.Keys(s.seen)); !slices.Equal(got, want) {
+				t.Errorf("after record seen = %q, want %q", got, want)
+			}
+		})
 	}
 }

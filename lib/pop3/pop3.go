@@ -355,14 +355,15 @@ func parseUidl(line string) (Message, bool) {
 		return Message{}, false
 	}
 	n, err := strconv.Atoi(f[0])
-	if err != nil || n < 1 || !validUID(f[1]) {
+	if err != nil || n < 1 || !ValidUID(f[1]) {
 		return Message{}, false
 	}
 	return Message{Number: n, UID: f[1]}, true
 }
 
-// RFC 1939: 1 to 70 characters in the range 0x21 to 0x7E.
-func validUID(s string) bool {
+// ValidUID reports whether s is a unique-id as RFC 1939 defines it: 1 to 70
+// characters in the range 0x21 to 0x7E. Uidl only returns valid ones.
+func ValidUID(s string) bool {
 	if len(s) < 1 || len(s) > 70 {
 		return false
 	}

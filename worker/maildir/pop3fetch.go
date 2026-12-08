@@ -2,6 +2,7 @@ package maildir
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/rand"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	"github.com/emersion/go-maildir"
 	"github.com/emersion/go-sasl"
 
+	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/pop3"
 )
 
@@ -209,44 +211,62 @@ func openUidlState(path string) (*uidlState, error) {
 		return nil, fmt.Errorf("pop3 state: lock: %w", err)
 	}
 	s := &uidlState{path: path, seen: make(map[string]time.Time), lock: lock}
-	if err := s.load(); err != nil {
+	if err := s.open(); err != nil {
 		s.close()
 		return nil, err
-	}
-	if s.file, err = os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err != nil {
-		s.close()
-		return nil, fmt.Errorf("pop3 state: %w", err)
 	}
 	return s, nil
 }
 
-func (s *uidlState) load() error {
-	f, err := os.Open(s.path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
+// open opens the state file for appending, creating it if needed, and loads
+// it. A last line without '\n' is the record of an interrupted run: its
+// message was delivered but never deleted, so dropping the line costs a
+// duplicate, while trusting a truncated unique-id could match another
+// message and delete it unfetched. The line is cut off so that the next
+// record starts on a line of its own.
+func (s *uidlState) open() error {
+	f, err := os.OpenFile(s.path, os.O_CREATE|os.O_EXCL|os.O_RDWR|os.O_APPEND, 0o600)
+	if err == nil {
+		s.file = f
+		// Persist the new directory entry before any record relies on it.
+		return syncDir(filepath.Dir(s.path))
 	}
+	if !errors.Is(err, os.ErrExist) {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	if s.file, err = os.OpenFile(s.path, os.O_RDWR|os.O_APPEND, 0o600); err != nil {
+		return fmt.Errorf("pop3 state: %w", err)
+	}
+	data, err := io.ReadAll(s.file)
 	if err != nil {
 		return fmt.Errorf("pop3 state: %w", err)
 	}
-	defer func() { _ = f.Close() }()
-	sc := bufio.NewScanner(f)
-	for n := 1; sc.Scan(); n++ {
-		unix, uid, ok := parseStateLine(sc.Text())
+	complete := data[:bytes.LastIndexByte(data, '\n')+1]
+	n := 0
+	for line := range strings.Lines(string(complete)) {
+		n++
+		unix, uid, ok := parseStateLine(strings.TrimSuffix(line, "\n"))
 		if !ok {
-			// Refuse rather than fetch every message again.
+			// Refuse rather than guess which messages were fetched.
 			return fmt.Errorf("pop3 state: %s:%d: malformed line", s.path, n)
 		}
 		s.seen[uid] = time.Unix(unix, 0)
 	}
-	if err := sc.Err(); err != nil {
-		return fmt.Errorf("pop3 state: %w", err)
+	if len(complete) < len(data) {
+		log.Warnf("pop3 state: %s: dropping an incomplete last line", s.path)
+		if err := s.file.Truncate(int64(len(complete))); err != nil {
+			return fmt.Errorf("pop3 state: %w", err)
+		}
+		if err := s.file.Sync(); err != nil {
+			return fmt.Errorf("pop3 state: %w", err)
+		}
 	}
 	return nil
 }
 
 func parseStateLine(line string) (int64, string, bool) {
 	ts, uid, ok := strings.Cut(line, " ")
-	if !ok || uid == "" || strings.ContainsAny(uid, " \t") {
+	if !ok || !pop3.ValidUID(uid) {
 		return 0, "", false
 	}
 	unix, err := strconv.ParseInt(ts, 10, 64)
