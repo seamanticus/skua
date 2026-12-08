@@ -51,10 +51,7 @@ var state struct {
 func Initialize(content DrawableInteractive) error {
 	opts := vaxis.Options{
 		DisableMouse: !config.Ui().MouseEnabled,
-		// Without a mask vaxis enables every kitty flag, including key
-		// release events, which aerc would handle as extra key presses.
-		CSIuBitMask: vaxis.CSIuDisambiguate, //nolint:staticcheck // see above
-		WithTTY:     "/dev/tty",
+		WithTTY:      "/dev/tty",
 	}
 	vx, err := vaxis.New(opts)
 	if err != nil {
@@ -192,6 +189,12 @@ func HandleEvent(event vaxis.Event) {
 		// We never care about num or caps lock. Remove them so it
 		// doesn't interfere with key matching
 		if key, ok := event.(vaxis.Key); ok {
+			// vaxis enables every kitty keyboard flag, so terminals
+			// that support it also report releases. They are not
+			// key presses for any widget; repeats are.
+			if key.EventType == vaxis.EventRelease {
+				return
+			}
 			log.Tracef("registered key event: %#v", key)
 			key.Modifiers &^= vaxis.ModCapsLock
 			key.Modifiers &^= vaxis.ModNumLock
