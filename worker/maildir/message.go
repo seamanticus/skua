@@ -36,6 +36,8 @@ type Message struct {
 	folder string
 	msg    atomic.Pointer[maildir.Message]
 	hdr    atomic.Pointer[models.MessageInfo]
+	// rec is the cached record, once looked up: later reads take no lock.
+	rec atomic.Pointer[hcRecord]
 }
 
 // loadMsg lazy-loads and caches the underlying maildir.Message.
@@ -227,12 +229,17 @@ func (m *Message) Labels() ([]string, error) {
 // record returns the cached headers of the message, parsing the file on a
 // cache miss (or a mismatch with cache-verify) and caching the result.
 func (m *Message) record() (hcRecord, error) {
+	if r := m.rec.Load(); r != nil {
+		return *r, nil
+	}
 	if m.hc != nil {
 		if rec, ok := m.hc.get(m.folder, m.key); ok {
 			if !m.hc.verify {
+				m.rec.Store(&rec)
 				return rec, nil
 			}
 			if size, mtime, err := m.stat(); err == nil && size == rec.Size && mtime == rec.MTime {
+				m.rec.Store(&rec)
 				return rec, nil
 			}
 		}
@@ -244,6 +251,7 @@ func (m *Message) record() (hcRecord, error) {
 	if m.hc != nil {
 		m.hc.put(m.folder, m.key, rec)
 	}
+	m.rec.Store(&rec)
 	return rec, nil
 }
 
@@ -293,8 +301,10 @@ func (m *Message) CachedHeader(names []string) (*mail.Header, bool) {
 		return nil, false
 	}
 	// An absent header and an empty one both read as "", as in the file.
+	// Only the requested names: this runs once per message per search.
 	var h mail.Header
-	for _, k := range hcSearchHeaders {
+	for _, n := range names {
+		k := textproto.CanonicalMIMEHeaderKey(n)
 		if v := *rec.raw(k); v != "" {
 			h.Set(k, v)
 		}

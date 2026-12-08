@@ -73,18 +73,20 @@ func TestRunCheckMailCmd(t *testing.T) {
 		{"success", "true", time.Minute, ""},
 		{"exit status with stderr", "echo boom >&2; exit 3", time.Minute, "boom"},
 		// A background child keeps stdout open after sh is killed. With a
-		// one-hour wait delay, only killing the process group lets the
-		// call return; a regression shows up as a test timeout.
-		{"timeout kills children", "sleep 3600 & sleep 3600", 200 * time.Millisecond, "timed out"},
+		// wait delay past go test's default 10m timeout, only killing the
+		// process group lets the call return; a regression shows up as a
+		// test timeout. The children end on their own after 15 minutes, so
+		// an interrupted run leaves nothing behind for long.
+		{"timeout kills children", "sleep 900 & sleep 900", 200 * time.Millisecond, "timed out"},
 		// A stopped child acts on SIGTERM only once continued.
 		{
-			"timeout ends stopped children", "trap '' HUP; sleep 3600 & kill -STOP $!; wait",
+			"timeout ends stopped children", "trap '' HUP; sleep 900 & kill -STOP $!; wait",
 			200 * time.Millisecond, "timed out",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := runCheckMailCmd(t.Context(), tt.command, tt.timeout, time.Hour)
+			err := runCheckMailCmd(t.Context(), tt.command, tt.timeout, 11*time.Minute)
 			switch {
 			case tt.want == "" && err != nil:
 				t.Fatalf("unexpected error: %v", err)

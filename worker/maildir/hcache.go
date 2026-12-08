@@ -181,7 +181,14 @@ func (hc *headerCache) fill(folder string, msgs []*Message) {
 	defer hc.mu.Unlock()
 	hc.useLocked(folder)
 	for _, m := range msgs {
-		if r, ok := hc.entries[m.key]; ok && m.hdr.Load() == nil {
+		r, ok := hc.entries[m.key]
+		if !ok {
+			continue
+		}
+		if m.rec.Load() == nil {
+			m.rec.Store(&r)
+		}
+		if m.hdr.Load() == nil {
 			m.hdr.Store(r.info(m.uid))
 		}
 	}
