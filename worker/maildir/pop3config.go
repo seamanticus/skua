@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net"
 	"net/url"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -217,13 +216,10 @@ func parsePop3Config(
 // skip it, or delete it unfetched. The account name becomes a directory, so
 // it must be one path element that stays in the state directory.
 func pop3StatePath(account string, c pop3Config) (string, error) {
-	if err := checkAccountFileName(account); err != nil {
-		return "", fmt.Errorf("pop3-source: %w", err)
-	}
 	// PathEscape turns "/" into %2F and "%" into %25; the last "@" ends the
 	// user, since hosts have none. Host names are case insensitive.
 	name := url.PathEscape(c.user) + "@" + strings.ToLower(c.addr) + ".uidl"
-	return xdg.StatePath("aerc", "pop3", account, name), nil
+	return xdg.StatePath("aerc", "pop3", accountFileName(account), name), nil
 }
 
 // validFolderName accepts names whose "/"-separated parts are neither empty,
@@ -239,11 +235,16 @@ func validFolderName(name string) bool {
 	return true
 }
 
-// checkAccountFileName refuses account names that are not one path element
-// staying in its directory, for the state and cache paths built from them.
-func checkAccountFileName(account string) error {
-	if !filepath.IsLocal(account) || strings.ContainsAny(account, "/\x00") {
-		return fmt.Errorf("account name %q cannot be used as a file name", account)
+// accountFileName turns an account name into one path element that stays
+// in its directory, for the state and cache paths: "/" and "%" are
+// escaped, and "." and ".." (left alone by url.PathEscape) too. Distinct
+// names give distinct file names.
+func accountFileName(account string) string {
+	switch account {
+	case "":
+		return "%00"
+	case ".", "..":
+		return strings.ReplaceAll(account, ".", "%2E")
 	}
-	return nil
+	return url.PathEscape(account)
 }

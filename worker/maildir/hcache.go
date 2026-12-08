@@ -315,10 +315,7 @@ func (w *Worker) configureHeaderCache(conf *config.AccountConfig) error {
 	if !enabled {
 		return nil
 	}
-	if err := checkAccountFileName(conf.Name); err != nil {
-		return fmt.Errorf("cache-headers: %w", err)
-	}
-	p, err := xdg.PrivateCachePath("maildir", conf.Name)
+	p, err := xdg.PrivateCachePath("maildir", accountFileName(conf.Name))
 	if err != nil {
 		w.worker.Errorf("header cache: %v", err)
 		return nil

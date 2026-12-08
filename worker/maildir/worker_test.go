@@ -860,6 +860,8 @@ func TestPop3Folder(t *testing.T) {
 func TestConfigurePop3(t *testing.T) {
 	state := t.TempDir()
 	t.Setenv("XDG_STATE_HOME", state)
+	// handleConfigure also opens the header cache.
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	tests := []struct {
 		name    string
 		account string
@@ -882,12 +884,19 @@ func TestConfigurePop3(t *testing.T) {
 			name: "bad retention", account: "MAIL", pop3: "pop3s://u:pw@h",
 			params: map[string]string{"pop3-server-retention": "1w"}, err: "retention",
 		},
-		{name: "account name with a slash", account: "a/b", pop3: "pop3s://u:pw@h", err: "account name"},
-		{name: "account name dot dot", account: "..", pop3: "pop3s://u:pw@h", err: "account name"},
+		{
+			name: "account name with a slash", account: "a/b", pop3: "pop3s://u:pw@h",
+			path: "a%2Fb/u@h:995.uidl",
+		},
+		{
+			name: "account name dot dot", account: "..", pop3: "pop3s://u:pw@h",
+			path: "%2E%2E/u@h:995.uidl",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			w := newTestWorker(tt.name, nil)
+			t.Cleanup(func() { _ = w.Close() })
 			err := w.handleConfigure(&types.Configure{Config: &config.AccountConfig{
 				Name:             tt.account,
 				Source:           "maildir://" + t.TempDir(),
@@ -1406,5 +1415,22 @@ func TestHeaderCacheOtherFolderListed(t *testing.T) {
 		if m.hdr.Load() == nil {
 			t.Errorf("%s not filled from the cache", uid)
 		}
+	}
+}
+
+// proof: none; evidence: witnesses. Each name maps to one path element
+// inside the directory, and distinct names never collide.
+func TestAccountFileName(t *testing.T) {
+	names := []string{"MAIL", "a/b", "a%2Fb", ".", "..", "...", "", "%00", "a b", "x/../y"}
+	seen := map[string]string{}
+	for _, n := range names {
+		f := accountFileName(n)
+		if !filepath.IsLocal(f) || strings.ContainsAny(f, "/\x00") || f == "." || f == ".." {
+			t.Errorf("%q -> %q: not a single local path element", n, f)
+		}
+		if prev, ok := seen[f]; ok {
+			t.Errorf("%q and %q both map to %q", prev, n, f)
+		}
+		seen[f] = n
 	}
 }
