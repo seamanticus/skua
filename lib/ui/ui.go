@@ -189,10 +189,7 @@ func HandleEvent(event vaxis.Event) {
 		// We never care about num or caps lock. Remove them so it
 		// doesn't interfere with key matching
 		if key, ok := event.(vaxis.Key); ok {
-			// vaxis enables every kitty keyboard flag, so terminals
-			// that support it also report releases. They are not
-			// key presses for any widget; repeats are.
-			if key.EventType == vaxis.EventRelease {
+			if ignoredKey(key) {
 				return
 			}
 			log.Tracef("registered key event: %#v", key)
@@ -223,4 +220,14 @@ func remapKeys(key vaxis.Key) vaxis.Key {
 		key.Keycode = vaxis.KeyRight
 	}
 	return key
+}
+
+// ignoredKey reports key events that are not key presses for any widget.
+// vaxis enables every kitty keyboard flag, so terminals supporting the
+// protocol also report releases, and modifiers pressed on their own: a
+// Shift between the two keys of "zM" would otherwise break the binding.
+// Repeats stay presses.
+func ignoredKey(key vaxis.Key) bool {
+	return key.EventType == vaxis.EventRelease ||
+		key.Keycode >= vaxis.KeyLeftShift && key.Keycode <= vaxis.KeyL5Shift
 }
