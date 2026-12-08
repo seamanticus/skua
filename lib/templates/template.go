@@ -94,8 +94,8 @@ var builtins = []string{
 func Terms() []string {
 	var s []string
 	t := reflect.TypeFor[models.TemplateData]()
-	for i := 0; i < t.NumMethod(); i++ {
-		s = append(s, "."+t.Method(i).Name)
+	for method := range t.Methods() {
+		s = append(s, "."+method.Name)
 	}
 	for fnStr := range templateFuncs {
 		s = append(s, fnStr)

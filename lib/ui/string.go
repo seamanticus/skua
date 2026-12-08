@@ -35,10 +35,8 @@ func PadLeft(ss *vaxis.StyledString, width int) {
 		return
 	}
 	cell := vaxis.Cell{
-		Character: vaxis.Character{
-			Grapheme: " ",
-			Width:    1,
-		},
+		Grapheme: " ",
+		Width:    1,
 	}
 	w = width - w
 	cells := make([]vaxis.Cell, 0, len(ss.Cells)+w)
@@ -58,10 +56,8 @@ func PadRight(ss *vaxis.StyledString, width int) {
 		return
 	}
 	cell := vaxis.Cell{
-		Character: vaxis.Character{
-			Grapheme: " ",
-			Width:    1,
-		},
+		Grapheme: " ",
+		Width:    1,
 	}
 	w = width - w
 	for w > 0 {
@@ -103,11 +99,9 @@ func Truncate(ss *vaxis.StyledString, width int) {
 		if total+cell.Width >= width {
 			// we can't fit this cell so put in our truncator
 			cells = append(cells, vaxis.Cell{
-				Character: vaxis.Character{
-					Grapheme: "…",
-					Width:    1,
-				},
-				Style: cell.Style,
+				Grapheme: "…",
+				Width:    1,
+				Style:    cell.Style,
 			})
 			break
 		}
@@ -127,10 +121,8 @@ func TruncateHead(ss *vaxis.StyledString, width int) {
 	offset := l - width
 	cells := make([]vaxis.Cell, 0, len(ss.Cells))
 	cells = append(cells, vaxis.Cell{
-		Character: vaxis.Character{
-			Grapheme: "…",
-			Width:    1,
-		},
+		Grapheme: "…",
+		Width:    1,
 	})
 	total := 0
 	for _, cell := range ss.Cells {

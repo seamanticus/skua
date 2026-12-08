@@ -2,6 +2,7 @@ package pama
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/pama/models"
@@ -40,22 +41,22 @@ func (m PatchManager) DropPatch(patch string) error {
 	}
 
 	removed := make(map[string]struct{})
-	for i := len(toRemove) - 1; i >= 0; i-- {
-		commitID := toRemove[i].ID
+	for _, t := range slices.Backward(toRemove) {
+		commitID := t.ID
 		beforeIDs, err := rc.History(commitID)
 		if err != nil {
-			log.Errorf("failed to drop %v (commits before): %v", toRemove[i], err)
+			log.Errorf("failed to drop %v (commits before): %v", t, err)
 			continue
 		}
 		err = rc.Drop(commitID)
 		if err != nil {
-			log.Errorf("failed to drop %v: %v", toRemove[i], err)
+			log.Errorf("failed to drop %v: %v", t, err)
 			continue
 		}
 		removed[commitID] = struct{}{}
 		afterIDs, err := rc.History(p.Base.ID)
 		if err != nil {
-			log.Errorf("failed to drop %v (commits after): %v", toRemove[i], err)
+			log.Errorf("failed to drop %v (commits after): %v", t, err)
 			continue
 		}
 		afterIDs = afterIDs[len(afterIDs)-len(beforeIDs):]

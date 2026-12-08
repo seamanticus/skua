@@ -19,8 +19,7 @@ func Sort(messageInfos []*models.MessageInfo,
 	})
 
 	// loop through in reverse to ensure we sort by non-primary fields first
-	for i := len(criteria) - 1; i >= 0; i-- {
-		criterion := criteria[i]
+	for _, criterion := range slices.Backward(criteria) {
 		switch criterion.Field {
 		case types.SortArrival:
 			sortSlice(criterion, messageInfos, func(a, b *models.MessageInfo) int {
@@ -64,8 +63,8 @@ func Sort(messageInfos []*models.MessageInfo,
 	}
 	var uids []models.UID
 	// copy in reverse as msgList displays backwards
-	for i := len(messageInfos) - 1; i >= 0; i-- {
-		uids = append(uids, messageInfos[i].Uid)
+	for _, messageInfo := range slices.Backward(messageInfos) {
+		uids = append(uids, messageInfo.Uid)
 	}
 	return uids, nil
 }

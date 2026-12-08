@@ -32,7 +32,7 @@ var Redraw = make(chan bool, 1)
 // Invalidate marks the entire UI as invalid and request a redraw as soon as
 // possible. Invalidate can be called from any goroutine and will never block.
 func Invalidate() {
-	if atomic.SwapUint32(&state.dirty, 1) != 1 {
+	if state.dirty.Swap(1) != 1 {
 		Redraw <- true
 	}
 }
@@ -42,10 +42,10 @@ var state struct {
 	ctx     *Context
 	vx      *vaxis.Vaxis
 	popover *Popover
-	dirty   uint32 // == 1 if render has been queued in Redraw channel
+	dirty   atomic.Uint32 // == 1 if render has been queued in Redraw channel
 	// == 1 if suspend is pending
-	suspending uint32
-	refresh    uint32 // == 1 if a refresh has been queued
+	suspending atomic.Uint32
+	refresh    atomic.Uint32 // == 1 if a refresh has been queued
 }
 
 func Initialize(content DrawableInteractive) error {
@@ -104,7 +104,7 @@ func Exit() {
 var SuspendQueue = make(chan bool, 1)
 
 func QueueSuspend() {
-	if atomic.SwapUint32(&state.suspending, 1) != 1 {
+	if state.suspending.Swap(1) != 1 {
 		SuspendQueue <- true
 	}
 }
@@ -124,7 +124,7 @@ func ResumeScreen() {
 
 func Suspend() error {
 	var err error
-	if atomic.SwapUint32(&state.suspending, 0) != 0 {
+	if state.suspending.Swap(0) != 0 {
 		err = state.vx.Suspend()
 		if err == nil {
 			sigcont := make(chan os.Signal, 1)
@@ -147,7 +147,7 @@ func Close() {
 }
 
 func QueueRefresh() {
-	if atomic.SwapUint32(&state.refresh, 1) != 1 {
+	if state.refresh.Swap(1) != 1 {
 		Invalidate()
 	}
 }
@@ -161,7 +161,7 @@ func PushClipboard(text string) {
 }
 
 func Render() {
-	if atomic.SwapUint32(&state.dirty, 0) != 0 {
+	if state.dirty.Swap(0) != 0 {
 		state.vx.Window().Clear()
 		// reset popover for the next Draw
 		state.popover = nil
@@ -171,7 +171,7 @@ func Render() {
 			// if the Draw resulted in a popover, draw it
 			state.popover.Draw(state.ctx)
 		}
-		switch atomic.SwapUint32(&state.refresh, 0) {
+		switch state.refresh.Swap(0) {
 		case 0:
 			state.vx.Render()
 		case 1:

@@ -123,7 +123,7 @@ func headerExpand(fmtStr, key, text string) []string {
 	var result []string
 	switch strings.ToLower(key) {
 	case "to", "from", "bcc", "cc":
-		for _, item := range strings.Split(text, ",") {
+		for item := range strings.SplitSeq(text, ",") {
 			result = append(result, fmt.Sprintf(fmtStr, key,
 				strings.TrimSpace(item)))
 		}

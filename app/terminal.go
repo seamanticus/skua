@@ -20,7 +20,7 @@ type HasTerminal interface {
 type Terminal struct {
 	// Bell was rung in the terminal since it last had focus.
 	bell    bool
-	closed  int32
+	closed  atomic.Int32
 	visible int32 // visible if >0
 	cmd     *exec.Cmd
 	ctx     *ui.Context
@@ -61,11 +61,11 @@ func (term *Terminal) Close() {
 const closed int32 = 1
 
 func (term *Terminal) isClosed() bool {
-	return atomic.LoadInt32(&term.closed) == closed
+	return term.closed.Load() == closed
 }
 
 func (term *Terminal) closeErr(err error) {
-	if atomic.SwapInt32(&term.closed, closed) == closed {
+	if term.closed.Swap(closed) == closed {
 		return
 	}
 	if term.vterm != nil {

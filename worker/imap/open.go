@@ -147,8 +147,8 @@ func (imapw *IMAPWorker) handleDirectoryThreaded(
 	if msg.Filter == nil {
 		// Only initialize if we are not filtering
 		var uids []uint32
-		for i := len(aercThreads) - 1; i >= 0; i-- {
-			aercThreads[i].Walk(func(t *types.Thread, level int, currentErr error) error { //nolint:errcheck // error indicates skipped threads
+		for _, aercThread := range slices.Backward(aercThreads) {
+			aercThread.Walk(func(t *types.Thread, level int, currentErr error) error { //nolint:errcheck // error indicates skipped threads
 				uids = append(uids, imapw.UidToUint32(t.Uid))
 				return nil
 			})

@@ -48,10 +48,8 @@ func (ctx *Context) SetCell(x, y int, ch rune, style vaxis.Style) {
 		return
 	}
 	ctx.window.SetCell(x, y, vaxis.Cell{
-		Character: vaxis.Character{
-			Grapheme: string(ch),
-		},
-		Style: style,
+		Grapheme: string(ch),
+		Style:    style,
 	})
 }
 
@@ -102,11 +100,9 @@ func (ctx *Context) Printf(x, y int, style vaxis.Style,
 func (ctx *Context) Fill(x, y, width, height int, rune rune, style vaxis.Style) {
 	win := ctx.window.New(x, y, width, height)
 	win.Fill(vaxis.Cell{
-		Character: vaxis.Character{
-			Grapheme: string(rune),
-			Width:    1,
-		},
-		Style: style,
+		Grapheme: string(rune),
+		Width:    1,
+		Style:    style,
 	})
 }
 

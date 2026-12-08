@@ -57,8 +57,8 @@ func getIdentity(key uint64) string {
 		log.Errorf("gpg: failed to get identity: %v", err)
 		return ""
 	}
-	out := strings.Split(outbuf.String(), "\n")
-	for _, line := range out {
+	out := strings.SplitSeq(outbuf.String(), "\n")
+	for line := range out {
 		if strings.HasPrefix(line, "uid") {
 			flds := strings.Split(line, ":")
 			return flds[9]
@@ -83,8 +83,8 @@ func getKeyId(s string, private bool) string {
 		log.Errorf("gpg: failed to get key ID: %v", err)
 		return ""
 	}
-	out := strings.Split(outbuf.String(), "\n")
-	for _, line := range out {
+	out := strings.SplitSeq(outbuf.String(), "\n")
+	for line := range out {
 		if strings.HasPrefix(line, "fpr") {
 			flds := strings.Split(line, ":")
 			id := flds[9]

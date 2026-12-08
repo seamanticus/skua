@@ -198,7 +198,7 @@ func proposePatchName(patches, subjects []string) []string {
 		if j < 0 {
 			goto noPatch
 		}
-		for _, elem := range strings.Fields(s[:j]) {
+		for elem := range strings.FieldsSeq(s[:j]) {
 			vers := strings.ToLower(elem)
 			if !strings.HasPrefix(vers, "v") {
 				continue

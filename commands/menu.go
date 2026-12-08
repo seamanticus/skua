@@ -157,7 +157,7 @@ func (m Menu) runCmd(buffer string) {
 		err     error
 	)
 
-	for _, line := range strings.Split(buffer, "\n") {
+	for line := range strings.SplitSeq(buffer, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue

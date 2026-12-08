@@ -98,13 +98,13 @@ func (w *JMAPWorker) GetIdentities() error {
 	return nil
 }
 
-var seqnum uint64
+var seqnum atomic.Uint64
 
 func (w *JMAPWorker) Do(ctx context.Context, req *jmap.Request) (*jmap.Response, error) {
 	if ctx != nil {
 		req.Context = ctx
 	}
-	seq := atomic.AddUint64(&seqnum, 1)
+	seq := seqnum.Add(1)
 	body, _ := json.Marshal(req.Calls)
 	w.w.Debugf(">%d> POST %s", seq, body)
 	resp, err := w.client.Do(req)
@@ -131,7 +131,7 @@ func (w *JMAPWorker) Do(ctx context.Context, req *jmap.Request) (*jmap.Response,
 }
 
 func (w *JMAPWorker) Download(ctx context.Context, blobID jmap.ID) (io.ReadCloser, error) {
-	seq := atomic.AddUint64(&seqnum, 1)
+	seq := seqnum.Add(1)
 	replacer := strings.NewReplacer(
 		"{accountId}", string(w.AccountId()),
 		"{blobId}", string(blobID),
@@ -150,7 +150,7 @@ func (w *JMAPWorker) Download(ctx context.Context, blobID jmap.ID) (io.ReadClose
 }
 
 func (w *JMAPWorker) Upload(reader io.Reader) (*jmap.UploadResponse, error) {
-	seq := atomic.AddUint64(&seqnum, 1)
+	seq := seqnum.Add(1)
 	url := strings.ReplaceAll(w.client.Session.UploadURL,
 		"{accountId}", string(w.AccountId()))
 	w.w.Debugf(">%d> POST %s", seq, url)

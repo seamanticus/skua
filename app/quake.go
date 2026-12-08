@@ -17,7 +17,7 @@ var qt quakeTerminal
 
 type quakeTerminal struct {
 	mu      sync.Mutex
-	rolling int32
+	rolling atomic.Int32
 	visible bool
 	term    *Terminal
 }
@@ -61,7 +61,7 @@ func ToggleQuake() {
 }
 
 func (q *quakeTerminal) Rolling() bool {
-	return atomic.LoadInt32(&q.rolling) > 0
+	return q.rolling.Load() > 0
 }
 
 func (q *quakeTerminal) SetTerm(t *Terminal) {
@@ -118,7 +118,7 @@ func (q *quakeTerminal) Show() {
 		span: 100 * time.Millisecond,
 		done: func() {
 			log.Tracef("restore after show")
-			atomic.StoreInt32(&q.rolling, 0)
+			q.rolling.Store(0)
 			ui.QueueFunc(func() {
 				CloseDialog()
 				AddDialog(termBox)
@@ -126,7 +126,7 @@ func (q *quakeTerminal) Show() {
 		},
 	}
 
-	atomic.StoreInt32(&q.rolling, 1)
+	q.rolling.Store(1)
 	emptyBox := NewDialog(
 		ui.NewBox(&EmptyInteractive{}, "", "", uiConfig),
 		fixReturn(0),
@@ -150,13 +150,13 @@ func (q *quakeTerminal) Hide() {
 	f := Roller{
 		span: 100 * time.Millisecond,
 		done: func() {
-			atomic.StoreInt32(&q.rolling, 0)
+			q.rolling.Store(0)
 			ui.QueueFunc(CloseDialog)
 			log.Tracef("restore after hide")
 		},
 	}
 
-	atomic.StoreInt32(&q.rolling, 1)
+	q.rolling.Store(1)
 	emptyBox := NewDialog(
 		ui.NewBox(&EmptyInteractive{}, "", "", uiConfig),
 		fixReturn(0),
@@ -207,7 +207,7 @@ func (e *EmptyInteractive) Focus(_ bool) {
 type Roller struct {
 	span  time.Duration
 	done  func()
-	value int64
+	value atomic.Int64
 }
 
 func (f *Roller) Roll(start, end int) func(int) int {
@@ -222,14 +222,14 @@ func (f *Roller) Roll(start, end int) func(int) int {
 	span := f.span.Milliseconds() / int64(nsteps)
 	refresh := time.Duration(span) * time.Millisecond
 
-	atomic.StoreInt64(&f.value, int64(start))
+	f.value.Store(int64(start))
 
 	go func() {
 		defer log.PanicHandler()
 		for i := 0; i < int(nsteps); i++ {
 			aerc.Invalidate()
 			time.Sleep(refresh)
-			atomic.AddInt64(&f.value, step)
+			f.value.Add(step)
 		}
 		if f.done != nil {
 			ui.QueueFunc(f.done)
@@ -238,6 +238,6 @@ func (f *Roller) Roll(start, end int) func(int) int {
 
 	return func(_ int) int {
 		log.Tracef("in roller")
-		return int(atomic.LoadInt64(&f.value))
+		return int(f.value.Load())
 	}
 }

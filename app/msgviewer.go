@@ -468,7 +468,7 @@ type PartViewer struct {
 	noFilter   *ui.Grid
 	uiConfig   *config.UIConfig
 	envelope   *models.Envelope
-	copying    int32
+	copying    atomic.Int32
 	inlineImg  bool
 	image      image.Image
 	graphic    vaxis.Image
@@ -634,11 +634,11 @@ func (pv *PartViewer) SetSource(reader io.Reader) {
 }
 
 func (pv *PartViewer) decodeImage() {
-	atomic.StoreInt32(&pv.copying, copying)
+	pv.copying.Store(copying)
 	go func() {
 		defer log.PanicHandler()
 		defer pv.Invalidate()
-		defer atomic.StoreInt32(&pv.copying, 0)
+		defer pv.copying.Store(0)
 		img, _, err := image.Decode(pv.source)
 		if err != nil {
 			log.Errorf("error decoding image: %v", err)
@@ -651,7 +651,7 @@ func (pv *PartViewer) decodeImage() {
 func (pv *PartViewer) attemptCopy() {
 	if pv.source == nil ||
 		pv.filter == nil ||
-		atomic.SwapInt32(&pv.copying, copying) == copying {
+		pv.copying.Swap(copying) == copying {
 		return
 	}
 	pv.writeMailHeaders()
@@ -671,7 +671,7 @@ func (pv *PartViewer) attemptCopy() {
 	}
 	go func() {
 		defer log.PanicHandler()
-		defer atomic.StoreInt32(&pv.copying, 0)
+		defer pv.copying.Store(0)
 		var err error
 		if pv.filter == pv.pager {
 			// Filter already implements its own paging.

@@ -79,10 +79,10 @@ func (s *SeqMap) Snapshot(uids []uint32) (map[uint32]uint32, uint32) {
 	// Remove the snapshotted mappings from the sequence; we need to do it from
 	// the highest to the lowest key since a SeqMap.Pop moves all the items on
 	// the right of the popped sequence number by one position to the left.
-	for i := len(snapshotSeqNums) - 1; i >= 0; i-- {
-		_, ok := s.Pop(snapshotSeqNums[i])
+	for _, snapshotSeqNum := range slices.Backward(snapshotSeqNums) {
+		_, ok := s.Pop(snapshotSeqNum)
 		if !ok {
-			log.Errorf("Unable to pop %d from SeqMap", snapshotSeqNums[i])
+			log.Errorf("Unable to pop %d from SeqMap", snapshotSeqNum)
 		}
 	}
 

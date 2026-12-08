@@ -2,6 +2,7 @@ package lib
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -228,8 +229,8 @@ func (builder *ThreadBuilder) RebuildUids(threads []*types.Thread, inverse bool)
 				return nil
 			})
 		if inverse {
-			for j := len(threaduids) - 1; j >= 0; j-- {
-				uids = append(uids, threaduids[j])
+			for _, threaduid := range slices.Backward(threaduids) {
+				uids = append(uids, threaduid)
 			}
 		} else {
 			uids = append(uids, threaduids...)

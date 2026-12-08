@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/seamanticus/aerc/app"
@@ -77,8 +78,8 @@ func (a Attach) addPath(path string) error {
 
 	if !strings.HasPrefix(path, ".") && !strings.Contains(path, "/.") {
 		log.Debugf("removing hidden files from glob results")
-		for i := len(attachments) - 1; i >= 0; i-- {
-			if strings.HasPrefix(filepath.Base(attachments[i]), ".") {
+		for i, attachment := range slices.Backward(attachments) {
+			if strings.HasPrefix(filepath.Base(attachment), ".") {
 				if i == len(attachments)-1 {
 					attachments = attachments[:i]
 					continue

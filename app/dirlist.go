@@ -363,10 +363,8 @@ func (dirlist *DirectoryList) renderDir(
 	} else {
 		for i := 0; i < (width - lwidth - rwidth - 1); i += 1 {
 			lbuf.Cells = append(lbuf.Cells, vaxis.Cell{
-				Character: vaxis.Character{
-					Grapheme: " ",
-					Width:    1,
-				},
+				Grapheme: " ",
+				Width:    1,
 			})
 		}
 		left = lbuf.Encode()

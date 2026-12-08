@@ -227,10 +227,7 @@ func (aerc *Aerc) Draw(ctx *ui.Context) {
 		w, h := ctx.Width(), ctx.Height()
 		uiConf := aerc.SelectedAccountUiConfig()
 		khW := aerc.keyhint.RequiredWidth() + 2
-		khH := aerc.keyhint.RequiredHeight() + 2
-		if khH > h-2 {
-			khH = h - 2
-		}
+		khH := min(aerc.keyhint.RequiredHeight()+2, h-2)
 		if khW > w-2 {
 			khW = w - 2
 		}
@@ -244,10 +241,7 @@ func (aerc *Aerc) Draw(ctx *ui.Context) {
 			default:
 				x = w - khW - 1
 			}
-			y := h - khH - 2
-			if y < 1 {
-				y = 1
-			}
+			y := max(h-khH-2, 1)
 			prefixStr := config.FormatKeyStrokes(
 				aerc.keyhint.Prefix())
 			box := ui.NewBox(aerc.keyhint, prefixStr, "", uiConf)

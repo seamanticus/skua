@@ -1899,8 +1899,7 @@ func (c *Composer) updateMultipart(p *lib.Part) error {
 	out, err := cmd.Output()
 	if err != nil {
 		var stderr string
-		var ee *exec.ExitError
-		if errors.As(err, &ee) {
+		if ee, ok := errors.AsType[*exec.ExitError](err); ok {
 			// append the first 30 chars of stderr if any
 			stderr = strings.Trim(string(ee.Stderr), " \t\n\r")
 			stderr = strings.ReplaceAll(stderr, "\n", "; ")

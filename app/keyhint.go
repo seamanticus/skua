@@ -112,22 +112,13 @@ func (kh *KeyHint) Draw(ctx *ui.Context) {
 	h := ctx.Height()
 
 	sepW := len(keyHintSep)
-	descWidth := w - 1 - kh.maxKeyW - sepW
-	if descWidth > kh.maxDescW {
-		descWidth = kh.maxDescW
-	}
-	if descWidth < 1 {
-		descWidth = 1
-	}
+	descWidth := max(min(w-1-kh.maxKeyW-sepW, kh.maxDescW), 1)
 
-	maxRows := len(kh.entries)
-	if maxRows > h {
-		maxRows = h
-	}
+	maxRows := min(len(kh.entries), h)
 
 	ctx.Fill(0, 0, w, maxRows, ' ', defaultStyle)
 
-	for i := 0; i < maxRows; i++ {
+	for i := range maxRows {
 		e := kh.entries[i]
 		ctx.Printf(1, i, keyStyle, "%s", e.key)
 		ctx.Printf(1+len(e.key), i, defaultStyle, keyHintSep)

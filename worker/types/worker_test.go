@@ -9,8 +9,7 @@ import (
 func TestWorkerCallback(t *testing.T) {
 	worker := NewWorker("test", make(chan WorkerMessage))
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 	go func() {
 		for {
 			select {

@@ -1,6 +1,8 @@
 package app
 
 import (
+	"strings"
+
 	"github.com/mattn/go-runewidth"
 	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/authres"
@@ -61,19 +63,19 @@ func (a *AuthInfo) Draw(ctx *ui.Context) {
 			}
 		}
 		if a.showInfo {
-			infoText := ""
+			var infoText strings.Builder
 			for i := 0; i < len(a.authdetails.Infos); i++ {
 				if i > 0 {
-					infoText += ","
+					infoText.WriteString(",")
 				}
-				infoText += a.authdetails.Infos[i]
+				infoText.WriteString(a.authdetails.Infos[i])
 				if reason := a.authdetails.Reasons[i]; reason != "" {
-					infoText += reason
+					infoText.WriteString(reason)
 				}
 			}
-			if checkBounds(x) && infoText != "" {
+			if checkBounds(x) && infoText.String() != "" {
 				if trunc := ctx.Width() - x - 3; trunc > 0 {
-					text = runewidth.Truncate(infoText, trunc, "…")
+					text = runewidth.Truncate(infoText.String(), trunc, "…")
 					ctx.Printf(x, 0, defaultStyle, " (%s)", text)
 				}
 			}
