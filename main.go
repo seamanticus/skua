@@ -190,7 +190,7 @@ func main() {
 
 	// Taken before the configuration is loaded: loading runs the
 	// *-cred-cmd commands, which may prompt for a passphrase.
-	lock, err := instance.Lock(xdg.ConfigPath("aerc", "aerc.lock"))
+	lock, err := instance.Lock(xdg.RuntimePath("aerc.lock"))
 	if errors.Is(err, instance.ErrRunning) {
 		if len(opts.Command) == 0 || opts.NoIPC {
 			die("%s", err)

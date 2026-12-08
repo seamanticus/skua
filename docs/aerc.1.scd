@@ -48,8 +48,7 @@ from your terminal.
 	communicate with this one. Refused while another aerc is running.
 
 Only one aerc runs at a time per user: it holds a lock on
-_$XDG_CONFIG_HOME/aerc/aerc.lock_ (default _~/.config/aerc/aerc.lock_)
-until it exits. A second *aerc* exits with an error, or passes its
+_$XDG_RUNTIME_DIR/aerc.lock_, next to the IPC socket, until it exits. A second *aerc* exits with an error, or passes its
 *mailto:*, *mbox:* or *:*_<command>_ to the running one over IPC. The
 lock is released when the process ends, crashes included.
 
