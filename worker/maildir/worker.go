@@ -370,7 +370,9 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 		if err != nil {
 			return err
 		}
-		conf.statePath = xdg.StatePath("aerc", "pop3", msg.Config.Name+".uidl")
+		if conf.statePath, err = pop3StatePath(msg.Config.Name); err != nil {
+			return err
+		}
 		w.pop3 = &pop3Fetcher{conf: conf}
 	}
 

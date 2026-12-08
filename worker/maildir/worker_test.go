@@ -18,6 +18,7 @@ import (
 
 	"github.com/emersion/go-maildir"
 
+	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/pop3"
 	"github.com/seamanticus/aerc/worker/types"
 )
@@ -763,5 +764,57 @@ func TestPop3Folder(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(root, "Missing")); err == nil {
 			t.Errorf("maildirpp=%v: Missing was created", pp)
 		}
+	}
+}
+
+// Configure turns the account options into a fetcher, or fails at startup.
+func TestConfigurePop3(t *testing.T) {
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	tests := []struct {
+		name    string
+		account string
+		pop3    string
+		params  map[string]string
+		err     string // error substring, "" for success
+	}{
+		{name: "no pop3-source", account: "MAIL"},
+		{name: "configured", account: "MAIL", pop3: "pop3s://u:pw@h"},
+		{name: "bad source", account: "MAIL", pop3: "pop3s://u@h", err: "password"},
+		{
+			name: "bad retention", account: "MAIL", pop3: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-server-retention": "1w"}, err: "retention",
+		},
+		{name: "account name with a slash", account: "a/b", pop3: "pop3s://u:pw@h", err: "account name"},
+		{name: "account name dot dot", account: "..", pop3: "pop3s://u:pw@h", err: "account name"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b, err := NewWorker(types.NewWorker(tt.name, nil))
+			if err != nil {
+				t.Skipf("cannot create file system watcher: %v", err)
+			}
+			w := b.(*Worker)
+			err = w.handleConfigure(&types.Configure{Config: &config.AccountConfig{
+				Name:             tt.account,
+				Source:           "maildir://" + t.TempDir(),
+				Pop3Source:       tt.pop3,
+				Params:           maps.Clone(tt.params),
+				CheckMailTimeout: 10 * time.Second,
+			}})
+			switch {
+			case tt.err != "":
+				if err == nil || !strings.Contains(err.Error(), tt.err) {
+					t.Fatalf("err = %v, want it to contain %q", err, tt.err)
+				}
+			case err != nil:
+				t.Fatalf("unexpected error: %v", err)
+			case tt.pop3 == "" && w.pop3 != nil:
+				t.Fatal("fetcher configured without pop3-source")
+			case tt.pop3 != "" && (w.pop3 == nil ||
+				w.pop3.conf.statePath != filepath.Join(state, "aerc", "pop3", tt.account+".uidl")):
+				t.Fatalf("fetcher = %+v", w.pop3)
+			}
+		})
 	}
 }

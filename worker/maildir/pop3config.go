@@ -13,6 +13,7 @@ import (
 
 	"github.com/seamanticus/aerc/lib/auth"
 	"github.com/seamanticus/aerc/lib/pop3"
+	"github.com/seamanticus/aerc/lib/xdg"
 )
 
 // serverRetention says when fetched messages are deleted from the POP3
@@ -191,4 +192,13 @@ func parsePop3Config(
 		c.options.Timeout = d
 	}
 	return c, nil
+}
+
+// pop3StatePath returns the state file of an account. The name becomes a
+// file name, so it must be one path element that stays in the directory.
+func pop3StatePath(account string) (string, error) {
+	if !filepath.IsLocal(account) || strings.ContainsAny(account, "/\x00") {
+		return "", fmt.Errorf("pop3-source: account name %q cannot be used as a file name", account)
+	}
+	return xdg.StatePath("aerc", "pop3", account+".uidl"), nil
 }
