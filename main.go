@@ -19,11 +19,13 @@ import (
 	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/crypto"
 	"github.com/seamanticus/aerc/lib/hooks"
+	"github.com/seamanticus/aerc/lib/instance"
 	"github.com/seamanticus/aerc/lib/ipc"
 	"github.com/seamanticus/aerc/lib/log"
 	"github.com/seamanticus/aerc/lib/pinentry"
 	"github.com/seamanticus/aerc/lib/templates"
 	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/aerc/lib/xdg"
 	"github.com/seamanticus/aerc/models"
 
 	_ "github.com/seamanticus/aerc/commands/account"
@@ -186,6 +188,35 @@ func main() {
 		die("unknown argument: %s", opts.Command[0])
 	}
 
+	// Taken before the configuration is loaded: loading runs the
+	// *-cred-cmd commands, which may prompt for a passphrase.
+	lock, err := instance.Lock(xdg.ConfigPath("aerc", "aerc.lock"))
+	if errors.Is(err, instance.ErrRunning) {
+		if len(opts.Command) == 0 || opts.NoIPC {
+			die("%s", err)
+		}
+		// The running instance takes the command, whatever this
+		// invocation's disable-ipc-* options say: it is the only one.
+		response, ipcErr := ipc.ConnectAndExec(opts.Command)
+		if ipcErr != nil {
+			die("%s and does not accept commands (disable-ipc?): %s", err, ipcErr)
+		}
+		switch {
+		case response.Error != "":
+			fmt.Printf("response: %s\n", response.Error)
+		case response.Queued && os.Getenv(ipc.NoWaitEnv) == "":
+			fmt.Println("response: aerc is busy; the command was queued " +
+				"and its result will be shown in aerc")
+		}
+		return
+	}
+	if err != nil {
+		die("%s", err)
+	}
+	// Held until the process exits; flock is released by the kernel even
+	// on a crash.
+	defer func() { _ = lock.Close() }()
+
 	err = config.LoadConfigFromFile(
 		nil, opts.Accounts, opts.ConfAerc, opts.ConfBinds, opts.ConfAccounts,
 	)
@@ -194,24 +225,6 @@ func main() {
 	}
 
 	noIPC := opts.NoIPC || config.General().DisableIPC
-
-	if len(opts.Command) > 0 && !noIPC &&
-		(!config.General().DisableIPCMailto || !strings.HasPrefix(opts.Command[0], "mailto:")) &&
-		(!config.General().DisableIPCMbox || !strings.HasPrefix(opts.Command[0], "mbox:")) {
-
-		response, err := ipc.ConnectAndExec(opts.Command)
-		if err == nil {
-			switch {
-			case response.Error != "":
-				fmt.Printf("response: %s\n", response.Error)
-			case response.Queued && os.Getenv(ipc.NoWaitEnv) == "":
-				fmt.Println("response: aerc is busy; the command was queued " +
-					"and its result will be shown in aerc")
-			}
-			return // other aerc instance takes over
-		}
-		// continue with setting up a new aerc instance and retry after init
-	}
 
 	log.Infof("Starting up version %s", log.BuildInfo)
 
@@ -266,9 +279,8 @@ func main() {
 		if len(opts.Command) == 0 {
 			return
 		}
-		// Retry execution. Since IPC has already failed, we know no
-		// other aerc instance is running (or IPC was explicitly
-		// disabled); run the command directly.
+		// This is the only instance (it holds the lock): run the
+		// command directly.
 		err := app.Command(opts.Command)
 		if err != nil {
 			// no other aerc instance is running, so let

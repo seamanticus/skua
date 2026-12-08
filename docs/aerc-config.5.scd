@@ -89,13 +89,14 @@ These options are configured in the *[general]* section of _aerc.conf_.
 
 *disable-ipc-mailto* = _true_ | _false_
 	Don't run _mailto:..._ commands over IPC; start a new aerc instance with the
-	composer instead.
+	composer instead. Only when no aerc is running: only one instance runs at
+	a time (see *aerc*(1)).
 
 	Default: _false_
 
 *disable-ipc-mbox* = _true_ | _false_
 	Don't run _mbox:..._ commands over IPC; start a new aerc instance with the
-	mbox file instead.
+	mbox file instead. Only when no aerc is running.
 
 	Default: _false_
 

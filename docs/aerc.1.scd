@@ -45,7 +45,13 @@ from your terminal.
 	Run commands (*mailto:*_..._, *:*_<command...>_, *mbox:*_<file>_) directly
 	in this instance rather than over IPC in an existing aerc instance. Also
 	disable creation of an IPC server for subsequent aerc instances to
-	communicate with this one.
+	communicate with this one. Refused while another aerc is running.
+
+Only one aerc runs at a time per user: it holds a lock on
+_$XDG_CONFIG_HOME/aerc/aerc.lock_ (default _~/.config/aerc/aerc.lock_)
+until it exits. A second *aerc* exits with an error, or passes its
+*mailto:*, *mbox:* or *:*_<command>_ to the running one over IPC. The
+lock is released when the process ends, crashes included.
 
 *mailto:*_address[,address][?query[&query]]_
 	Open the composer with the address(es) in the To field. These
