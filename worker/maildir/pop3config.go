@@ -102,6 +102,12 @@ const (
 	loginMethodCount
 )
 
+const (
+	defaultMaxMessageMiB = 25
+	// 1 TiB; keeps the byte count far from overflowing int64.
+	maxMessageMiB = 1 << 20
+)
+
 type pop3Config struct {
 	addr      string
 	options   pop3.Options
@@ -109,6 +115,8 @@ type pop3Config struct {
 	user      string
 	password  string
 	retention serverRetention
+	// maxMessageSize in bytes, 0 for no limit.
+	maxMessageSize int64
 	// folder is the maildir folder receiving the messages, as named on
 	// disk (before folder-map).
 	folder string
@@ -175,6 +183,15 @@ func parsePop3Config(
 		if c.retention, err = parseServerRetention(s); err != nil {
 			return c, err
 		}
+	}
+	c.maxMessageSize = defaultMaxMessageMiB << 20
+	if s, ok := params["pop3-max-message-size"]; ok {
+		mib, err := strconv.ParseInt(s, 10, 64)
+		if err != nil || mib < 0 || mib > maxMessageMiB {
+			return c, fmt.Errorf(
+				"pop3-max-message-size: %q: expected MiB between 0 (no limit) and %d", s, maxMessageMiB)
+		}
+		c.maxMessageSize = mib << 20
 	}
 	c.folder = "INBOX"
 	if s, ok := params["pop3-folder"]; ok {

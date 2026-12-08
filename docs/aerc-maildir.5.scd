@@ -85,6 +85,14 @@ The following maildir-specific options are available:
 
 	Default: _INBOX_
 
+*pop3-max-message-size* = _<MiB>_
+	Messages larger than this many MiB, by the size the server reports,
+	are not fetched: they stay on the server and are reported at every
+	*check-mail*. A message that turns out larger than the server said
+	ends the fetch. _0_ means no limit.
+
+	Default: _25_
+
 *pop3-server-retention* = _keep_|_delete_|_<N>d_
 	What happens to fetched messages on the POP3 server:
 

@@ -180,6 +180,10 @@ func TestParsePop3Config(t *testing.T) {
 			params: map[string]string{"pop3-timeout": "0s"}, err: "pop3-timeout",
 		},
 		{
+			name: "bad max message size", source: "pop3s://u:pw@h",
+			params: map[string]string{"pop3-max-message-size": "25M"}, err: "pop3-max-message-size",
+		},
+		{
 			name: "bad retention", source: "pop3s://u:pw@h",
 			params: map[string]string{"pop3-server-retention": "never"}, err: "retention",
 		},
@@ -224,6 +228,8 @@ type fakeMsg struct {
 type fakeMaildrop struct {
 	msgs     []fakeMsg
 	failRetr int
+	// listSize overrides the size LIST reports for a message number.
+	listSize map[int]int
 	// refuseRetr answers RETR of this number with -ERR.
 	refuseRetr int
 	// failQuit drops the connection instead of answering QUIT.
@@ -248,6 +254,17 @@ func (m *fakeMaildrop) serve(conn net.Conn) {
 			n, _ = strconv.Atoi(f[1])
 		}
 		switch f[0] {
+		case "LIST":
+			var b strings.Builder
+			b.WriteString("+OK\r\n")
+			for i, msg := range m.msgs {
+				size, ok := m.listSize[i+1]
+				if !ok {
+					size = len(strings.ReplaceAll(msg.body, "\n", "\r\n"))
+				}
+				fmt.Fprintf(&b, "%d %d\r\n", i+1, size)
+			}
+			write(b.String() + ".\r\n")
 		case "UIDL":
 			var b strings.Builder
 			b.WriteString("+OK\r\n")
@@ -297,6 +314,15 @@ func runSync(
 	r serverRetention, now time.Time,
 ) (int, error) {
 	t.Helper()
+	return runSyncMax(t, m, statePath, inbox, r, 0, now)
+}
+
+// runSyncMax is runSync with a pop3-max-message-size in bytes.
+func runSyncMax(
+	t *testing.T, m *fakeMaildrop, statePath string, inbox maildir.Dir,
+	r serverRetention, maxSize int64, now time.Time,
+) (int, error) {
+	t.Helper()
 	srv, cli := net.Pipe()
 	var wg sync.WaitGroup
 	wg.Go(func() { m.serve(srv) })
@@ -317,7 +343,7 @@ func runSync(
 		bodies[msg.uid] = msg.body
 	}
 	before := len(m.deleted)
-	n, err := syncPop3(t.Context(), c, state, r, inbox, now)
+	n, err := syncPop3(t.Context(), c, state, r, maxSize, inbox, now)
 	// The server returns once the client hangs up (QUIT or an error path).
 	_ = c.Close()
 	wg.Wait()
@@ -856,5 +882,71 @@ func TestOpenUidlStateCreatesDirectories(t *testing.T) {
 	}
 	if _, err := openUidlState(filepath.Join(notDir, "acct.uidl")); err == nil {
 		t.Error("state under a regular file accepted")
+	}
+}
+
+func TestSyncPop3MaxMessageSize(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	big := fakeMsg{"uid-big", "Subject: big\n\n" + strings.Repeat("x", 100) + "\n"}
+	const maxSize = 50
+	tests := []struct {
+		name     string
+		listSize map[int]int
+		// skipped: the session ends normally with a skippedError;
+		// otherwise it is aborted.
+		skipped bool
+	}{
+		{name: "skipped by its LIST size", skipped: true},
+		{name: "server under-reports the size", listSize: map[int]int{2: 10}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			inbox := newInbox(t)
+			statePath := filepath.Join(t.TempDir(), "acct.uidl")
+			m := &fakeMaildrop{msgs: []fakeMsg{msgA, big}, listSize: tt.listSize}
+			n, err := runSyncMax(t, m, statePath, inbox, deleteRetention(), maxSize, now)
+			_, skipped := errors.AsType[*skippedError](err)
+			if err == nil || skipped != tt.skipped || n != 1 {
+				t.Fatalf("delivered %d, err %v; want 1, skipped=%v", n, err, tt.skipped)
+			}
+			if got := newBodies(t, inbox); !slices.Equal(got, []string{msgA.body}) {
+				t.Errorf("new/ = %q, want only the small message", got)
+			}
+			if tmp := dirEntries(t, filepath.Join(string(inbox), "tmp")); len(tmp) != 0 {
+				t.Errorf("tmp/ not cleaned: %q", tmp)
+			}
+			// The big message is never deleted from the server.
+			if slices.Contains(m.deleted, big.uid) {
+				t.Error("oversized message deleted from the server")
+			}
+		})
+	}
+}
+
+// evidence: witnesses
+func TestParsePop3MaxMessageSize(t *testing.T) {
+	tests := []struct {
+		value string // "" leaves the option unset
+		want  int64
+		ok    bool
+	}{
+		{"", 25 << 20, true},
+		{"0", 0, true},
+		{"1", 1 << 20, true},
+		{"1048576", 1 << 40, true},
+		{"1048577", 0, false},
+		{"-1", 0, false},
+		{"25M", 0, false},
+		{"9223372036854775807", 0, false},
+	}
+	for _, tt := range tests {
+		params := map[string]string{}
+		if tt.value != "" {
+			params["pop3-max-message-size"] = tt.value
+		}
+		c, err := parsePop3Config("pop3s://u:pw@h", params, time.Second)
+		if (err == nil) != tt.ok || (tt.ok && c.maxMessageSize != tt.want) {
+			t.Errorf("%q: got %d, %v; want %d, ok=%v", tt.value, c.maxMessageSize, err, tt.want, tt.ok)
+		}
 	}
 }

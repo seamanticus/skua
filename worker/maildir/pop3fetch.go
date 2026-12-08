@@ -80,7 +80,7 @@ func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time
 	if err := login(ctx, c, conf); err != nil {
 		return 0, err
 	}
-	return syncPop3(ctx, c, state, conf.retention, inbox, now)
+	return syncPop3(ctx, c, state, conf.retention, conf.maxMessageSize, inbox, now)
 }
 
 func login(ctx context.Context, c *pop3.Client, conf pop3Config) error {
@@ -112,7 +112,7 @@ func login(ctx context.Context, c *pop3.Client, conf pop3Config) error {
 // server only applies on QUIT.
 func syncPop3(
 	ctx context.Context, c *pop3.Client, state *uidlState,
-	retention serverRetention, inbox maildir.Dir, now time.Time,
+	retention serverRetention, maxSize int64, inbox maildir.Dir, now time.Time,
 ) (int, error) {
 	msgs, err := c.Uidl(ctx)
 	if _, ok := errors.AsType[*pop3.ServerError](err); ok {
@@ -130,12 +130,26 @@ func syncPop3(
 		}
 		listed[m.UID] = struct{}{}
 	}
+	var sizes map[int]int64
+	if maxSize > 0 {
+		if sizes, err = c.List(ctx); err != nil {
+			return 0, err
+		}
+	}
 	delivered := 0
 	var skipped []error
 	for _, m := range msgs {
 		firstSeen, ok := state.seen[m.UID]
 		if !ok {
+			if size := sizes[m.Number]; size > maxSize && maxSize > 0 {
+				skipped = append(skipped, fmt.Errorf(
+					"message %s: %d bytes, over pop3-max-message-size", m.UID, size))
+				continue
+			}
 			err := deliver(inbox, func(w io.Writer) error {
+				if maxSize > 0 {
+					w = &limitWriter{w: w, left: maxSize}
+				}
 				return c.Retr(ctx, m.Number, w)
 			})
 			// The server refused this message only: leave it unrecorded
@@ -189,6 +203,24 @@ func (e *skippedError) Error() string {
 }
 
 func (e *skippedError) Unwrap() error { return e.err }
+
+var errTooLarge = errors.New("larger than pop3-max-message-size; the server reported a smaller size")
+
+// limitWriter fails once more than left bytes are written. It stops a
+// server that sends more than its LIST size from filling the disk; the
+// session then ends, as the rest of the message cannot be skipped.
+type limitWriter struct {
+	w    io.Writer
+	left int64
+}
+
+func (l *limitWriter) Write(p []byte) (int, error) {
+	if int64(len(p)) > l.left {
+		return 0, errTooLarge
+	}
+	l.left -= int64(len(p))
+	return l.w.Write(p)
+}
 
 // expired reports whether a message first seen at firstSeen is deleted
 // from the server at now.
