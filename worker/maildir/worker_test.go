@@ -1129,7 +1129,7 @@ func TestSearchFolder(t *testing.T) {
 		{"subject, worker pool", types.SearchCriteriaPart{Terms: []string{"message 1"}}, 1},
 	}
 	for _, tt := range tests {
-		got, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &tt.part})
+		got, _, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &tt.part})
 		if err != nil || len(got) != tt.want {
 			t.Errorf("%s: %v, %v; want %d results", tt.name, got, err, tt.want)
 		}
@@ -1137,7 +1137,7 @@ func TestSearchFolder(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	part := types.SearchCriteriaPart{Terms: []string{"message"}}
-	if _, err := w.search(ctx, inbox, &types.SearchCriteria{Match: &part}); !errors.Is(err, context.Canceled) {
+	if _, _, err := w.search(ctx, inbox, &types.SearchCriteria{Match: &part}); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancelled search: err = %v", err)
 	}
 }
@@ -1206,7 +1206,7 @@ func TestHeaderCacheEquivalence(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	c.SaveHeaderCache(inbox)
+	c.SaveHeaderCache(inbox, uids)
 	// A new container and cache instance: everything comes from the db.
 	c2, err := NewContainer(c.root, false)
 	if err != nil {
@@ -1335,7 +1335,7 @@ func TestHeaderCacheSearch(t *testing.T) {
 		{Headers: textproto.MIMEHeader{"X-Tag": {"blue"}}},
 		{Terms: []string{"hi"}},
 	} {
-		got, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &part})
+		got, _, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &part})
 		if err != nil || len(got) != 1 {
 			t.Errorf("%+v: %v, %v; want one match", part, got, err)
 		}
@@ -1365,6 +1365,46 @@ func TestHeaderCacheLoadedOnlyForSort(t *testing.T) {
 	for i, info := range infos {
 		if info.Uid != uids[i] {
 			t.Errorf("infos[%d] = %s, want %s", i, info.Uid, uids[i])
+		}
+	}
+}
+
+// check-mail lists other folders while a pass runs (msgCache then holds
+// another folder): the pass must neither fill nor prune from that list.
+func TestHeaderCacheOtherFolderListed(t *testing.T) {
+	c, inbox, hc := hcacheFolder(t, hcacheMessages, false)
+	other := c.Store.Dir("Other")
+	if err := other.Init(); err != nil {
+		t.Fatal(err)
+	}
+	w := newTestWorker("hc", nil)
+	w.c = c
+	uids, err := c.UIDs(inbox)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.sortHeaders(t.Context(), inbox, uids); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.UIDs(other); err != nil {
+		t.Fatal(err)
+	}
+	c.SaveHeaderCache(inbox, uids)
+	saved, err := hc.load(c.folderKey(inbox))
+	if err != nil || len(saved) != len(uids) {
+		t.Fatalf("saved %d entries, %v; want %d", len(saved), err, len(uids))
+	}
+	// A fresh cache instance: fill must find every message of inbox even
+	// though msgCache holds the other folder.
+	c.hcache = &headerCache{db: hc.db}
+	if _, err := c.UIDs(other); err != nil {
+		t.Fatal(err)
+	}
+	c.FillHeaders(inbox, uids)
+	for _, uid := range uids {
+		m, _ := c.Message(inbox, uid)
+		if m.hdr.Load() == nil {
+			t.Errorf("%s not filled from the cache", uid)
 		}
 	}
 }

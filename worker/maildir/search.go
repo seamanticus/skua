@@ -13,16 +13,18 @@ import (
 	"github.com/seamanticus/aerc/worker/types"
 )
 
+// search returns the messages of dir matching criteria, and the full
+// listing of dir it searched (for the header cache).
 func (w *Worker) search(
 	ctx context.Context, dir maildir.Dir, criteria *types.SearchCriteria,
-) ([]models.UID, error) {
+) (matched, listing []models.UID, err error) {
 	criteria.PrepareHeader()
 	requiredParts := lib.GetRequiredParts(criteria)
 	w.worker.Debugf("Required parts bitmask for search: %b", requiredParts)
 
 	keys, err := w.c.UIDs(dir)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	// Flags come from the file names listed by UIDs: no I/O, so goroutines
@@ -70,9 +72,9 @@ feed:
 	close(todo)
 	wg.Wait()
 	if cancelled {
-		return nil, context.Canceled
+		return nil, nil, context.Canceled
 	}
-	return matchedUids, nil
+	return matchedUids, keys, nil
 }
 
 // Execute the search criteria for the given key, returns true if search succeeded

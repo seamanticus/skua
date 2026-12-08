@@ -58,38 +58,34 @@ func (c *Container) folderKey(d maildir.Dir) string {
 	return rel
 }
 
-// FillHeaders gives the messages of d listed by the last UIDs(d) their
-// cached headers, loading the folder from the cache once. Only passes that
-// need every header call it: a plain folder listing never loads the cache.
-func (c *Container) FillHeaders(d maildir.Dir) {
+// FillHeaders gives the messages uids of d their cached headers, loading
+// the folder from the cache once. Only passes that need every header call
+// it: a plain folder listing never loads the cache. The uids are passed in,
+// not taken from msgCache, which holds whichever folder was listed last
+// (check-mail lists every folder concurrently).
+func (c *Container) FillHeaders(d maildir.Dir, uids []models.UID) {
 	if c.hcache == nil {
 		return
 	}
-	c.RLock()
-	msgs := make([]*Message, 0, len(c.msgCache))
-	for _, m := range c.msgCache {
-		if m.dir == d {
+	msgs := make([]*Message, 0, len(uids))
+	for _, uid := range uids {
+		if m, err := c.Message(d, uid); err == nil {
 			msgs = append(msgs, m)
 		}
 	}
-	c.RUnlock()
 	c.hcache.fill(c.folderKey(d), msgs)
 }
 
-// SaveHeaderCache writes the cached headers of d, keeping only the messages
-// listed by the last UIDs(d). Called after each pass over the folder.
-func (c *Container) SaveHeaderCache(d maildir.Dir) {
+// SaveHeaderCache writes the cached headers of d, keeping only the
+// messages in listing, the full listing of d made by the pass.
+func (c *Container) SaveHeaderCache(d maildir.Dir, listing []models.UID) {
 	if c.hcache == nil {
 		return
 	}
-	c.RLock()
-	live := make(map[string]struct{}, len(c.msgCache))
-	for _, m := range c.msgCache {
-		if m.dir == d {
-			live[m.key] = struct{}{}
-		}
+	live := make(map[string]struct{}, len(listing))
+	for _, uid := range listing {
+		live[string(uid)] = struct{}{}
 	}
-	c.RUnlock()
 	c.hcache.save(c.folderKey(d), live)
 }
 

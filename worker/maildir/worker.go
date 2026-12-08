@@ -504,16 +504,17 @@ func (w *Worker) handleFetchDirectoryContents(
 ) error {
 	dir := w.dir(msg.Directory)
 	var (
-		uids []models.UID
-		err  error
+		uids, listing []models.UID
+		err           error
 	)
 	if msg.Filter != nil {
-		uids, err = w.search(msg.Context(), dir, msg.Filter)
+		uids, listing, err = w.search(msg.Context(), dir, msg.Filter)
 		if err != nil {
 			return err
 		}
 	} else {
 		uids, err = w.c.UIDs(dir)
+		listing = uids
 		if err != nil && len(uids) == 0 {
 			w.worker.Errorf("failed scanning uids: %v", err)
 			return err
@@ -530,7 +531,7 @@ func (w *Worker) handleFetchDirectoryContents(
 		w.worker.Errorf("failed sorting directory: %v", err)
 		return err
 	}
-	w.c.SaveHeaderCache(dir)
+	w.c.SaveHeaderCache(dir, listing)
 	w.worker.PostMessage(&types.DirectoryContents{
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
@@ -569,7 +570,7 @@ func (w *Worker) sortHeaders(
 	ctx context.Context, dir maildir.Dir, uids []models.UID,
 ) ([]*models.MessageInfo, error) {
 	infos := make([]*models.MessageInfo, len(uids))
-	w.c.FillHeaders(dir)
+	w.c.FillHeaders(dir, uids)
 	// Headers already in memory (cache hits) need no I/O: a goroutine
 	// hand-off per message would cost more than the work.
 	var misses []int
@@ -618,16 +619,17 @@ func (w *Worker) handleFetchDirectoryThreaded(
 ) error {
 	dir := w.dir(msg.Directory)
 	var (
-		uids []models.UID
-		err  error
+		uids, listing []models.UID
+		err           error
 	)
 	if msg.Filter != nil {
-		uids, err = w.search(msg.Context(), dir, msg.Filter)
+		uids, listing, err = w.search(msg.Context(), dir, msg.Filter)
 		if err != nil {
 			return err
 		}
 	} else {
 		uids, err = w.c.UIDs(dir)
+		listing = uids
 		if err != nil && len(uids) == 0 {
 			w.worker.Errorf("failed scanning uids: %v", err)
 			return err
@@ -638,7 +640,7 @@ func (w *Worker) handleFetchDirectoryThreaded(
 		w.worker.Errorf("failed sorting directory: %v", err)
 		return err
 	}
-	w.c.SaveHeaderCache(dir)
+	w.c.SaveHeaderCache(dir, listing)
 	w.worker.PostMessage(&types.DirectoryThreaded{
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
@@ -957,10 +959,11 @@ func (w *Worker) handleAppendMessage(msg *types.AppendMessage) error {
 func (w *Worker) handleSearchDirectory(msg *types.SearchDirectory) error {
 	dir := w.dir(msg.Directory)
 	w.worker.Tracef("Searching with criteria: %#v", msg.Criteria)
-	uids, err := w.search(msg.Context(), dir, msg.Criteria)
+	uids, listing, err := w.search(msg.Context(), dir, msg.Criteria)
 	if err != nil {
 		return err
 	}
+	w.c.SaveHeaderCache(dir, listing)
 	w.worker.PostMessage(&types.SearchResults{
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
