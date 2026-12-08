@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
@@ -166,6 +167,22 @@ func die(format string, args ...any) {
 	os.Exit(1)
 }
 
+// connectRunning hands args to the running instance. It holds the lock
+// from its first instruction but listens only once its configuration is
+// loaded, which may take a passphrase prompt: a refused or missing socket
+// is retried for a while.
+func connectRunning(args []string) (*ipc.Response, error) {
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		response, err := ipc.ConnectAndExec(args)
+		retry := errors.Is(err, syscall.ECONNREFUSED) || errors.Is(err, syscall.ENOENT)
+		if !retry || time.Now().After(deadline) {
+			return response, err
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+}
+
 func main() {
 	defer log.PanicHandler()
 	log.BuildInfo = buildInfo()
@@ -197,7 +214,7 @@ func main() {
 		}
 		// The running instance takes the command, whatever this
 		// invocation's disable-ipc-* options say: it is the only one.
-		response, ipcErr := ipc.ConnectAndExec(opts.Command)
+		response, ipcErr := connectRunning(opts.Command)
 		if ipcErr != nil {
 			die("%s and does not accept commands (disable-ipc?): %s", err, ipcErr)
 		}
