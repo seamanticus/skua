@@ -1544,3 +1544,25 @@ func TestHeaderCacheDelta(t *testing.T) {
 	}
 	check(want)
 }
+
+// After close (aerc exiting) the cache does nothing: a pass still running
+// parses files as without a cache, and nothing touches the database.
+func TestHeaderCacheClosed(t *testing.T) {
+	c, inbox, hc := hcacheFolder(t, hcacheMessages, false)
+	if err := hc.close(); err != nil {
+		t.Fatal(err)
+	}
+	uids, _ := c.UIDs(inbox)
+	w := newTestWorker("hc", nil)
+	w.c = c
+	infos, err := w.sortHeaders(t.Context(), inbox, uids)
+	if err != nil || len(infos) != len(uids) {
+		t.Fatalf("after close: %d infos, %v", len(infos), err)
+	}
+	c.SaveHeaderCache(inbox, uids)
+	c.ForgetHeaderCache(inbox)
+	c.PruneHeaderCache()
+	if err := hc.close(); err != nil {
+		t.Errorf("second close: %v", err)
+	}
+}

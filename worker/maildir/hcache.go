@@ -168,6 +168,9 @@ type headerCache struct {
 	changed map[string]struct{}
 	// dirty is set when changed has entries not saved yet.
 	dirty bool
+	// closed is set by close: a check-mail or search still running on
+	// exit then finds a cache that does nothing, not a closed database.
+	closed bool
 }
 
 // get returns the record of key in folder, loading folder first if it is
@@ -175,6 +178,9 @@ type headerCache struct {
 func (hc *headerCache) get(folder, key string) (hcRecord, bool) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return hcRecord{}, false
+	}
 	hc.useLocked(folder)
 	r, ok := hc.entries[key]
 	return r, ok
@@ -189,6 +195,9 @@ func (hc *headerCache) fill(folder string, msgs []*Message) {
 	}
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return
+	}
 	hc.useLocked(folder)
 	for _, m := range msgs {
 		r, ok := hc.entries[m.key]
@@ -207,6 +216,9 @@ func (hc *headerCache) fill(folder string, msgs []*Message) {
 func (hc *headerCache) put(folder, key string, r hcRecord) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return
+	}
 	hc.useLocked(folder)
 	hc.entries[key] = r
 	hc.touch(key)
@@ -313,6 +325,9 @@ func (hc *headerCache) touch(key string) {
 func (hc *headerCache) save(folder string, live map[string]struct{}) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return
+	}
 	if hc.entries == nil || hc.folder != folder {
 		return
 	}
@@ -388,6 +403,9 @@ func (hc *headerCache) encode(keys []string, delta bool) ([]byte, error) {
 func (hc *headerCache) forget(folder string) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return
+	}
 	if hc.folder == folder {
 		hc.entries, hc.changed, hc.dirty = nil, nil, false
 	}
@@ -403,6 +421,9 @@ func (hc *headerCache) forget(folder string) {
 func (hc *headerCache) prune(keep map[string]struct{}) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return
+	}
 	it := hc.db.NewIterator(nil, nil)
 	var stale []string
 	for it.Next() {
@@ -427,10 +448,13 @@ func (hc *headerCache) prune(keep map[string]struct{}) {
 func (hc *headerCache) close() error {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
+	if hc.closed {
+		return nil
+	}
 	if hc.dirty {
 		hc.saveLocked(nil)
 	}
-	hc.entries = nil
+	hc.entries, hc.closed = nil, true
 	return hc.db.Close()
 }
 
