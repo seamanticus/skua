@@ -1001,8 +1001,13 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 		w.err(msg, fmt.Errorf("checkmail: no command specified"))
 		return
 	}
+	// Reported once the delivered messages are listed.
+	var skipped error
 	if w.pop3 != nil {
 		n, err := w.pop3.fetch(context.Background(), w.c.Store.Dir("INBOX"), time.Now())
+		if _, ok := errors.AsType[*skippedError](err); ok {
+			skipped, err = err, nil
+		}
 		if err != nil {
 			w.err(msg, fmt.Errorf("checkmail: %w", err))
 			return
@@ -1029,6 +1034,10 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 			Info:    dirInfo,
 			Refetch: name == selectedName,
 		}, nil)
+	}
+	if skipped != nil {
+		w.err(msg, fmt.Errorf("checkmail: %w", skipped))
+		return
 	}
 	w.done(msg)
 }

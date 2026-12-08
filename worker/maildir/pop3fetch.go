@@ -48,7 +48,7 @@ func (f *pop3Fetcher) fetch(ctx context.Context, inbox maildir.Dir, now time.Tim
 		}
 		return n, fmt.Errorf("%w; trying once more at the next check", err)
 	}
-	if err == nil {
+	if _, skipped := errors.AsType[*skippedError](err); err == nil || skipped {
 		f.loginFailures.Store(0)
 	}
 	return n, err
@@ -127,12 +127,19 @@ func syncPop3(
 		listed[m.UID] = struct{}{}
 	}
 	delivered := 0
+	var skipped []error
 	for _, m := range msgs {
 		firstSeen, ok := state.seen[m.UID]
 		if !ok {
 			err := deliver(inbox, func(w io.Writer) error {
 				return c.Retr(ctx, m.Number, w)
 			})
+			// The server refused this message only: leave it unrecorded
+			// and on the server, and try it again at the next check.
+			if se, ok := errors.AsType[*pop3.ServerError](err); ok {
+				skipped = append(skipped, fmt.Errorf("message %s: %w", m.UID, se))
+				continue
+			}
 			if err != nil {
 				return delivered, fmt.Errorf("pop3: message %s: %w", m.UID, err)
 			}
@@ -158,8 +165,26 @@ func syncPop3(
 	if err := state.keepOnly(listed); err != nil {
 		return delivered, err
 	}
-	return delivered, c.Quit(ctx)
+	if err := c.Quit(ctx); err != nil {
+		return delivered, err
+	}
+	if len(skipped) > 0 {
+		return delivered, &skippedError{errors.Join(skipped...)}
+	}
+	return delivered, nil
 }
+
+// skippedError reports messages the server refused to send. The session
+// itself succeeded: everything else was fetched.
+type skippedError struct {
+	err error
+}
+
+func (e *skippedError) Error() string {
+	return "pop3: messages left on the server, retried at the next check: " + e.err.Error()
+}
+
+func (e *skippedError) Unwrap() error { return e.err }
 
 // expired reports whether a message first seen at firstSeen is deleted
 // from the server at now.

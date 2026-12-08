@@ -2,6 +2,7 @@ package maildir
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"maps"
 	"net"
@@ -187,6 +188,8 @@ type fakeMsg struct {
 type fakeMaildrop struct {
 	msgs     []fakeMsg
 	failRetr int
+	// refuseRetr answers RETR of this number with -ERR.
+	refuseRetr int
 	// failQuit drops the connection instead of answering QUIT.
 	failQuit bool
 	deleted  []string // UIDLs removed by QUIT
@@ -218,6 +221,10 @@ func (m *fakeMaildrop) serve(conn net.Conn) {
 			write(b.String() + ".\r\n")
 		case "RETR":
 			body := strings.ReplaceAll(m.msgs[n-1].body, "\n", "\r\n")
+			if n == m.refuseRetr {
+				write("-ERR message corrupt\r\n")
+				continue
+			}
 			if n == m.failRetr {
 				write("+OK\r\n" + body[:len(body)/2])
 				return
@@ -667,5 +674,27 @@ func TestPop3FetcherLoginFailures(t *testing.T) {
 				t.Errorf("%d connections, want %d", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestSyncPop3RefusedRetr(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	inbox := newInbox(t)
+	statePath := filepath.Join(t.TempDir(), "acct.uidl")
+	m := &fakeMaildrop{msgs: []fakeMsg{msgA, msgB}, refuseRetr: 1}
+	n, err := runSync(t, m, statePath, inbox, deleteRetention(), now)
+	if _, ok := errors.AsType[*skippedError](err); !ok || n != 1 {
+		t.Fatalf("delivered %d, err %v; want 1 and a skippedError", n, err)
+	}
+	// The refused message stays on the server, the next one was fetched.
+	if !slices.Equal(m.deleted, []string{"uid-b"}) || len(m.msgs) != 1 {
+		t.Fatalf("deleted %q, left %d; want uid-b deleted and uid-a left", m.deleted, len(m.msgs))
+	}
+	m.refuseRetr = 0
+	if n, err := runSync(t, m, statePath, inbox, deleteRetention(), now); err != nil || n != 1 {
+		t.Fatalf("retry: delivered %d, err %v; want 1", n, err)
+	}
+	if got := newBodies(t, inbox); len(got) != 2 {
+		t.Errorf("new/ has %d messages, want 2", len(got))
 	}
 }
