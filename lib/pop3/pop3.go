@@ -44,6 +44,10 @@ const (
 // some servers are longer.
 const maxLine = 4096
 
+// Bounds the memory a multi-line reply (CAPA, UIDL, LIST) may take: about
+// 800000 UIDL lines.
+const maxMultiBytes = 64 << 20
+
 // RFC 5034: an AUTH command with its initial response must fit in 255
 // octets including CRLF, otherwise the response is sent after a "+".
 const maxAuthLine = 255
@@ -337,6 +341,50 @@ func (c *Client) cancelAuth(cause error) error {
 	return &AuthError{Message: cause.Error()}
 }
 
+// List returns the size in octets of each message, by message number. The
+// size is the server's claim: a message may turn out longer.
+func (c *Client) List(ctx context.Context) (map[int]int64, error) {
+	var sizes map[int]int64
+	err := c.do(ctx, func() error {
+		if err := c.writeLine("LIST"); err != nil {
+			return err
+		}
+		if _, err := c.reply("LIST"); err != nil {
+			return err
+		}
+		lines, err := c.readMulti()
+		if err != nil {
+			return err
+		}
+		sizes = make(map[int]int64, len(lines))
+		for _, line := range lines {
+			n, size, ok := parseList(line)
+			if !ok {
+				return fmt.Errorf("pop3: LIST: malformed line %q", line)
+			}
+			sizes[n] = size
+		}
+		return nil
+	})
+	return sizes, err
+}
+
+func parseList(line string) (int, int64, bool) {
+	f := strings.Fields(line)
+	if len(f) < 2 {
+		return 0, 0, false
+	}
+	n, err := strconv.Atoi(f[0])
+	if err != nil || n < 1 {
+		return 0, 0, false
+	}
+	size, err := strconv.ParseInt(f[1], 10, 64)
+	if err != nil || size < 0 {
+		return 0, 0, false
+	}
+	return n, size, true
+}
+
 // Uidl lists the messages with their unique-ids. A server without UIDL
 // returns a *ServerError.
 func (c *Client) Uidl(ctx context.Context) ([]Message, error) {
@@ -515,6 +563,7 @@ func (c *Client) reply(verb string) (string, error) {
 // readMulti reads the body of a multi-line reply up to the "." line.
 func (c *Client) readMulti() ([]string, error) {
 	var lines []string
+	total := 0
 	for {
 		line, err := c.readLine()
 		if err != nil {
@@ -522,6 +571,9 @@ func (c *Client) readMulti() ([]string, error) {
 		}
 		if line == "." {
 			return lines, nil
+		}
+		if total += len(line); total > maxMultiBytes {
+			return nil, fmt.Errorf("pop3: reply longer than %d bytes", maxMultiBytes)
 		}
 		lines = append(lines, strings.TrimPrefix(line, "."))
 	}

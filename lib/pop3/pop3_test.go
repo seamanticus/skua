@@ -11,6 +11,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"net"
 	"slices"
@@ -210,6 +211,39 @@ func TestExchanges(t *testing.T) {
 				return err
 			},
 			check: isNil,
+		},
+		{
+			name:  "list",
+			steps: []step{{"LIST", "+OK 2 messages\r\n1 120\r\n2 3400 extra\r\n.\r\n", false}},
+			run: func(ctx context.Context, c *Client) error {
+				sizes, err := c.List(ctx)
+				if err == nil && !maps.Equal(sizes, map[int]int64{1: 120, 2: 3400}) {
+					return errors.New("wrong LIST sizes")
+				}
+				return err
+			},
+			check: isNil,
+		},
+		{
+			name:  "list malformed",
+			steps: []step{{"LIST", "+OK\r\n1 -5\r\n.\r\n", false}},
+			run: func(ctx context.Context, c *Client) error {
+				_, err := c.List(ctx)
+				return err
+			},
+			check: func(err error) bool { return err != nil && !isReply(err) },
+		},
+		{
+			name: "multi-line reply too long",
+			// 4000-byte lines, enough to pass maxMultiBytes.
+			steps: []step{{"UIDL", "+OK\r\n" + strings.Repeat(
+				"1 "+strings.Repeat("x", 3998)+"\r\n", maxMultiBytes/4000+1), false}},
+			run: func(ctx context.Context, c *Client) error {
+				_, err := c.Uidl(ctx)
+				return err
+			},
+			check:   func(err error) bool { return err != nil && strings.Contains(err.Error(), "longer") },
+			lenient: true,
 		},
 		{
 			name:  "uidl unsupported",
