@@ -125,8 +125,6 @@ styling.
 :  The message list scrollbar.
 |  *msglist_thread_folded*
 :  Visible messages that have folded thread children.
-|  *msglist_thread_context*
-:  The messages not matching the mailbox / query, displayed for context.
 |  *msglist_thread_orphan*
 :  Threaded messages that have a missing parent message.
 |  *dirlist_default*
@@ -311,7 +309,6 @@ The order that *msglist_\** styles are applied in is, from first to last:
 . *msglist_deleted*
 . *msglist_result*
 . *msglist_thread_folded*
-. *msglist_thread_context*
 . *msglist_thread_orphan*
 . *msglist_marked*
 

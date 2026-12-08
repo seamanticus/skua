@@ -25,7 +25,6 @@ type TemplateData interface {
 	ThreadCount() int
 	ThreadUnread() int
 	ThreadFolded() bool
-	ThreadContext() bool
 	ThreadOrphan() bool
 	Subject() string
 	Body() string

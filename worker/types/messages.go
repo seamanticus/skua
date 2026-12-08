@@ -135,10 +135,9 @@ type FetchDirectoryContents struct {
 
 type FetchDirectoryThreaded struct {
 	Message
-	Directory     string
-	SortCriteria  []*SortCriterion
-	Filter        *SearchCriteria
-	ThreadContext bool
+	Directory    string
+	SortCriteria []*SortCriterion
+	Filter       *SearchCriteria
 }
 
 type SearchDirectory struct {

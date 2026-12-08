@@ -248,9 +248,6 @@ func addMessage(
 		if templateData.ThreadFolded() {
 			params.styles = append(params.styles, config.STYLE_MSGLIST_THREAD_FOLDED)
 		}
-		if templateData.ThreadContext() {
-			params.styles = append(params.styles, config.STYLE_MSGLIST_THREAD_CONTEXT)
-		}
 		if templateData.ThreadOrphan() {
 			params.styles = append(params.styles, config.STYLE_MSGLIST_THREAD_ORPHAN)
 		}
@@ -602,7 +599,6 @@ func (t *threadView) Update(data state.DataSetter, uid models.UID) {
 		info.Count = countThreads(thread)
 		info.Unread = unreadInThread(thread, t.store)
 		info.Folded = thread.FirstChild != nil && thread.FirstChild.Hidden != 0
-		info.Context = thread.Context
 		info.Orphan = thread.Parent != nil && thread.Parent.Hidden > 0 && thread.Hidden == 0
 	}
 	data.SetThreading(info)

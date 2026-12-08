@@ -605,12 +605,6 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 
 	Default: _50ms_
 
-*show-thread-context* = _true_|_false_
-	Enable showing of thread context. Note: this is currently not supported
-	by any backend.
-
-	Default: _false_
-
 *msglist-scroll-offset* = _<int>_
 	Set the scroll offset in number of lines from the top and bottom
 	of the message list.

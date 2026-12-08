@@ -831,11 +831,6 @@ message list, the message in the message viewer, etc).
 	in *[ui].index-columns*. See *aerc-config*(5) and *aerc-templates*(7)
 	for more details.
 
-*:toggle-thread-context*
-	Toggles between showing entire thread and only showing messages which
-	match the current query / mailbox. Thread context is currently not
-	supported by any backend.
-
 *:view* [*-pb*]++
 *:view-message* [*-pb*]
 	Opens the message viewer to display the selected message. If the peek

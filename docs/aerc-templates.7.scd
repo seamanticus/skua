@@ -115,10 +115,6 @@ available always.
 	_ThreadUnread_
 		The number of unread messages in the thread.
 
-	_ThreadContext_
-		Will be _true_ if the message is shown for display context
-		only.
-
 	_ThreadOrphan_
 		Will be _true_ if the message has missing ancestors.
 

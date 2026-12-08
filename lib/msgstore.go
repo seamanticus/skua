@@ -52,10 +52,9 @@ type MessageStore struct {
 	sortCriteria []*types.SortCriterion
 	sortDefault  []*types.SortCriterion
 
-	threadedView  bool
-	threadContext bool
-	buildThreads  bool
-	builder       *ThreadBuilder
+	threadedView bool
+	buildThreads bool
+	builder      *ThreadBuilder
 
 	directoryContentsLoaded bool
 
@@ -142,7 +141,6 @@ func (store *MessageStore) Configure(
 	// The following config values can be toggled by the user;
 	// reset to default values when reloading config
 	store.threadedView = uiConf.ThreadingEnabled
-	store.threadContext = uiConf.ThreadContext
 
 	// update the default sort criteria
 	store.sortDefault = defaultSort
@@ -527,14 +525,6 @@ func (store *MessageStore) ThreadsIterator() iterator.Iterator {
 
 func (store *MessageStore) ThreadedView() bool {
 	return store.threadedView
-}
-
-func (store *MessageStore) ToggleThreadContext() {
-	if !store.threadedView {
-		return
-	}
-	store.threadContext = !store.threadContext
-	store.Sort(store.sortCriteria, nil)
 }
 
 func (store *MessageStore) BuildThreads() bool {
@@ -1039,10 +1029,9 @@ func (store *MessageStore) Sort(criteria []*types.SortCriterion, cb func(types.W
 
 	if store.threadedView && !store.buildThreads {
 		store.worker.PostAction(store.ctx, &types.FetchDirectoryThreaded{
-			Directory:     store.Name,
-			SortCriteria:  criteria,
-			Filter:        store.filter,
-			ThreadContext: store.threadContext,
+			Directory:    store.Name,
+			SortCriteria: criteria,
+			Filter:       store.filter,
 		}, handle_return)
 	} else {
 		store.worker.PostAction(store.ctx, &types.FetchDirectoryContents{

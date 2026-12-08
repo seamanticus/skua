@@ -48,7 +48,6 @@ type ThreadInfo struct {
 	Count       int
 	Unread      int
 	Folded      bool
-	Context     bool
 	Orphan      bool
 }
 
@@ -349,10 +348,6 @@ func (d *templateData) ThreadUnread() int {
 
 func (d *templateData) ThreadFolded() bool {
 	return d.threadInfo.Folded
-}
-
-func (d *templateData) ThreadContext() bool {
-	return d.threadInfo.Context
 }
 
 func (d *templateData) ThreadOrphan() bool {

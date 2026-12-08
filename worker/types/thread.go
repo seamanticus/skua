@@ -22,10 +22,6 @@ type Thread struct {
 
 	// if this flag is set the message is the root of an incomplete thread
 	Dummy bool
-
-	// Context indicates the message doesn't match the mailbox / query but
-	// is displayed for context
-	Context bool
 }
 
 // AddChild appends the child node at the end of the existing children of t.
