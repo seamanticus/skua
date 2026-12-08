@@ -1023,6 +1023,10 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 	}
 	if msg.Command != "" {
 		if err := runCheckMailCmd(msg.Context(), msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
+			// Skipped messages stay on the server; say so here too.
+			if skipped != nil {
+				err = errors.Join(err, fmt.Errorf("checkmail: %w", skipped))
+			}
 			w.err(msg, err)
 			return
 		}

@@ -674,8 +674,11 @@ func TestSyncPop3QuitFails(t *testing.T) {
 
 // loginServer accepts connections on loopback and answers PASS on the n-th
 // connection (from 1) with passReply(n). After an accepted login it drops the
-// connection, a network error. It counts the connections.
-func loginServer(t *testing.T, passReply func(n int32) string) (addr string, conns *atomic.Int32) {
+// connection, a network error; with refusing set it instead lists one
+// message, uid-x, and refuses to send it. It counts the connections.
+func loginServer(
+	t *testing.T, passReply func(n int32) string, refusing bool,
+) (addr string, conns *atomic.Int32) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -710,7 +713,14 @@ func loginServer(t *testing.T, passReply func(n int32) string) (addr string, con
 					case "PASS":
 						reply = passReply(n) + "\r\n"
 					case "UIDL":
-						return
+						if !refusing {
+							return
+						}
+						reply = "+OK\r\n1 uid-x\r\n.\r\n"
+					case "LIST":
+						reply = "+OK\r\n1 10\r\n.\r\n"
+					case "RETR":
+						reply = "-ERR refused\r\n"
 					}
 					_, _ = conn.Write([]byte(reply))
 				}
@@ -747,7 +757,7 @@ func TestPop3FetcherLoginFailures(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			addr, conns := loginServer(t, tt.passReply)
+			addr, conns := loginServer(t, tt.passReply, false)
 			f := &pop3Fetcher{conf: pop3Config{
 				addr:      addr,
 				options:   pop3.Options{Security: pop3.SecurityNone, Timeout: time.Minute},
@@ -1042,4 +1052,44 @@ func (nopWatcher) Remove(string) error            { return nil }
 
 func newTestWorker(name string, messages chan types.WorkerMessage) *Worker {
 	return &Worker{worker: types.NewWorker(name, messages), watcher: nopWatcher{}}
+}
+
+// A fetch that skipped messages and a failing check-mail-cmd are both
+// reported.
+func TestCheckMailReportsSkippedAndCommandErrors(t *testing.T) {
+	addr, _ := loginServer(t, func(int32) string { return "+OK" }, true)
+	messages := make(chan types.WorkerMessage, 16)
+	w := newTestWorker("both", messages)
+	c, err := NewContainer(t.TempDir(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.c = c
+	if err := c.Store.Dir("INBOX").Init(); err != nil {
+		t.Fatal(err)
+	}
+	w.pop3 = &pop3Fetcher{conf: pop3Config{
+		addr:      addr,
+		options:   pop3.Options{Security: pop3.SecurityNone, Timeout: time.Minute},
+		folder:    "INBOX",
+		statePath: filepath.Join(t.TempDir(), "acct.uidl"),
+	}}
+	w.handleCheckMail(&types.CheckMail{Command: "echo cmdfail >&2; exit 1", Timeout: time.Minute}, "")
+	for {
+		select {
+		case m := <-messages:
+			e, ok := m.(*types.Error)
+			if !ok {
+				continue
+			}
+			for _, want := range []string{"cmdfail", "uid-x"} {
+				if !strings.Contains(e.Error.Error(), want) {
+					t.Errorf("error %q does not mention %q", e.Error, want)
+				}
+			}
+			return
+		default:
+			t.Fatal("no error reply")
+		}
+	}
 }
