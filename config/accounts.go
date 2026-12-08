@@ -285,8 +285,7 @@ func ParseAccountConfig(name string, section *ini.Section) (*AccountConfig, erro
 	for key, val := range section.KeysHash() {
 		backendSpecific := true
 		typ := reflect.TypeFor[AccountConfig]()
-		for i := 0; i < typ.NumField(); i++ {
-			field := typ.Field(i)
+		for field := range typ.Fields() {
 			if field.Tag.Get("ini") == key {
 				backendSpecific = false
 				break
