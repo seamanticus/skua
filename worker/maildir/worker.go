@@ -52,6 +52,9 @@ type Worker struct {
 	capabilities    *models.Capabilities
 	headers         []string
 	headersExclude  []string
+	// nil unless pop3-source is set. Written by Configure only, read by
+	// the check-mail goroutines it starts afterwards.
+	pop3 *pop3Config
 }
 
 // NewWorker creates a new maildir worker with the provided worker.
@@ -360,6 +363,15 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 	w.headers = msg.Config.Headers
 	w.headersExclude = msg.Config.HeadersExclude
 	w.worker.Debugf("configured base maildir: %s", dir)
+
+	if msg.Config.Pop3Source != "" {
+		conf, err := parsePop3Config(msg.Config.Pop3Source, msg.Config.Params,
+			msg.Config.CheckMailTimeout)
+		if err != nil {
+			return err
+		}
+		w.pop3 = &conf
+	}
 
 	if name, ok := msg.Config.Params["folder-map"]; ok {
 		file := xdg.ExpandHome(name)

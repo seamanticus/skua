@@ -108,6 +108,7 @@ type AccountConfig struct {
 	OriginalToHeader  string          `ini:"original-to-header"`
 	Aliases           []*mail.Address `ini:"aliases"`
 	Source            string          `ini:"source" parse:"ParseSource"`
+	Pop3Source        string          `ini:"pop3-source" parse:"ParsePop3Source"`
 	Folders           []string        `ini:"folders" delim:","`
 	FoldersExclude    []string        `ini:"folders-exclude" delim:","`
 	Headers           []string        `ini:"headers" delim:","`
@@ -285,6 +286,9 @@ func ParseAccountConfig(name string, section *ini.Section) (*AccountConfig, erro
 	}
 
 	account.Backend = parseBackend(account.Source)
+	if account.Pop3Source != "" && account.Backend != "maildir" {
+		return nil, fmt.Errorf("pop3-source is only supported by maildir accounts")
+	}
 	if account.From == nil {
 		return nil, fmt.Errorf("missing 'from' parameter")
 	}
@@ -328,6 +332,17 @@ func (a *AccountConfig) ParseSource(sec *ini.Section, key *ini.Key) (string, err
 	var remote RemoteConfig
 	remote.Value = key.String()
 	if k, err := sec.GetKey("source-cred-cmd"); err == nil {
+		remote.PasswordCmd = k.String()
+	}
+	return remote.ConnectionString()
+}
+
+// ParsePop3Source runs pop3-cred-cmd once, when accounts.conf is loaded, so
+// later check-mail runs need no password prompt.
+func (a *AccountConfig) ParsePop3Source(sec *ini.Section, key *ini.Key) (string, error) {
+	var remote RemoteConfig
+	remote.Value = key.String()
+	if k, err := sec.GetKey("pop3-cred-cmd"); err == nil {
 		remote.PasswordCmd = k.String()
 	}
 	return remote.ConnectionString()

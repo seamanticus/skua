@@ -1,0 +1,180 @@
+package maildir
+
+import (
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"net"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/seamanticus/aerc/lib/auth"
+	"github.com/seamanticus/aerc/lib/pop3"
+)
+
+// serverRetention says when fetched messages are deleted from the POP3
+// server: never (keep), right after delivery (delete), or once they were
+// first seen at least N days ago. The zero value is keep.
+type serverRetention struct {
+	tag  retentionTag
+	days int
+}
+
+type retentionTag uint8
+
+const (
+	tagKeep retentionTag = iota
+	tagDelete
+	tagKeepDays
+)
+
+// Bounds days so that days*24h cannot overflow time.Duration.
+const maxKeepDays = 36500
+
+func deleteRetention() serverRetention {
+	return serverRetention{tag: tagDelete}
+}
+
+// keepDays returns false unless 1 <= days <= maxKeepDays.
+func keepDays(days int) (serverRetention, bool) {
+	if days < 1 || days > maxKeepDays {
+		return serverRetention{}, false
+	}
+	return serverRetention{tag: tagKeepDays, days: days}, true
+}
+
+// Match is the eliminator: one function per case. Only Match reads the tag.
+func (r serverRetention) Match[R any](keep func() R, del func() R, days func(int) R) R {
+	switch r.tag {
+	case tagKeep:
+		return keep()
+	case tagDelete:
+		return del()
+	case tagKeepDays:
+		return days(r.days)
+	default:
+		panic("invariant: unknown retentionTag")
+	}
+}
+
+func (r serverRetention) String() string {
+	return r.Match(
+		func() string { return "keep" },
+		func() string { return "delete" },
+		func(d int) string { return strconv.Itoa(d) + "d" })
+}
+
+// parseServerRetention parses "keep", "delete" or "<N>d".
+func parseServerRetention(s string) (serverRetention, error) {
+	switch s {
+	case "keep":
+		return serverRetention{}, nil
+	case "delete":
+		return deleteRetention(), nil
+	}
+	digits, ok := strings.CutSuffix(s, "d")
+	if ok && digits != "" && strings.Trim(digits, "0123456789") == "" {
+		if n, err := strconv.Atoi(digits); err == nil {
+			if r, ok := keepDays(n); ok {
+				return r, nil
+			}
+		}
+		return serverRetention{}, fmt.Errorf(
+			"pop3-server-retention: %q: days must be between 1 and %d", s, maxKeepDays)
+	}
+	return serverRetention{}, fmt.Errorf(
+		"pop3-server-retention: %q: expected keep, delete or <N>d", s)
+}
+
+// loginMethod selects how the fetcher logs in.
+type loginMethod uint8
+
+const (
+	// loginAuto uses SASL PLAIN if the server lists it, else USER/PASS.
+	loginAuto loginMethod = iota
+	loginPlain
+	loginUser
+	loginMethodCount
+)
+
+type pop3Config struct {
+	addr      string
+	options   pop3.Options
+	login     loginMethod
+	user      string
+	password  string
+	retention serverRetention
+}
+
+// parsePop3Config reads pop3-source, pop3-server-retention and pop3-timeout.
+// pop3-timeout falls back to check-mail-timeout.
+func parsePop3Config(
+	source string, params map[string]string, checkMailTimeout time.Duration,
+) (pop3Config, error) {
+	var c pop3Config
+	u, err := url.Parse(source)
+	if err != nil {
+		return c, fmt.Errorf("pop3-source: %w", err)
+	}
+	protocol, mech, err := auth.ParseScheme(u)
+	if err != nil {
+		return c, fmt.Errorf("pop3-source: %w", err)
+	}
+	port := "110"
+	switch protocol {
+	case "pop3s":
+		c.options.Security = pop3.SecurityTLS
+		port = "995"
+	case "pop3":
+		c.options.Security = pop3.SecuritySTARTTLS
+	case "pop3+insecure":
+		c.options.Security = pop3.SecurityNone
+	default:
+		return c, fmt.Errorf("pop3-source: unsupported scheme %q", u.Scheme)
+	}
+	switch mech {
+	case "":
+		c.login = loginAuto
+	case "plain":
+		c.login = loginPlain
+	case "user":
+		c.login = loginUser
+	default:
+		return c, fmt.Errorf("pop3-source: unsupported auth method %q (use plain or user)", mech)
+	}
+	host := u.Hostname()
+	if host == "" {
+		return c, errors.New("pop3-source: missing host")
+	}
+	if u.Path != "" || u.RawQuery != "" {
+		return c, errors.New("pop3-source: unexpected path or query")
+	}
+	if u.Port() != "" {
+		port = u.Port()
+	}
+	c.addr = net.JoinHostPort(host, port)
+	c.options.TLSConfig = &tls.Config{ServerName: host}
+	c.user = u.User.Username()
+	password, ok := u.User.Password()
+	if c.user == "" || !ok {
+		return c, errors.New("pop3-source: missing user name or password (set pop3-cred-cmd)")
+	}
+	c.password = password
+
+	if s, ok := params["pop3-server-retention"]; ok {
+		if c.retention, err = parseServerRetention(s); err != nil {
+			return c, err
+		}
+	}
+	c.options.Timeout = checkMailTimeout
+	if s, ok := params["pop3-timeout"]; ok {
+		d, err := time.ParseDuration(s)
+		if err != nil || d <= 0 {
+			return c, fmt.Errorf("pop3-timeout: %q: expected a positive duration", s)
+		}
+		c.options.Timeout = d
+	}
+	return c, nil
+}
