@@ -20,10 +20,13 @@ type JMAPCache struct {
 
 func NewJMAPCache(state, blobs bool, accountName string) *JMAPCache {
 	c := new(JMAPCache)
-	cacheDir := xdg.CachePath()
+	cacheDir, err := xdg.PrivateCachePath(accountName)
+	if err != nil {
+		log.Errorf("jmap cache directory: %v", err)
+		cacheDir = ""
+	}
 	if state && cacheDir != "" {
-		var err error
-		dir := path.Join(cacheDir, "aerc", accountName, "state")
+		dir := path.Join(cacheDir, "state")
 		_ = os.MkdirAll(dir, 0o700)
 		c.file, err = leveldb.OpenFile(dir, nil)
 		if err != nil {
@@ -34,7 +37,7 @@ func NewJMAPCache(state, blobs bool, accountName string) *JMAPCache {
 		c.mem = make(map[string][]byte)
 	}
 	if blobs && cacheDir != "" {
-		c.blobsDir = path.Join(cacheDir, "aerc", accountName, "blobs")
+		c.blobsDir = path.Join(cacheDir, "blobs")
 	}
 	return c
 }

@@ -51,7 +51,12 @@ func (w *IMAPWorker) initCacheDb(acct string) {
 		headerTag := strings.Join(w.config.headers, "")
 		cacheTag = append(cacheTag, headerTag...)
 	}
-	p := xdg.CachePath("aerc", acct)
+	p, err := xdg.PrivateCachePath(acct)
+	if err != nil {
+		w.cache = nil
+		w.worker.Errorf("cache directory: %v", err)
+		return
+	}
 	db, err := leveldb.OpenFile(p, nil)
 	if err != nil {
 		w.cache = nil

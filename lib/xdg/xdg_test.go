@@ -1,6 +1,8 @@
 package xdg
 
 import (
+	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
 )
@@ -179,5 +181,28 @@ func TestRuntimePath(t *testing.T) {
 				t.Errorf("got %q expected %q", res, expected)
 			}
 		})
+	}
+}
+
+// An aerc cache directory left 0755 by an older version is made private.
+func TestPrivateCachePath(t *testing.T) {
+	if runtime.GOOS == "darwin" {
+		t.Skip("os.UserCacheDir ignores XDG_CACHE_HOME on darwin")
+	}
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	dir := filepath.Join(cache, "aerc")
+	if err := os.Mkdir(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	p, err := PrivateCachePath("acct")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(dir, "acct"); p != want {
+		t.Errorf("path = %s, want %s", p, want)
+	}
+	if fi, err := os.Stat(dir); err != nil || fi.Mode().Perm() != 0o700 {
+		t.Errorf("%s: mode %v, %v; want 0700", dir, fi.Mode().Perm(), err)
 	}
 }

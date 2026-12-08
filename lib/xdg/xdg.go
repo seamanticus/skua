@@ -7,6 +7,23 @@ import (
 	"strconv"
 )
 
+// PrivateCachePath returns a path below the aerc cache directory, which it
+// first creates or restricts to mode 0700. Caches hold mail headers and
+// bodies, and goleveldb creates its own directory 0755 and files 0644: only
+// a private parent keeps them from other users.
+func PrivateCachePath(paths ...string) (string, error) {
+	dir := CachePath("aerc")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	// MkdirAll leaves an existing directory as it is, e.g. 0755 from an
+	// older aerc.
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return "", err
+	}
+	return filepath.Join(append([]string{dir}, paths...)...), nil
+}
+
 // Return a path relative to the user home cache dir
 func CachePath(paths ...string) string {
 	res := filepath.Join(paths...)
