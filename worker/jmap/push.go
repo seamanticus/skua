@@ -249,7 +249,7 @@ func (w *JMAPWorker) handleChange(s *jmap.StateChange) {
 					w.w.PostMessage(&types.Directory{
 						Dir: &models.Directory{
 							Name:   w.mbox2dir[mbox.ID],
-							Role:   jmapRole2aerc[mbox.Role],
+							Role:   jmapRole2aerc(mbox.Role),
 							Exists: int(mbox.TotalEmails),
 							Unseen: int(mbox.UnreadEmails),
 						},

@@ -157,11 +157,16 @@ func (imapw *IMAPWorker) handleModifyLabels(msg *types.ModifyLabels) error {
 			}
 		}
 	}
-	labelOps := map[imap.FlagsOp][]string{
-		imap.AddFlags:    msg.Add,
-		imap.RemoveFlags: msg.Remove,
+	// Additions first, then removals: a map gave a random order.
+	labelOps := []struct {
+		op     imap.FlagsOp
+		labels []string
+	}{
+		{imap.AddFlags, msg.Add},
+		{imap.RemoveFlags, msg.Remove},
 	}
-	for labelOp, labels := range labelOps {
+	for _, o := range labelOps {
+		labelOp, labels := o.op, o.labels
 		if len(labels) == 0 {
 			continue
 		}
@@ -212,7 +217,7 @@ func (imapw *IMAPWorker) handleModifyLabels(msg *types.ModifyLabels) error {
 			imapw.worker.PostAction(context.TODO(), &types.CheckMail{
 				Directories: impactedVFolders,
 			}, nil)
-		default:
+		case Unknown, Office365, Zoho, FastMail, iCloud:
 			if len(imapw.selected.PermanentFlags) == 0 || slices.Contains(imapw.selected.PermanentFlags, "\\*") {
 				var item imap.StoreItem
 				if labelOp == imap.AddFlags {

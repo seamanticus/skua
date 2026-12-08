@@ -108,14 +108,32 @@ func (w *JMAPWorker) MailboxPath(mbox *mailbox.Mailbox) string {
 	return w.MailboxPath(parent) + "/" + mbox.Name
 }
 
-var jmapRole2aerc = map[mailbox.Role]models.Role{
-	mailbox.RoleAll:     models.AllRole,
-	mailbox.RoleArchive: models.ArchiveRole,
-	mailbox.RoleDrafts:  models.DraftsRole,
-	mailbox.RoleInbox:   models.InboxRole,
-	mailbox.RoleJunk:    models.JunkRole,
-	mailbox.RoleSent:    models.SentRole,
-	mailbox.RoleTrash:   models.TrashRole,
+// jmapRole2aerc returns the aerc role of a JMAP mailbox role, "" when aerc
+// has none.
+func jmapRole2aerc(r mailbox.Role) models.Role {
+	switch r {
+	case mailbox.RoleAll:
+		return models.AllRole
+	case mailbox.RoleArchive:
+		return models.ArchiveRole
+	case mailbox.RoleDrafts:
+		return models.DraftsRole
+	case mailbox.RoleInbox:
+		return models.InboxRole
+	case mailbox.RoleJunk:
+		return models.JunkRole
+	case mailbox.RoleSent:
+		return models.SentRole
+	case mailbox.RoleTrash:
+		return models.TrashRole
+	case mailbox.RoleFlagged, mailbox.RoleHasChildren, mailbox.RoleHasNoChildren,
+		mailbox.RoleImportant, mailbox.RoleMarked, mailbox.RoleNoInferiors,
+		mailbox.RoleNonExistent, mailbox.RoleNoSelect, mailbox.RoleRemote,
+		mailbox.RoleSubscribed, mailbox.RoleUnmarked:
+		return ""
+	}
+	// a role this version of go-jmap does not know, or none
+	return ""
 }
 
 func firstString(s []string) string {

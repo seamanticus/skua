@@ -86,17 +86,28 @@ func (imapw *IMAPWorker) handleFetchDirectoryContents(
 	return nil
 }
 
-type sortFieldMapT map[types.SortField]sortthread.SortField
-
-// caution, incomplete mapping
-var sortFieldMap sortFieldMapT = sortFieldMapT{
-	types.SortArrival: sortthread.SortArrival,
-	types.SortCc:      sortthread.SortCc,
-	types.SortDate:    sortthread.SortDate,
-	types.SortFrom:    sortthread.SortFrom,
-	types.SortSize:    sortthread.SortSize,
-	types.SortSubject: sortthread.SortSubject,
-	types.SortTo:      sortthread.SortTo,
+// imapSortField returns the IMAP SORT key (RFC 5256) for f; false when SORT
+// has none, so the criterion is dropped.
+func imapSortField(f types.SortField) (sortthread.SortField, bool) {
+	switch f {
+	case types.SortArrival:
+		return sortthread.SortArrival, true
+	case types.SortCc:
+		return sortthread.SortCc, true
+	case types.SortDate:
+		return sortthread.SortDate, true
+	case types.SortFrom:
+		return sortthread.SortFrom, true
+	case types.SortSize:
+		return sortthread.SortSize, true
+	case types.SortSubject:
+		return sortthread.SortSubject, true
+	case types.SortTo:
+		return sortthread.SortTo, true
+	case types.SortRead, types.SortFlagged:
+		return "", false
+	}
+	return "", false
 }
 
 func translateSortCriterions(
@@ -104,7 +115,7 @@ func translateSortCriterions(
 ) []sortthread.SortCriterion {
 	result := make([]sortthread.SortCriterion, 0, len(cs))
 	for _, c := range cs {
-		if f, ok := sortFieldMap[c.Field]; ok {
+		if f, ok := imapSortField(c.Field); ok {
 			result = append(result, sortthread.SortCriterion{Field: f, Reverse: c.Reverse})
 		}
 	}
