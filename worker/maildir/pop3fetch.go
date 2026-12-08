@@ -67,7 +67,7 @@ func fetchPop3(ctx context.Context, conf pop3Config, inbox maildir.Dir, now time
 	}
 	// Locked before connecting: a second aerc must not fetch the same
 	// messages concurrently.
-	state, err := openUidlState(conf.statePath)
+	state, err := openUidlState(ctx, conf.statePath)
 	if err != nil {
 		return 0, err
 	}
@@ -146,7 +146,7 @@ func syncPop3(
 					"message %s: %d bytes, over pop3-max-message-size", m.UID, size))
 				continue
 			}
-			err := deliver(inbox, func(w io.Writer) error {
+			err := deliver(ctx, inbox, func(w io.Writer) error {
 				if maxSize > 0 {
 					w = &limitWriter{w: w, left: maxSize}
 				}
@@ -235,7 +235,12 @@ func expired(r serverRetention, firstSeen, now time.Time) bool {
 
 // deliver writes a message into inbox/tmp, syncs it to disk and only then
 // moves it into inbox/new, so new/ never holds a partial message.
-func deliver(inbox maildir.Dir, write func(io.Writer) error) error {
+func deliver(ctx context.Context, inbox maildir.Dir, write func(io.Writer) error) error {
+	// File I/O cannot be interrupted: a cancelled check stops before the
+	// next message, never inside one.
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	host, err := os.Hostname()
 	if err != nil {
 		host = "localhost"
@@ -314,7 +319,10 @@ type uidlState struct {
 	lock *os.File
 }
 
-func openUidlState(path string) (*uidlState, error) {
+func openUidlState(ctx context.Context, path string) (*uidlState, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if err := mkdirAllSync(filepath.Dir(path)); err != nil {
 		return nil, fmt.Errorf("pop3 state: %w", err)
 	}

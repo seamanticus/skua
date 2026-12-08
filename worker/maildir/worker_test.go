@@ -2,6 +2,7 @@ package maildir
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"maps"
@@ -43,6 +44,15 @@ func TestNewWorkerFSEvents(t *testing.T) {
 	}
 }
 
+func TestRunCheckMailCmdCancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	err := runCheckMailCmd(ctx, "sleep 3600", time.Minute, time.Hour)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want context.Canceled", err)
+	}
+}
+
 func TestRunCheckMailCmd(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -66,7 +76,7 @@ func TestRunCheckMailCmd(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := runCheckMailCmd(tt.command, tt.timeout, time.Hour)
+			err := runCheckMailCmd(t.Context(), tt.command, tt.timeout, time.Hour)
 			switch {
 			case tt.want == "" && err != nil:
 				t.Fatalf("unexpected error: %v", err)
@@ -332,7 +342,7 @@ func runSyncMax(
 		return 0, err
 	}
 	defer func() { _ = c.Close() }()
-	state, err := openUidlState(statePath)
+	state, err := openUidlState(t.Context(), statePath)
 	if err != nil {
 		return 0, err
 	}
@@ -507,15 +517,15 @@ func TestSyncPop3InterruptedRetr(t *testing.T) {
 
 func TestUidlStateLock(t *testing.T) {
 	statePath := filepath.Join(t.TempDir(), "acct.uidl")
-	first, err := openUidlState(statePath)
+	first, err := openUidlState(t.Context(), statePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := openUidlState(statePath); err == nil {
+	if _, err := openUidlState(t.Context(), statePath); err == nil {
 		t.Fatal("second open succeeded while locked")
 	}
 	first.close()
-	second, err := openUidlState(statePath)
+	second, err := openUidlState(t.Context(), statePath)
 	if err != nil {
 		t.Fatalf("open after close: %v", err)
 	}
@@ -532,7 +542,7 @@ func TestUidlStateMalformed(t *testing.T) {
 		if err := os.WriteFile(statePath, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if s, err := openUidlState(statePath); err == nil {
+		if s, err := openUidlState(t.Context(), statePath); err == nil {
 			s.close()
 			t.Errorf("state %q accepted", content)
 		}
@@ -597,7 +607,7 @@ func TestUidlStateTornLastLine(t *testing.T) {
 			if err := os.WriteFile(statePath, []byte(tt.content), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			s, err := openUidlState(statePath)
+			s, err := openUidlState(t.Context(), statePath)
 			if err != nil {
 				t.Fatalf("open: %v", err)
 			}
@@ -608,7 +618,7 @@ func TestUidlStateTornLastLine(t *testing.T) {
 				t.Fatal(err)
 			}
 			s.close()
-			s, err = openUidlState(statePath)
+			s, err = openUidlState(t.Context(), statePath)
 			if err != nil {
 				t.Fatalf("reopen after record: %v", err)
 			}
@@ -868,7 +878,7 @@ func TestConfigurePop3(t *testing.T) {
 
 func TestOpenUidlStateCreatesDirectories(t *testing.T) {
 	statePath := filepath.Join(t.TempDir(), "aerc", "pop3", "acct.uidl")
-	s, err := openUidlState(statePath)
+	s, err := openUidlState(t.Context(), statePath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -880,7 +890,7 @@ func TestOpenUidlStateCreatesDirectories(t *testing.T) {
 	if err := os.WriteFile(notDir, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := openUidlState(filepath.Join(notDir, "acct.uidl")); err == nil {
+	if _, err := openUidlState(t.Context(), filepath.Join(notDir, "acct.uidl")); err == nil {
 		t.Error("state under a regular file accepted")
 	}
 }
@@ -948,5 +958,18 @@ func TestParsePop3MaxMessageSize(t *testing.T) {
 		if (err == nil) != tt.ok || (tt.ok && c.maxMessageSize != tt.want) {
 			t.Errorf("%q: got %d, %v; want %d, ok=%v", tt.value, c.maxMessageSize, err, tt.want, tt.ok)
 		}
+	}
+}
+
+func TestFetchPop3Cancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	f := &pop3Fetcher{conf: pop3Config{
+		addr:      "127.0.0.1:1",
+		options:   pop3.Options{Security: pop3.SecurityNone, Timeout: time.Second},
+		statePath: filepath.Join(t.TempDir(), "acct.uidl"),
+	}}
+	if _, err := f.fetch(ctx, newInbox(t), time.Now()); !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want context.Canceled", err)
 	}
 }

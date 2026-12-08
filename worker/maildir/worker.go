@@ -1006,7 +1006,7 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 	// Reported once the delivered messages are listed.
 	var skipped error
 	if w.pop3 != nil {
-		n, err := w.pop3.fetch(context.Background(), w.c.Store.Dir(w.pop3.conf.folder), time.Now())
+		n, err := w.pop3.fetch(msg.Context(), w.c.Store.Dir(w.pop3.conf.folder), time.Now())
 		if _, ok := errors.AsType[*skippedError](err); ok {
 			skipped, err = err, nil
 		}
@@ -1017,7 +1017,7 @@ func (w *Worker) handleCheckMail(msg *types.CheckMail, selectedName string) {
 		log.Debugf("checkmail: %d new messages from POP3", n)
 	}
 	if msg.Command != "" {
-		if err := runCheckMailCmd(msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
+		if err := runCheckMailCmd(msg.Context(), msg.Command, msg.Timeout, checkMailWaitDelay); err != nil {
 			w.err(msg, err)
 			return
 		}
@@ -1050,8 +1050,8 @@ const checkMailWaitDelay = 5 * time.Second
 
 // runCheckMailCmd returns only once the command and its children have
 // exited, so the account never starts a second check-mail while one runs.
-func runCheckMailCmd(command string, timeout, waitDelay time.Duration) error {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+func runCheckMailCmd(ctx context.Context, command string, timeout, waitDelay time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "sh", "-c", command)
 	// Own process group: on timeout, stop the children too (e.g. mpop and
@@ -1068,8 +1068,10 @@ func runCheckMailCmd(command string, timeout, waitDelay time.Duration) error {
 	cmd.WaitDelay = waitDelay
 	_, err := cmd.Output()
 	switch {
-	case ctx.Err() != nil:
+	case errors.Is(ctx.Err(), context.DeadlineExceeded):
 		return fmt.Errorf("checkmail: timed out")
+	case ctx.Err() != nil:
+		return fmt.Errorf("checkmail: %w", ctx.Err())
 	case err != nil:
 		if exitError, ok := errors.AsType[*exec.ExitError](err); ok {
 			err = fmt.Errorf("%w\n%s", err, string(exitError.Stderr))
