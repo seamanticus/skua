@@ -18,9 +18,21 @@ enable = [
 	"nolintlint", # nolint comments require justification
 	"errorlint", # check to ensure no problems with wrapped errors
 	"gocritic", # check for bugs, performance, and style issues
+	"exhaustive", # switches and map literals over enums list every constant
 ]
 
 [linters.settings.nolintlint]
 allow-unused = false # don't allow nolint if not required
 require-explanation = true # require an explanation when disabling a linter
 require-specific = true # linter exceptions must specify the linter
+
+[linters.settings.exhaustive]
+check = ["switch", "mapliteral"]
+# Enum sentinels (unexported <type>Count) are not cases.
+ignore-constants = ['\.[a-z][A-Za-z0-9]*Count$']
+# Flag sets are not enums.
+ignore-types = ['Flags$']
+
+[issues]
+max-issues-per-linter = 0
+max-same-issues = 0
