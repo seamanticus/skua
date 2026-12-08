@@ -41,7 +41,8 @@ The following maildir-specific options are available:
 	Fetch mail from a POP3 server into the *pop3-folder* on every
 	*check-mail*, without an external program such as *mpop*(1). Messages
 	already fetched are remembered by their POP3 unique-id in
-	_$XDG_STATE_HOME/aerc/pop3/<account>.uidl_ and never fetched twice. A
+	_$XDG_STATE_HOME/aerc/pop3/<account>/<user>@<host>:<port>.uidl_ (a
+	new server or user starts afresh) and never fetched twice. A
 	message is written to disk before it is recorded, and recorded before it
 	is deleted from the server, so an interrupted fetch loses nothing.
 

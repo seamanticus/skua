@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -194,11 +195,17 @@ func parsePop3Config(
 	return c, nil
 }
 
-// pop3StatePath returns the state file of an account. The name becomes a
-// file name, so it must be one path element that stays in the directory.
-func pop3StatePath(account string) (string, error) {
+// pop3StatePath returns the state file of an account and server. A server
+// or user change thus starts from an empty state: unique-ids are only
+// unique within one maildrop, and a stale one matching a new message would
+// skip it, or delete it unfetched. The account name becomes a directory, so
+// it must be one path element that stays in the state directory.
+func pop3StatePath(account string, c pop3Config) (string, error) {
 	if !filepath.IsLocal(account) || strings.ContainsAny(account, "/\x00") {
 		return "", fmt.Errorf("pop3-source: account name %q cannot be used as a file name", account)
 	}
-	return xdg.StatePath("aerc", "pop3", account+".uidl"), nil
+	// PathEscape turns "/" into %2F and "%" into %25; the last "@" ends the
+	// user, since hosts have none. Host names are case insensitive.
+	name := url.PathEscape(c.user) + "@" + strings.ToLower(c.addr) + ".uidl"
+	return xdg.StatePath("aerc", "pop3", account, name), nil
 }

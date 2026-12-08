@@ -789,10 +789,18 @@ func TestConfigurePop3(t *testing.T) {
 		account string
 		pop3    string
 		params  map[string]string
+		path    string // state file below $XDG_STATE_HOME/aerc/pop3
 		err     string // error substring, "" for success
 	}{
 		{name: "no pop3-source", account: "MAIL"},
-		{name: "configured", account: "MAIL", pop3: "pop3s://u:pw@h"},
+		{
+			name: "configured", account: "MAIL", pop3: "pop3s://me%40x.org:pw@Pop.X.org",
+			path: "MAIL/me@x.org@pop.x.org:995.uidl",
+		},
+		{
+			name: "user with a slash", account: "MAIL", pop3: "pop3://a%2Fb:pw@[::1]:1110",
+			path: "MAIL/a%2Fb@[::1]:1110.uidl",
+		},
 		{name: "bad source", account: "MAIL", pop3: "pop3s://u@h", err: "password"},
 		{
 			name: "bad retention", account: "MAIL", pop3: "pop3s://u:pw@h",
@@ -825,7 +833,7 @@ func TestConfigurePop3(t *testing.T) {
 			case tt.pop3 == "" && w.pop3 != nil:
 				t.Fatal("fetcher configured without pop3-source")
 			case tt.pop3 != "" && (w.pop3 == nil ||
-				w.pop3.conf.statePath != filepath.Join(state, "aerc", "pop3", tt.account+".uidl")):
+				w.pop3.conf.statePath != filepath.Join(state, "aerc", "pop3", tt.path)):
 				t.Fatalf("fetcher = %+v", w.pop3)
 			}
 		})

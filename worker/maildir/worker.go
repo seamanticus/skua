@@ -370,7 +370,7 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 		if err != nil {
 			return err
 		}
-		if conf.statePath, err = pop3StatePath(msg.Config.Name); err != nil {
+		if conf.statePath, err = pop3StatePath(msg.Config.Name, conf); err != nil {
 			return err
 		}
 		w.pop3 = &pop3Fetcher{conf: conf}
