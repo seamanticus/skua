@@ -3,18 +3,23 @@ package maildir
 import (
 	"fmt"
 	"io"
+	"net/textproto"
 	"os"
 	"slices"
 	"sync/atomic"
 	"time"
 
 	"github.com/emersion/go-maildir"
+	"github.com/emersion/go-message/mail"
 
 	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/aerc/lib/parse"
 	"github.com/seamanticus/aerc/lib/rfc822"
 	"github.com/seamanticus/aerc/models"
 	"github.com/seamanticus/aerc/worker/lib"
 )
+
+var _ lib.CachedHeaderer = (*Message)(nil)
 
 // A Message is an individual email inside of a maildir.Dir.
 //
@@ -25,8 +30,12 @@ type Message struct {
 	dir maildir.Dir
 	uid models.UID
 	key string
-	msg atomic.Pointer[maildir.Message]
-	hdr atomic.Pointer[models.MessageInfo]
+	// hc is nil when the header cache is off; folder is the key of dir in
+	// it, its path relative to the maildir root.
+	hc     *headerCache
+	folder string
+	msg    atomic.Pointer[maildir.Message]
+	hdr    atomic.Pointer[models.MessageInfo]
 }
 
 // loadMsg lazy-loads and caches the underlying maildir.Message.
@@ -171,17 +180,11 @@ func (m *Message) InternalDate() time.Time {
 func (m *Message) MessageHeaders() (*models.MessageInfo, error) {
 	hdr := m.hdr.Load()
 	if hdr == nil {
-		var err error
-		hdr, err = rfc822.MessageHeaders(m)
+		rec, err := m.record()
 		if err != nil {
 			return nil, err
 		}
-		hdr.Size, err = m.Size()
-		if err != nil {
-			// don't care if size retrieval fails
-			log.Debugf("message size failed: %v", err)
-		}
-		hdr.InternalDate = m.InternalDate()
+		hdr = rec.info(m.uid)
 		m.hdr.Store(hdr)
 	}
 	// Unlike headers, flags change over time. Never return cached ones.
@@ -219,4 +222,82 @@ func (m *Message) UID() models.UID {
 
 func (m *Message) Labels() ([]string, error) {
 	return nil, nil
+}
+
+// record returns the cached headers of the message, parsing the file on a
+// cache miss (or a mismatch with cache-verify) and caching the result.
+func (m *Message) record() (hcRecord, error) {
+	if m.hc != nil {
+		if rec, ok := m.hc.get(m.folder, m.key); ok {
+			if !m.hc.verify {
+				return rec, nil
+			}
+			if size, mtime, err := m.stat(); err == nil && size == rec.Size && mtime == rec.MTime {
+				return rec, nil
+			}
+		}
+	}
+	rec, err := m.parseRecord()
+	if err != nil {
+		return hcRecord{}, err
+	}
+	if m.hc != nil {
+		m.hc.put(m.folder, m.key, rec)
+	}
+	return rec, nil
+}
+
+// parseRecord reads the header block only, not the body.
+func (m *Message) parseRecord() (hcRecord, error) {
+	h, err := rfc822.ReadHeader(m)
+	if err != nil {
+		return hcRecord{}, err
+	}
+	rec := newHCRecord(rfc822.ParseEnvelope(h))
+	rec.Refs = parse.MsgIDList(h, "references")
+	for _, k := range hcSearchHeaders {
+		*rec.raw(k) = h.Get(k)
+	}
+	// don't care if stat fails: size and date stay zero, as before
+	if rec.Size, rec.MTime, err = m.stat(); err != nil {
+		log.Debugf("message stat: %v", err)
+	}
+	return rec, nil
+}
+
+func (m *Message) stat() (uint32, int64, error) {
+	msg, err := m.loadMsg()
+	if err != nil {
+		return 0, 0, err
+	}
+	fi, err := os.Stat(msg.Filename())
+	if err != nil {
+		return 0, 0, err
+	}
+	return uint32(fi.Size()), fi.ModTime().UnixNano(), nil
+}
+
+// CachedHeader implements lib.CachedHeaderer: a header holding the cached
+// raw values, when every name is one the cache keeps.
+func (m *Message) CachedHeader(names []string) (*mail.Header, bool) {
+	if m.hc == nil {
+		return nil, false
+	}
+	for _, n := range names {
+		if !slices.Contains(hcSearchHeaders, textproto.CanonicalMIMEHeaderKey(n)) {
+			return nil, false
+		}
+	}
+	rec, err := m.record()
+	if err != nil {
+		return nil, false
+	}
+	// An absent header and an empty one both read as "", as in the file.
+	var h mail.Header
+	for _, k := range hcSearchHeaders {
+		if v := *rec.raw(k); v != "" {
+			h.Set(k, v)
+		}
+	}
+	return &h, true
 }

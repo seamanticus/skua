@@ -21,6 +21,9 @@ type Container struct {
 	Store      *lib.MaildirStore
 	recentUIDS map[models.UID]struct{} // used to set the recent flag
 	msgCache   map[models.UID]*Message
+	root       string
+	// hcache is nil when cache-headers is off. Set by Configure only.
+	hcache *headerCache
 }
 
 // NewContainer creates a new container at the specified directory
@@ -33,7 +36,61 @@ func NewContainer(dir string, maildirpp bool) (*Container, error) {
 		Store:      store,
 		recentUIDS: make(map[models.UID]struct{}),
 		msgCache:   make(map[models.UID]*Message),
+		root:       dir,
 	}, nil
+}
+
+func (c *Container) newMessage(d maildir.Dir, uid models.UID) *Message {
+	m := &Message{dir: d, uid: uid, key: string(uid), hc: c.hcache}
+	if c.hcache != nil {
+		m.folder = c.folderKey(d)
+	}
+	return m
+}
+
+// folderKey names d in the header cache: its path relative to the maildir
+// root, "." for the maildir++ INBOX.
+func (c *Container) folderKey(d maildir.Dir) string {
+	rel, err := filepath.Rel(c.root, string(d))
+	if err != nil {
+		return string(d)
+	}
+	return rel
+}
+
+// FillHeaders gives the messages of d listed by the last UIDs(d) their
+// cached headers, loading the folder from the cache once. Only passes that
+// need every header call it: a plain folder listing never loads the cache.
+func (c *Container) FillHeaders(d maildir.Dir) {
+	if c.hcache == nil {
+		return
+	}
+	c.RLock()
+	msgs := make([]*Message, 0, len(c.msgCache))
+	for _, m := range c.msgCache {
+		if m.dir == d {
+			msgs = append(msgs, m)
+		}
+	}
+	c.RUnlock()
+	c.hcache.fill(c.folderKey(d), msgs)
+}
+
+// SaveHeaderCache writes the cached headers of d, keeping only the messages
+// listed by the last UIDs(d). Called after each pass over the folder.
+func (c *Container) SaveHeaderCache(d maildir.Dir) {
+	if c.hcache == nil {
+		return
+	}
+	c.RLock()
+	live := make(map[string]struct{}, len(c.msgCache))
+	for _, m := range c.msgCache {
+		if m.dir == d {
+			live[m.key] = struct{}{}
+		}
+	}
+	c.RUnlock()
+	c.hcache.save(c.folderKey(d), live)
 }
 
 // SyncNewMail adds emails from new to cur, tracking them
@@ -102,11 +159,7 @@ func (c *Container) UIDs(d maildir.Dir) ([]models.UID, error) {
 			m.msg.Store(msg)
 			newCache[uid] = m
 		} else {
-			m := &Message{
-				dir: d,
-				uid: uid,
-				key: key,
-			}
+			m := c.newMessage(d, uid)
 			m.msg.Store(msg)
 			newCache[uid] = m
 		}
@@ -131,11 +184,7 @@ func (c *Container) messageLocked(d maildir.Dir, uid models.UID) (*Message, erro
 	if m, ok := c.msgCache[uid]; ok && m.dir == d {
 		return m, nil
 	}
-	m := &Message{
-		dir: d,
-		uid: uid,
-		key: string(uid),
-	}
+	m := c.newMessage(d, uid)
 	c.msgCache[uid] = m
 	return m, nil
 }

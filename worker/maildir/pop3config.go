@@ -217,8 +217,8 @@ func parsePop3Config(
 // skip it, or delete it unfetched. The account name becomes a directory, so
 // it must be one path element that stays in the state directory.
 func pop3StatePath(account string, c pop3Config) (string, error) {
-	if !filepath.IsLocal(account) || strings.ContainsAny(account, "/\x00") {
-		return "", fmt.Errorf("pop3-source: account name %q cannot be used as a file name", account)
+	if err := checkAccountFileName(account); err != nil {
+		return "", fmt.Errorf("pop3-source: %w", err)
 	}
 	// PathEscape turns "/" into %2F and "%" into %25; the last "@" ends the
 	// user, since hosts have none. Host names are case insensitive.
@@ -237,4 +237,13 @@ func validFolderName(name string) bool {
 		}
 	}
 	return true
+}
+
+// checkAccountFileName refuses account names that are not one path element
+// staying in its directory, for the state and cache paths built from them.
+func checkAccountFileName(account string) error {
+	if !filepath.IsLocal(account) || strings.ContainsAny(account, "/\x00") {
+		return fmt.Errorf("account name %q cannot be used as a file name", account)
+	}
+	return nil
 }

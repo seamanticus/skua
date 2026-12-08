@@ -15,6 +15,26 @@ command.
 
 The following maildir-specific options are available:
 
+*cache-headers* = _true_|_false_
+	Keep the headers needed to sort, thread and search (envelope, threading
+	ids, size, date, and the raw _From_, _To_, _Cc_, _Subject_ and _Date_)
+	in _$XDG_CACHE_HOME/aerc/maildir/<account>_, a database private to the
+	user (mode 0700). Sorting, threading and searches on those headers then
+	read no message file. A folder is loaded from the cache only when it is
+	sorted, threaded or searched. The cache is rebuilt from the messages
+	when it is missing, damaged or from another aerc version: deleting it
+	is always safe.
+
+	Default: _true_
+
+*cache-verify* = _true_|_false_
+	Check the size and modification time of each message against the
+	cache. Maildir messages never change once delivered, so this is only
+	needed when a program edits message files in place. Costs a _stat_(2)
+	per message.
+
+	Default: _false_
+
 *check-mail-cmd* = _<command>_
 	Command to run in conjunction with *check-mail* option. When
 	*pop3-source* is also set, the command runs after the POP3 fetch.

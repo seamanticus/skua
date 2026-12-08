@@ -356,6 +356,9 @@ func (w *Worker) handleConfigure(msg *types.Configure) error {
 		return err
 	}
 	w.c = c
+	if err := w.configureHeaderCache(msg.Config); err != nil {
+		return err
+	}
 	err = w.watcher.Configure(dir)
 	if err != nil {
 		return err
@@ -527,6 +530,7 @@ func (w *Worker) handleFetchDirectoryContents(
 		w.worker.Errorf("failed sorting directory: %v", err)
 		return err
 	}
+	w.c.SaveHeaderCache(dir)
 	w.worker.PostMessage(&types.DirectoryContents{
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
@@ -546,43 +550,67 @@ func (w *Worker) sort(
 		slices.Sort(uids)
 		return uids, nil
 	}
-	var msgInfos []*models.MessageInfo
-	mu := sync.Mutex{}
-	wg := sync.WaitGroup{}
-	// Hard limit at 2x CPU cores
-	max := runtime.NumCPU() * 2
-	limit := make(chan struct{}, max)
-	for _, uid := range uids {
-		select {
-		case <-ctx.Done():
-			return nil, context.Canceled
-		default:
-			limit <- struct{}{}
-			wg.Add(1)
-			go func(uid models.UID) {
-				defer log.PanicHandler()
-				defer wg.Done()
-				info, err := w.msgHeadersFromUid(dir, uid)
-				if err != nil {
-					w.worker.Errorf("could not get message info: %v", err)
-					<-limit
-					return
-				}
-				mu.Lock()
-				msgInfos = append(msgInfos, info)
-				mu.Unlock()
-				<-limit
-			}(uid)
-		}
+	msgInfos, err := w.sortHeaders(ctx, dir, uids)
+	if err != nil {
+		return nil, err
 	}
-
-	wg.Wait()
 	sortedUids, err := lib.Sort(msgInfos, criteria)
 	if err != nil {
 		w.worker.Errorf("could not sort the messages: %v", err)
 		return nil, err
 	}
 	return sortedUids, nil
+}
+
+// sortHeaders returns the sort and thread headers of uids, in the order of
+// uids, skipping messages that cannot be read. Cached headers cost no I/O;
+// the pool keeps the disk busy for the others.
+func (w *Worker) sortHeaders(
+	ctx context.Context, dir maildir.Dir, uids []models.UID,
+) ([]*models.MessageInfo, error) {
+	infos := make([]*models.MessageInfo, len(uids))
+	w.c.FillHeaders(dir)
+	// Headers already in memory (cache hits) need no I/O: a goroutine
+	// hand-off per message would cost more than the work.
+	var misses []int
+	for i, uid := range uids {
+		m, err := w.c.Message(dir, uid)
+		if err == nil && m.hdr.Load() != nil {
+			if infos[i], err = m.MessageHeaders(); err == nil {
+				continue
+			}
+		}
+		misses = append(misses, i)
+	}
+	todo := make(chan int)
+	var wg sync.WaitGroup
+	for range runtime.NumCPU() * 2 {
+		wg.Go(func() {
+			defer log.PanicHandler()
+			for i := range todo {
+				info, err := w.msgHeadersFromUid(dir, uids[i])
+				if err != nil {
+					w.worker.Errorf("could not get message info: %v", err)
+					continue
+				}
+				infos[i] = info
+			}
+		})
+	}
+	cancelled := false
+	for _, i := range misses {
+		if ctx.Err() != nil {
+			cancelled = true
+			break
+		}
+		todo <- i
+	}
+	close(todo)
+	wg.Wait()
+	if cancelled {
+		return nil, context.Canceled
+	}
+	return slices.DeleteFunc(infos, func(i *models.MessageInfo) bool { return i == nil }), nil
 }
 
 func (w *Worker) handleFetchDirectoryThreaded(
@@ -610,6 +638,7 @@ func (w *Worker) handleFetchDirectoryThreaded(
 		w.worker.Errorf("failed sorting directory: %v", err)
 		return err
 	}
+	w.c.SaveHeaderCache(dir)
 	w.worker.PostMessage(&types.DirectoryThreaded{
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
@@ -624,37 +653,13 @@ func (w *Worker) threads(ctx context.Context, dir maildir.Dir, uids []models.UID
 ) ([]*types.Thread, error) {
 	ui := config.Ui().ForAccount(w.worker.Name())
 	builder := aercLib.NewThreadBuilder(iterator.NewFactory(ui.ReverseOrder), ui.ThreadingBySubject)
-	msgInfos := make([]*models.MessageInfo, 0, len(uids))
-	mu := sync.Mutex{}
-	wg := sync.WaitGroup{}
-	max := runtime.NumCPU() * 2
-	limit := make(chan struct{}, max)
-	for _, uid := range uids {
-		select {
-		case <-ctx.Done():
-			return nil, context.Canceled
-		default:
-			limit <- struct{}{}
-			wg.Add(1)
-			go func(uid models.UID) {
-				defer log.PanicHandler()
-				defer wg.Done()
-				info, err := w.msgHeadersFromUid(dir, uid)
-				if err != nil {
-					w.worker.Errorf("could not get message info: %v", err)
-					<-limit
-					return
-				}
-				mu.Lock()
-				builder.Update(info)
-				msgInfos = append(msgInfos, info)
-				mu.Unlock()
-				<-limit
-			}(uid)
-		}
+	msgInfos, err := w.sortHeaders(ctx, dir, uids)
+	if err != nil {
+		return nil, err
 	}
-	wg.Wait()
-	var err error
+	for _, info := range msgInfos {
+		builder.Update(info)
+	}
 	switch {
 	case len(criteria) == 0:
 		slices.Sort(uids)

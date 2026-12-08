@@ -44,7 +44,7 @@ func SearchMessage(
 	if criteria == nil {
 		return true, nil
 	}
-	d, err := loadSearchData(message, parts)
+	d, err := loadSearchData(message, parts, headerNames(criteria, parts))
 	if err != nil {
 		return false, err
 	}
@@ -52,6 +52,32 @@ func SearchMessage(
 		return false, nil
 	}
 	return d.matches(criteria.Match, parts), nil
+}
+
+// CachedHeaderer is a message that can answer header searches from a cache:
+// CachedHeader returns a header holding at least names, or false when one
+// of them is not cached.
+type CachedHeaderer interface {
+	CachedHeader(names []string) (*mail.Header, bool)
+}
+
+// headerNames lists the headers a search looks at.
+func headerNames(criteria *types.SearchCriteria, parts MsgParts) []string {
+	var names []string
+	for _, p := range []*types.SearchCriteriaPart{criteria.Match, criteria.Exclude} {
+		if p != nil {
+			for k := range p.Headers {
+				names = append(names, k)
+			}
+		}
+	}
+	if parts&SUBJECT > 0 {
+		names = append(names, "Subject")
+	}
+	if parts&DATE > 0 {
+		names = append(names, "Date")
+	}
+	return names
 }
 
 // searchData is what the criteria of one search look at in a message.
@@ -66,7 +92,7 @@ type searchData struct {
 // loadSearchData reads only what parts needs: nothing for flags, which come
 // from the message (the file name for maildir), the header block for
 // headers, dates and subject terms, the whole message for BODY and ALL.
-func loadSearchData(raw rfc822.RawMessage, parts MsgParts) (*searchData, error) {
+func loadSearchData(raw rfc822.RawMessage, parts MsgParts, names []string) (*searchData, error) {
 	var d searchData
 	var err error
 	if parts&FLAGS > 0 {
@@ -119,8 +145,13 @@ func loadSearchData(raw rfc822.RawMessage, parts MsgParts) (*searchData, error) 
 			d.header = &mail.Header{Header: message.Header{Header: h}}
 		}
 	case parts&(HEADER|DATE|SUBJECT) > 0:
-		if d.header, err = rfc822.ReadHeader(raw); err != nil {
-			return nil, err
+		if ch, ok := raw.(CachedHeaderer); ok {
+			d.header, _ = ch.CachedHeader(names)
+		}
+		if d.header == nil {
+			if d.header, err = rfc822.ReadHeader(raw); err != nil {
+				return nil, err
+			}
 		}
 		if parts&SUBJECT > 0 {
 			d.text = rfc822.Subject(d.header)

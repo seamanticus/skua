@@ -2,13 +2,17 @@ package maildir
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"encoding/gob"
 	"errors"
 	"fmt"
 	"maps"
 	"net"
+	"net/textproto"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,9 +22,11 @@ import (
 	"time"
 
 	"github.com/emersion/go-maildir"
+	"github.com/syndtr/goleveldb/leveldb"
 
 	"github.com/seamanticus/aerc/config"
 	"github.com/seamanticus/aerc/lib/pop3"
+	"github.com/seamanticus/aerc/lib/rfc822"
 	"github.com/seamanticus/aerc/lib/watchers"
 	"github.com/seamanticus/aerc/models"
 	"github.com/seamanticus/aerc/worker/types"
@@ -1133,5 +1139,232 @@ func TestSearchFolder(t *testing.T) {
 	part := types.SearchCriteriaPart{Terms: []string{"message"}}
 	if _, err := w.search(ctx, inbox, &types.SearchCriteria{Match: &part}); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancelled search: err = %v", err)
+	}
+}
+
+// hcacheFolder writes msgs into a fresh maildir INBOX and returns a
+// container whose header cache uses a database in a temporary directory.
+func hcacheFolder(t *testing.T, msgs []string, verify bool) (*Container, maildir.Dir, *headerCache) {
+	t.Helper()
+	root := t.TempDir()
+	c, err := NewContainer(root, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inbox := c.Store.Dir("INBOX")
+	if err := inbox.Init(); err != nil {
+		t.Fatal(err)
+	}
+	for i, body := range msgs {
+		name := fmt.Sprintf("%d.M%d.host:2,S", 1700000000+i, i)
+		if err := os.WriteFile(filepath.Join(string(inbox), "cur", name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := leveldb.OpenFile(filepath.Join(t.TempDir(), "db"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hc := &headerCache{db: db, verify: verify}
+	t.Cleanup(func() { _ = hc.close() })
+	c.hcache = hc
+	return c, inbox, hc
+}
+
+var hcacheMessages = []string{
+	"From: Alice <alice@example.com>\nTo: Bob <bob@example.com>, carol@example.com\n" +
+		"Cc: =?utf-8?q?D=C3=A9sir=C3=A9e?= <d@example.com>\n" +
+		"Subject: =?utf-8?b?UmU6IGNhZsOp?=\nDate: Mon, 02 Jan 2026 10:00:00 -0500\n" +
+		"Message-ID: <a@example.com>\nIn-Reply-To: <p@example.com>\n" +
+		"References: <r@example.com>\n <p@example.com>\n\nbody\n",
+	"Subject: no date, no addresses\n\n",
+	"From: broken <<\nDate: not a date\nSubject: still parsed\n\nbody\n",
+	"From: x@example.com\nSubject: multipart\nContent-Type: multipart/mixed; boundary=b\n\n" +
+		"--b\nContent-Type: text/plain\n\nhi\n--b--\n",
+}
+
+// proof: none; evidence: witnesses. Headers served by the cache equal the
+// ones parsed by rfc822.MessageHeaders, the path used before the cache.
+func TestHeaderCacheEquivalence(t *testing.T) {
+	c, inbox, hc := hcacheFolder(t, hcacheMessages, false)
+	uids, err := c.UIDs(inbox)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed := map[models.UID]*models.MessageInfo{}
+	for _, uid := range uids {
+		m, _ := c.Message(inbox, uid)
+		info, err := rfc822.MessageHeaders(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		info.Size, _ = m.Size()
+		info.InternalDate = m.InternalDate()
+		parsed[uid] = info
+		// fills the cache
+		if _, err := m.MessageHeaders(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c.SaveHeaderCache(inbox)
+	// A new container and cache instance: everything comes from the db.
+	c2, err := NewContainer(c.root, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c2.hcache = &headerCache{db: hc.db}
+	if _, err := c2.UIDs(inbox); err != nil {
+		t.Fatal(err)
+	}
+	for _, uid := range uids {
+		m, _ := c2.Message(inbox, uid)
+		got, err := m.MessageHeaders()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := parsed[uid]
+		// time.Time: gob keeps the instant and offset, not the zone name.
+		ge, we := *got.Envelope, *want.Envelope
+		if !ge.Date.Equal(we.Date) || !got.InternalDate.Equal(want.InternalDate) {
+			t.Errorf("%s: dates %v/%v, want %v/%v", uid, ge.Date, got.InternalDate, we.Date, want.InternalDate)
+		}
+		ge.Date, we.Date = time.Time{}, time.Time{}
+		if !reflect.DeepEqual(ge, we) || !slices.Equal(got.Refs, want.Refs) ||
+			got.Size != want.Size || got.Flags != want.Flags {
+			t.Errorf("%s:\n got %+v %v %d %v\nwant %+v %v %d %v", uid,
+				ge, got.Refs, got.Size, got.Flags, we, want.Refs, want.Size, want.Flags)
+		}
+	}
+}
+
+// Without cache-verify a cached entry is trusted (maildir files never
+// change); with it, a changed file is parsed again.
+func TestHeaderCacheVerify(t *testing.T) {
+	for _, verify := range []bool{false, true} {
+		c, inbox, _ := hcacheFolder(t, []string{"Subject: old\n\n"}, verify)
+		uids, _ := c.UIDs(inbox)
+		m, _ := c.Message(inbox, uids[0])
+		if _, err := m.MessageHeaders(); err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(string(inbox), "cur", string(uids[0])+":2,S")
+		if err := os.WriteFile(path, []byte("Subject: rewritten\n\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		// a fresh Message: no in-memory copy
+		c.msgCache = map[models.UID]*Message{}
+		m, _ = c.Message(inbox, uids[0])
+		info, err := m.MessageHeaders()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := map[bool]string{false: "old", true: "rewritten"}[verify]
+		if info.Envelope.Subject != want {
+			t.Errorf("verify=%v: subject %q, want %q", verify, info.Envelope.Subject, want)
+		}
+	}
+}
+
+// Saving keeps only listed messages; a damaged or old-version value is
+// rebuilt, never an error.
+func TestHeaderCacheStore(t *testing.T) {
+	_, _, hc := hcacheFolder(t, nil, false)
+	rec := hcRecord{Subject: "s", Size: 3}
+	hc.put("INBOX", "a", rec)
+	hc.put("INBOX", "b", rec)
+	hc.save("INBOX", map[string]struct{}{"a": {}})
+	first, err := hc.db.Get([]byte("INBOX"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Loading another folder drops INBOX from memory.
+	if _, ok := hc.get("Other", "x"); ok {
+		t.Fatal("unexpected entry")
+	}
+	if got, ok := hc.get("INBOX", "a"); !ok || got.Subject != "s" {
+		t.Errorf("a = %+v, %v", got, ok)
+	}
+	if _, ok := hc.get("INBOX", "b"); ok {
+		t.Error("b was not pruned")
+	}
+	// Same content, same bytes.
+	hc.put("INBOX", "a", rec)
+	hc.save("INBOX", nil)
+	if again, _ := hc.db.Get([]byte("INBOX"), nil); !bytes.Equal(first, again) {
+		t.Error("saving the same entries gave different bytes")
+	}
+	for name, value := range map[string][]byte{
+		"garbage":     []byte("not gob"),
+		"old version": gobValue(t, hcValue{Version: hcacheVersion + 1}),
+		"truncated":   first[:len(first)/2],
+	} {
+		if err := hc.db.Put([]byte(name), value, nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := hc.get(name, "a"); ok {
+			t.Errorf("%s: entry found in a damaged value", name)
+		}
+	}
+}
+
+func gobValue(t *testing.T, v any) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	if err := gob.NewEncoder(&b).Encode(v); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+// Header searches are answered from the cache, except on headers it does
+// not keep.
+func TestHeaderCacheSearch(t *testing.T) {
+	c, inbox, _ := hcacheFolder(t, []string{"From: alice@example.com\nX-Tag: blue\nSubject: hi\n\n"}, false)
+	uids, _ := c.UIDs(inbox)
+	m, _ := c.Message(inbox, uids[0])
+	if _, ok := m.CachedHeader([]string{"from", "Subject"}); !ok {
+		t.Fatal("From and Subject not served from the cache")
+	}
+	if _, ok := m.CachedHeader([]string{"X-Tag"}); ok {
+		t.Fatal("X-Tag served from the cache, which does not keep it")
+	}
+	w := newTestWorker("hc", nil)
+	w.c = c
+	for _, part := range []types.SearchCriteriaPart{
+		{From: []string{"alice"}},
+		{Headers: textproto.MIMEHeader{"X-Tag": {"blue"}}},
+		{Terms: []string{"hi"}},
+	} {
+		got, err := w.search(t.Context(), inbox, &types.SearchCriteria{Match: &part})
+		if err != nil || len(got) != 1 {
+			t.Errorf("%+v: %v, %v; want one match", part, got, err)
+		}
+	}
+}
+
+// A plain folder listing never loads the cache; a sort does, once, and
+// keeps the order of the listing.
+func TestHeaderCacheLoadedOnlyForSort(t *testing.T) {
+	c, inbox, hc := hcacheFolder(t, hcacheMessages, false)
+	uids, err := c.UIDs(inbox)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hc.entries != nil {
+		t.Fatal("listing loaded the header cache")
+	}
+	w := newTestWorker("hc", nil)
+	w.c = c
+	infos, err := w.sortHeaders(t.Context(), inbox, uids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hc.entries == nil || len(infos) != len(uids) {
+		t.Fatalf("after sort: cache loaded %v, %d infos for %d uids", hc.entries != nil, len(infos), len(uids))
+	}
+	for i, info := range infos {
+		if info.Uid != uids[i] {
+			t.Errorf("infos[%d] = %s, want %s", i, info.Uid, uids[i])
+		}
 	}
 }
