@@ -1481,3 +1481,66 @@ func TestHeaderCacheForgetFolders(t *testing.T) {
 		_ = hc.close()
 	}
 }
+
+// Few changes are saved as a delta beside the untouched base; past
+// 1/hcDeltaRatio of the folder it is rewritten in full and the delta goes.
+// Reloading gives the same entries either way.
+func TestHeaderCacheDelta(t *testing.T) {
+	_, _, hc := hcacheFolder(t, nil, false)
+	live := map[string]struct{}{}
+	for i := range 80 {
+		k := fmt.Sprintf("m%02d", i)
+		hc.put("F", k, hcRecord{Subject: k})
+		live[k] = struct{}{}
+	}
+	hc.save("F", live)
+	base, _ := hc.db.Get([]byte("F"), nil)
+
+	// 3 changes: a new message, a changed one, a removed one.
+	hc.put("F", "new", hcRecord{Subject: "new"})
+	hc.put("F", "m01", hcRecord{Subject: "changed"})
+	delete(live, "m02")
+	live["new"] = struct{}{}
+	hc.save("F", live)
+	if again, _ := hc.db.Get([]byte("F"), nil); !bytes.Equal(base, again) {
+		t.Fatal("base rewritten for 3 changes")
+	}
+	if _, err := hc.db.Get(deltaKey("F"), nil); err != nil {
+		t.Fatalf("no delta: %v", err)
+	}
+	check := func(want map[string]string) {
+		t.Helper()
+		fresh := &headerCache{db: hc.db}
+		got, err := fresh.load("F")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != len(want) {
+			t.Errorf("%d entries, want %d", len(got), len(want))
+		}
+		for k, subj := range want {
+			if got[k].Subject != subj {
+				t.Errorf("%s: subject %q, want %q", k, got[k].Subject, subj)
+			}
+		}
+	}
+	want := map[string]string{}
+	for k := range live {
+		want[k] = k
+	}
+	want["m01"] = "changed"
+	check(want)
+
+	// Past the ratio: full rewrite, delta deleted.
+	for i := range 20 {
+		k := fmt.Sprintf("x%02d", i)
+		hc.put("F", k, hcRecord{Subject: k})
+		live[k] = struct{}{}
+		want[k] = k
+	}
+	hc.save("F", live)
+	if _, err := hc.db.Get(deltaKey("F"), nil); !errors.Is(err, leveldb.ErrNotFound) {
+		t.Errorf("delta kept after a full rewrite: %v", err)
+	}
+	check(want)
+}

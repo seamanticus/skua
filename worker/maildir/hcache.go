@@ -9,6 +9,7 @@ import (
 	"net/mail"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -140,7 +141,13 @@ type hcValue struct {
 type hcEntry struct {
 	Key    string
 	Record hcRecord
+	// Deleted marks a removal, in delta values only.
+	Deleted bool
 }
+
+// A folder is rewritten in full once its delta holds more than this share
+// of its entries; below, a save writes only the delta.
+const hcDeltaRatio = 8
 
 // headerCache keeps one value per maildir folder in a goleveldb database of
 // the account. It holds one folder in memory at a time: the one a sort,
@@ -156,7 +163,10 @@ type headerCache struct {
 	mu      sync.Mutex
 	folder  string
 	entries map[string]hcRecord
-	// dirty is set when entries changed since load or the last save.
+	// changed holds the keys put or deleted since the folder's base value
+	// was last written in full, nil when none: saved as a delta value.
+	changed map[string]struct{}
+	// dirty is set when changed has entries not saved yet.
 	dirty bool
 }
 
@@ -199,7 +209,7 @@ func (hc *headerCache) put(folder, key string, r hcRecord) {
 	defer hc.mu.Unlock()
 	hc.useLocked(folder)
 	hc.entries[key] = r
-	hc.dirty = true
+	hc.touch(key)
 }
 
 // useLocked makes folder the one in memory, saving the previous one if it
@@ -213,41 +223,88 @@ func (hc *headerCache) useLocked(folder string) {
 	}
 	hc.folder = folder
 	hc.dirty = false
+	hc.changed = nil
 	entries, err := hc.load(folder)
 	if err != nil {
-		// A cache is never a source of truth: start this folder afresh.
+		// A cache is never a source of truth: start this folder afresh,
+		// with a full write at the next save.
 		log.Warnf("header cache: %s: %v; rebuilding", folder, err)
 		entries = make(map[string]hcRecord)
+		hc.changed = map[string]struct{}{"": {}}
 		hc.dirty = true
 	}
 	hc.entries = entries
 }
 
+// load reads the base value of folder, then applies its delta value.
+// Changes since the base are kept in hc.changed, so the next delta
+// includes them.
 func (hc *headerCache) load(folder string) (map[string]hcRecord, error) {
+	entries := make(map[string]hcRecord)
 	v, err := hc.db.Get([]byte(folder), nil)
 	if errors.Is(err, leveldb.ErrNotFound) {
-		return make(map[string]hcRecord), nil
+		return entries, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	if err := decodeValue(v, func(e hcEntry) { entries[e.Key] = e.Record }); err != nil {
+		return nil, err
+	}
+	v, err = hc.db.Get(deltaKey(folder), nil)
+	if errors.Is(err, leveldb.ErrNotFound) {
+		return entries, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	err = decodeValue(v, func(e hcEntry) {
+		if e.Deleted {
+			delete(entries, e.Key)
+		} else {
+			entries[e.Key] = e.Record
+		}
+		if hc.changed == nil {
+			hc.changed = make(map[string]struct{})
+		}
+		hc.changed[e.Key] = struct{}{}
+	})
+	return entries, err
+}
+
+// deltaKey is where the changes of folder since its base value live. NUL
+// cannot occur in a folder path, so no folder has this key.
+func deltaKey(folder string) []byte {
+	return []byte(folder + "\x00delta")
+}
+
+// decodeValue decodes a base or delta value, calling fn for each entry.
+func decodeValue(v []byte, fn func(hcEntry)) error {
 	dec := gob.NewDecoder(bytes.NewReader(v))
 	var head hcValue
 	if err := dec.Decode(&head); err != nil {
-		return nil, fmt.Errorf("decode: %w", err)
+		return fmt.Errorf("decode: %w", err)
 	}
 	if head.Version != hcacheVersion {
-		return nil, fmt.Errorf("version %d, want %d", head.Version, hcacheVersion)
+		return fmt.Errorf("version %d, want %d", head.Version, hcacheVersion)
 	}
-	entries := make(map[string]hcRecord, head.Count)
 	for range head.Count {
 		var e hcEntry
 		if err := dec.Decode(&e); err != nil {
-			return nil, fmt.Errorf("decode: %w", err)
+			return fmt.Errorf("decode: %w", err)
 		}
-		entries[e.Key] = e.Record
+		fn(e)
 	}
-	return entries, nil
+	return nil
+}
+
+// touch records that key changed since the last full write.
+func (hc *headerCache) touch(key string) {
+	if hc.changed == nil {
+		hc.changed = make(map[string]struct{})
+	}
+	hc.changed[key] = struct{}{}
+	hc.dirty = true
 }
 
 // save writes the folder in memory if it is folder, keeping only the keys
@@ -267,31 +324,64 @@ func (hc *headerCache) saveLocked(live map[string]struct{}) {
 		for k := range hc.entries {
 			if _, ok := live[k]; !ok {
 				delete(hc.entries, k)
-				hc.dirty = true
+				hc.touch(k)
 			}
 		}
 	}
 	if !hc.dirty {
 		return
 	}
-	var b bytes.Buffer
-	enc := gob.NewEncoder(&b)
-	err := enc.Encode(hcValue{Version: hcacheVersion, Count: len(hc.entries)})
-	// Sorted: the same folder always encodes to the same bytes.
-	for _, k := range slices.Sorted(maps.Keys(hc.entries)) {
+	// "" in changed: the base itself is missing or damaged.
+	_, rebuild := hc.changed[""]
+	full := rebuild || len(hc.changed)*hcDeltaRatio > len(hc.entries)
+	batch := new(leveldb.Batch)
+	if full {
+		// Sorted: the same folder always encodes to the same bytes.
+		keys := slices.Sorted(maps.Keys(hc.entries))
+		v, err := hc.encode(keys, false)
 		if err != nil {
-			break
+			log.Warnf("header cache: saving %s: %v", hc.folder, err)
+			return
 		}
-		err = enc.Encode(hcEntry{Key: k, Record: hc.entries[k]})
+		batch.Put([]byte(hc.folder), v)
+		batch.Delete(deltaKey(hc.folder))
+	} else {
+		v, err := hc.encode(slices.Sorted(maps.Keys(hc.changed)), true)
+		if err != nil {
+			log.Warnf("header cache: saving %s: %v", hc.folder, err)
+			return
+		}
+		batch.Put(deltaKey(hc.folder), v)
 	}
-	if err == nil {
-		err = hc.db.Put([]byte(hc.folder), b.Bytes(), nil)
-	}
-	if err != nil {
+	// One batch: a crash leaves the old or the new pair, never a mix.
+	if err := hc.db.Write(batch, nil); err != nil {
 		log.Warnf("header cache: saving %s: %v", hc.folder, err)
 		return
 	}
+	if full {
+		hc.changed = nil
+	}
 	hc.dirty = false
+}
+
+// encode writes keys as a value; with delta, keys absent from the entries
+// are written as deletions.
+func (hc *headerCache) encode(keys []string, delta bool) ([]byte, error) {
+	var b bytes.Buffer
+	enc := gob.NewEncoder(&b)
+	if err := enc.Encode(hcValue{Version: hcacheVersion, Count: len(keys)}); err != nil {
+		return nil, err
+	}
+	for _, k := range keys {
+		r, ok := hc.entries[k]
+		if !ok && !delta {
+			continue
+		}
+		if err := enc.Encode(hcEntry{Key: k, Record: r, Deleted: !ok}); err != nil {
+			return nil, err
+		}
+	}
+	return b.Bytes(), nil
 }
 
 // forget deletes the value of folder.
@@ -299,9 +389,12 @@ func (hc *headerCache) forget(folder string) {
 	hc.mu.Lock()
 	defer hc.mu.Unlock()
 	if hc.folder == folder {
-		hc.entries, hc.dirty = nil, false
+		hc.entries, hc.changed, hc.dirty = nil, nil, false
 	}
-	if err := hc.db.Delete([]byte(folder), nil); err != nil {
+	batch := new(leveldb.Batch)
+	batch.Delete([]byte(folder))
+	batch.Delete(deltaKey(folder))
+	if err := hc.db.Write(batch, nil); err != nil {
 		log.Warnf("header cache: forgetting %s: %v", folder, err)
 	}
 }
@@ -313,16 +406,18 @@ func (hc *headerCache) prune(keep map[string]struct{}) {
 	it := hc.db.NewIterator(nil, nil)
 	var stale []string
 	for it.Next() {
-		if _, ok := keep[string(it.Key())]; !ok {
+		folder, _ := strings.CutSuffix(string(it.Key()), "\x00delta")
+		if _, ok := keep[folder]; !ok {
 			stale = append(stale, string(it.Key()))
 		}
 	}
 	it.Release()
-	for _, folder := range stale {
+	for _, key := range stale {
+		folder, _ := strings.CutSuffix(key, "\x00delta")
 		if hc.folder == folder {
-			hc.entries, hc.dirty = nil, false
+			hc.entries, hc.changed, hc.dirty = nil, nil, false
 		}
-		if err := hc.db.Delete([]byte(folder), nil); err != nil {
+		if err := hc.db.Delete([]byte(key), nil); err != nil {
 			log.Warnf("header cache: pruning %s: %v", folder, err)
 		}
 	}
