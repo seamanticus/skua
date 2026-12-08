@@ -969,7 +969,7 @@ func TestParsePop3MaxMessageSize(t *testing.T) {
 		want  int64
 		ok    bool
 	}{
-		{"", 25 << 20, true},
+		{"", 50 << 20, true},
 		{"0", 0, true},
 		{"1", 1 << 20, true},
 		{"1048576", 1 << 40, true},

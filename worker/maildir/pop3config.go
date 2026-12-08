@@ -103,7 +103,7 @@ const (
 )
 
 const (
-	defaultMaxMessageMiB = 25
+	defaultMaxMessageMiB = 50
 	// 1 TiB; keeps the byte count far from overflowing int64.
 	maxMessageMiB = 1 << 20
 )

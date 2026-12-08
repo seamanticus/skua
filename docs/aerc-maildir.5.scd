@@ -89,9 +89,10 @@ The following maildir-specific options are available:
 	Messages larger than this many MiB, by the size the server reports,
 	are not fetched: they stay on the server and are reported at every
 	*check-mail*. A message that turns out larger than the server said
-	ends the fetch. _0_ means no limit.
+	ends the fetch. _0_ means no limit. The server's size includes the
+	encoding: an attachment takes about a third more.
 
-	Default: _25_
+	Default: _50_
 
 *pop3-server-retention* = _keep_|_delete_|_<N>d_
 	What happens to fetched messages on the POP3 server:
