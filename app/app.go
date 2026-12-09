@@ -38,10 +38,6 @@ func CloseBackends() error { return skua.CloseBackends() }
 func AddDialog(d ui.DrawableInteractive) { skua.AddDialog(d) }
 func CloseDialog()                       { skua.CloseDialog() }
 
-func HumanReadableBindings() []string {
-	return skua.HumanReadableBindings()
-}
-
 func Account(name string) (*AccountView, error) { return skua.Account(name) }
 func AccountNames() []string                    { return skua.AccountNames() }
 func NextAccount() (*AccountView, error)        { return skua.NextAccount() }

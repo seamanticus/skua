@@ -78,12 +78,20 @@ func split(b []byte) (meta map[string]string, body []byte) {
 	return meta, bytes.TrimLeft(body, "\n")
 }
 
+// ShortcutsTopic is the page of basic keys, shown by :help keys and by the
+// account wizard.
+const ShortcutsTopic = "shortcuts"
+
 // relref links of the site: [label]({{< relref "/section/page" >}}).
 var relref = regexp.MustCompile(`\[([^\]]+)\]\(\{\{< relref "[^"]*/([^"/]+)" >\}\}\)`)
 
+// commandHeading matches the h4 headings that index commands for the site;
+// in a terminal they only repeat the usage line below them.
+var commandHeading = regexp.MustCompile(`(?m)^#### .*\n\n?`)
+
 // Render returns the page as terminal text: the title, the description,
-// then the body without front matter, links to other pages written as
-// "label (:help topic)".
+// then the body without front matter or command headings, links to other
+// pages written as "label (:help topic)".
 func Render(page Page) ([]byte, error) {
 	b, err := os.ReadFile(page.Path)
 	if err != nil {
@@ -97,6 +105,7 @@ func Render(page Page) ([]byte, error) {
 	if d := meta["description"]; d != "" {
 		fmt.Fprintf(&out, "%s\n\n", d)
 	}
+	body = commandHeading.ReplaceAll(body, nil)
 	out.Write(relref.ReplaceAll(body, []byte("$1 (:help $2)")))
 	return out.Bytes(), nil
 }

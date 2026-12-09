@@ -367,13 +367,13 @@ To add another account in the future, run ':new-account'.
 	complete.AddField(
 		"", NewSelector([]string{
 			"Previous",
-			"Finish & open shortcuts",
+			"Finish & show shortcuts",
 			"Finish",
 		}, 1, config.Ui()).OnChoose(func(option string) {
 			switch option {
 			case "Previous":
 				wizard.advance("Previous")
-			case "Finish & open shortcuts":
+			case "Finish & show shortcuts":
 				wizard.finish(true)
 			case "Finish":
 				wizard.finish(false)
@@ -539,7 +539,7 @@ func (wizard *AccountWizard) finish(shortcuts bool) {
 	NewTab(view, account.Name)
 
 	if shortcuts {
-		cmd, err := docs.Command(config.SearchDirs, "shortcuts",
+		cmd, err := docs.Command(config.SearchDirs, docs.ShortcutsTopic,
 			config.General().TempDir, config.Viewer().Pager)
 		if err != nil {
 			wizard.errorFor(nil, err)

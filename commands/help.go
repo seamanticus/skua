@@ -36,7 +36,7 @@ func (*Help) CompleteTopic(arg string) []string {
 		}
 		topics = append(topics, topic)
 	}
-	topics = append(topics, "keys\nSame as shortcuts.")
+	topics = append(topics, keysTopic+"\nSame as "+docs.ShortcutsTopic+".")
 	return FilterList(topics, arg, nil)
 }
 
@@ -53,7 +53,7 @@ const keysTopic = "keys"
 
 func (h Help) Execute(args []string) error {
 	if h.Topic == keysTopic {
-		h.Topic = "shortcuts"
+		h.Topic = docs.ShortcutsTopic
 	}
 	cmd, err := HelpCommand(h.Topic)
 	if err != nil {
