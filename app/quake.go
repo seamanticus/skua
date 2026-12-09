@@ -41,7 +41,7 @@ func ToggleQuake() {
 		}
 		term.OnClose = func(err error) {
 			if err != nil {
-				aerc.PushError(err.Error())
+				skua.PushError(err.Error())
 			}
 			qt.Hide()
 			qt.SetTerm(nil)
@@ -227,7 +227,7 @@ func (f *Roller) Roll(start, end int) func(int) int {
 	go func() {
 		defer log.PanicHandler()
 		for i := 0; i < int(nsteps); i++ {
-			aerc.Invalidate()
+			skua.Invalidate()
 			time.Sleep(refresh)
 			f.value.Add(step)
 		}

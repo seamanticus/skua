@@ -6,7 +6,7 @@ import (
 	"github.com/emersion/go-message/mail"
 )
 
-// This interface needs to be implemented for compliance with aerc-templates(7)
+// This interface needs to be implemented for compliance with skua-templates(7)
 type TemplateData interface {
 	Account() string
 	AccountBackend() string

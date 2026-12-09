@@ -1,5 +1,5 @@
 // writer.go largerly mimics github.com/emersion/go-pgpmail, with changes made
-// to interface with the gpg package in aerc
+// to interface with the gpg package in skua
 
 package gpg
 

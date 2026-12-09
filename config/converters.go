@@ -37,6 +37,6 @@ func parseConverters(file *ini.File) (map[string]string, error) {
 	}
 
 out:
-	log.Debugf("aerc.conf: [multipart-converters] %#v", conf)
+	log.Debugf("skua.conf: [multipart-converters] %#v", conf)
 	return conf, nil
 }

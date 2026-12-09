@@ -26,7 +26,7 @@ import (
 )
 
 // After this many consecutive rejected logins the fetcher stops trying until
-// aerc restarts: servers may lock an account after repeated failures, and
+// skua restarts: servers may lock an account after repeated failures, and
 // the password, read once at startup, cannot change before then.
 const maxLoginFailures = 2
 
@@ -39,13 +39,13 @@ type pop3Fetcher struct {
 
 func (f *pop3Fetcher) fetch(ctx context.Context, inbox maildir.Dir, now time.Time) (int, error) {
 	if f.loginFailures.Load() >= maxLoginFailures {
-		return 0, errors.New("pop3: login failed twice; not trying again until aerc restarts")
+		return 0, errors.New("pop3: login failed twice; not trying again until skua restarts")
 	}
 	// Failures count only when consecutive: any accepted login resets them.
 	n, err := fetchPop3(ctx, f.conf, inbox, now, func() { f.loginFailures.Store(0) })
 	if ae, ok := errors.AsType[*pop3.AuthError](err); ok && !ae.Temporary() {
 		if f.loginFailures.Add(1) >= maxLoginFailures {
-			return n, fmt.Errorf("%w; giving up until aerc restarts", err)
+			return n, fmt.Errorf("%w; giving up until skua restarts", err)
 		}
 		return n, fmt.Errorf("%w; trying once more at the next check", err)
 	}
@@ -65,7 +65,7 @@ func fetchPop3(
 			return 0, fmt.Errorf("pop3-folder %q: %s is not a maildir folder", conf.folder, inbox)
 		}
 	}
-	// Locked before connecting: a second aerc must not fetch the same
+	// Locked before connecting: a second skua must not fetch the same
 	// messages concurrently.
 	state, err := openUidlState(ctx, conf.statePath)
 	if err != nil {

@@ -7,17 +7,17 @@ import (
 	"strconv"
 )
 
-// PrivateCachePath returns a path below the aerc cache directory, which it
+// PrivateCachePath returns a path below the skua cache directory, which it
 // first creates or restricts to mode 0700. Caches hold mail headers and
 // bodies, and goleveldb creates its own directory 0755 and files 0644: only
 // a private parent keeps them from other users.
 func PrivateCachePath(paths ...string) (string, error) {
-	dir := CachePath("aerc")
+	dir := CachePath("skua")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return "", err
 	}
 	// MkdirAll leaves an existing directory as it is, e.g. 0755 from an
-	// older aerc.
+	// older skua.
 	if err := os.Chmod(dir, 0o700); err != nil {
 		return "", err
 	}
@@ -105,7 +105,7 @@ var userRuntimePath = func() string {
 	if err != nil || !fi.Mode().IsDir() {
 		// OpenRC does not create /run/user. TMUX and Neovim
 		// create /tmp/$program-$uid instead. Mimic that.
-		path = filepath.Join(os.TempDir(), "aerc-"+uid)
+		path = filepath.Join(os.TempDir(), "skua-"+uid)
 		err = os.MkdirAll(path, 0o700)
 		if err != nil {
 			// Fallback to /tmp if all else fails.

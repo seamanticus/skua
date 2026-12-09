@@ -53,7 +53,7 @@ func (o Open) Execute(args []string) error {
 		}
 		mimeType = part.FullMIMEType()
 
-		tmpDir, err := os.MkdirTemp(config.General().TempDir, "aerc-*")
+		tmpDir, err := os.MkdirTemp(config.General().TempDir, "skua-*")
 		if err != nil {
 			app.PushError(err.Error())
 			return
@@ -65,7 +65,7 @@ func (o Open) Execute(args []string) error {
 			if exts, _ := mime.ExtensionsByType(mimeType); len(exts) > 0 {
 				extension = exts[0]
 			}
-			tmpFile, err = os.CreateTemp(tmpDir, "aerc-*"+extension)
+			tmpFile, err = os.CreateTemp(tmpDir, "skua-*"+extension)
 		} else {
 			tmpFile, err = os.Create(filepath.Join(tmpDir, filename))
 		}

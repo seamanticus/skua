@@ -147,9 +147,9 @@ func (acct *AccountView) UpdateStatus() {
 }
 
 func (acct *AccountView) Select() {
-	for i, widget := range aerc.tabs.TabContent.Children() {
+	for i, widget := range skua.tabs.TabContent.Children() {
 		if widget == acct {
-			aerc.SelectTabIndex(i)
+			skua.SelectTabIndex(i)
 		}
 	}
 }
@@ -302,10 +302,10 @@ func (acct *AccountView) newStore(name string) *lib.MessageStore {
 		}, func() {
 			acct.worker.Debugf("Invoking directory-change hook")
 			if uiConf.NewMessageBell {
-				aerc.Beep()
+				skua.Beep()
 			}
 			// Set a new message indicator.
-			if aerc.SelectedTab() != acct.tab {
+			if skua.SelectedTab() != acct.tab {
 				acct.hasNew = true
 			}
 		}, func() {

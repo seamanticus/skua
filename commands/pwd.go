@@ -14,7 +14,7 @@ func init() {
 }
 
 func (PrintWorkDir) Description() string {
-	return "Display aerc's current working directory."
+	return "Display skua's current working directory."
 }
 
 func (PrintWorkDir) Context() CommandContext {

@@ -869,7 +869,7 @@ func TestConfigurePop3(t *testing.T) {
 		account string
 		pop3    string
 		params  map[string]string
-		path    string // state file below $XDG_STATE_HOME/aerc/pop3
+		path    string // state file below $XDG_STATE_HOME/skua/pop3
 		err     string // error substring, "" for success
 	}{
 		{name: "no pop3-source", account: "MAIL"},
@@ -916,7 +916,7 @@ func TestConfigurePop3(t *testing.T) {
 			case tt.pop3 == "" && w.pop3 != nil:
 				t.Fatal("fetcher configured without pop3-source")
 			case tt.pop3 != "" && (w.pop3 == nil ||
-				w.pop3.conf.statePath != filepath.Join(state, "aerc", "pop3", tt.path)):
+				w.pop3.conf.statePath != filepath.Join(state, "skua", "pop3", tt.path)):
 				t.Fatalf("fetcher = %+v", w.pop3)
 			}
 		})
@@ -924,7 +924,7 @@ func TestConfigurePop3(t *testing.T) {
 }
 
 func TestOpenUidlStateCreatesDirectories(t *testing.T) {
-	statePath := filepath.Join(t.TempDir(), "aerc", "pop3", "acct.uidl")
+	statePath := filepath.Join(t.TempDir(), "skua", "pop3", "acct.uidl")
 	s, err := openUidlState(t.Context(), statePath)
 	if err != nil {
 		t.Fatal(err)
@@ -1049,7 +1049,7 @@ func TestValidFolderName(t *testing.T) {
 	}
 }
 
-// A failed Configure leaves no container; check-mail must not crash aerc.
+// A failed Configure leaves no container; check-mail must not crash skua.
 func TestCheckMailUnconfigured(t *testing.T) {
 	messages := make(chan types.WorkerMessage, 1)
 	w := newTestWorker("unconfigured", messages)
@@ -1437,7 +1437,7 @@ func TestAccountFileName(t *testing.T) {
 	}
 }
 
-// Values of removed folders go: at once through aerc, at the next start
+// Values of removed folders go: at once through skua, at the next start
 // for folders removed or renamed by other programs.
 func TestHeaderCacheForgetFolders(t *testing.T) {
 	for _, pp := range []bool{false, true} {
@@ -1466,7 +1466,7 @@ func TestHeaderCacheForgetFolders(t *testing.T) {
 		if err := w.handleRemoveDirectory(&types.RemoveDirectory{Directory: "Removed"}); err != nil {
 			t.Fatal(err)
 		}
-		// removed behind aerc's back
+		// removed behind skua's back
 		if err := os.RemoveAll(string(c.Store.Dir("Gone"))); err != nil {
 			t.Fatal(err)
 		}
@@ -1545,7 +1545,7 @@ func TestHeaderCacheDelta(t *testing.T) {
 	check(want)
 }
 
-// After close (aerc exiting) the cache does nothing: a pass still running
+// After close (skua exiting) the cache does nothing: a pass still running
 // parses files as without a cache, and nothing touches the database.
 func TestHeaderCacheClosed(t *testing.T) {
 	c, inbox, hc := hcacheFolder(t, hcacheMessages, false)

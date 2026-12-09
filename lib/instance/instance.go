@@ -1,4 +1,4 @@
-// Package instance keeps aerc to one running instance per user.
+// Package instance keeps skua to one running instance per user.
 package instance
 
 import (
@@ -12,7 +12,7 @@ import (
 )
 
 // ErrRunning is returned by Lock when another process holds the lock.
-var ErrRunning = errors.New("aerc is already running")
+var ErrRunning = errors.New("skua is already running")
 
 // Lock takes an exclusive flock on path, creating it and its directory if
 // needed, and writes the process id into it. The lock lasts until the

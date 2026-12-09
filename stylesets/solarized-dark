@@ -1,6 +1,6 @@
 # vim: ft=dosini
 #
-# aerc solarized styleset
+# skua solarized styleset
 # based on the solarized styleset in this directory
 
 *.default=true

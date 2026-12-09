@@ -76,7 +76,7 @@ func (builder *ThreadBuilder) Threads(uids []models.UID, inverse bool, sort bool
 
 	start := time.Now()
 
-	threads := builder.buildAercThreads(builder.generateStructure(uids),
+	threads := builder.buildSkuaThreads(builder.generateStructure(uids),
 		uids, sort)
 
 	// sort threads according to uid ordering
@@ -108,7 +108,7 @@ func (builder *ThreadBuilder) generateStructure(uids []models.UID) jwz.Threadabl
 	return threadStructure
 }
 
-func (builder *ThreadBuilder) buildAercThreads(structure jwz.Threadable,
+func (builder *ThreadBuilder) buildSkuaThreads(structure jwz.Threadable,
 	uids []models.UID, sort bool,
 ) []*types.Thread {
 	threads := make([]*types.Thread, 0, len(builder.threadBlocks))
@@ -167,7 +167,7 @@ func (builder *ThreadBuilder) buildAercThreads(structure jwz.Threadable,
 	return threads
 }
 
-// buildTree recursively translates the jwz threads structure into aerc threads
+// buildTree recursively translates the jwz threads structure into skua threads
 func (builder *ThreadBuilder) buildTree(c jwz.Threadable, parent *types.Thread,
 	bigger func(l, r *types.Thread) bool, rootLevel bool,
 ) {

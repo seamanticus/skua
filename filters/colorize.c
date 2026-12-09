@@ -24,8 +24,8 @@ static void usage(void)
 	puts("");
 	puts("options:");
 	puts("  -h       show this help message");
-	puts("  -8       emit OSC 8 hyperlink sequences (default $AERC_OSC8_URLS)");
-	puts("  -s FILE  use styleset file (default $AERC_STYLESET)");
+	puts("  -8       emit OSC 8 hyperlink sequences (default $SKUA_OSC8_URLS)");
+	puts("  -s FILE  use styleset file (default $SKUA_STYLESET)");
 	puts("  -f FILE  read from filename (default stdin)");
 }
 
@@ -933,8 +933,8 @@ static int parse_args(int argc, char **argv)
 	const char *filename = NULL, *osc8 = NULL;
 	int c;
 
-	styleset = getenv("AERC_STYLESET");
-	osc8 = getenv("AERC_OSC8_URLS");
+	styleset = getenv("SKUA_STYLESET");
+	osc8 = getenv("SKUA_OSC8_URLS");
 
 	while ((c = getopt(argc, argv, "h8s:f:")) != -1) {
 		switch (c) {

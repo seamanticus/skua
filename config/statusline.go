@@ -30,7 +30,7 @@ func parseStatusline(file *ini.File) (*StatuslineConfig, error) {
 		return nil, err
 	}
 
-	log.Debugf("aerc.conf: [statusline] %#v", conf)
+	log.Debugf("skua.conf: [statusline] %#v", conf)
 	return conf, nil
 }
 

@@ -9,7 +9,7 @@ func init() {
 }
 
 func (Suspend) Description() string {
-	return "Suspend the aerc process."
+	return "Suspend the skua process."
 }
 
 func (Suspend) Context() CommandContext {

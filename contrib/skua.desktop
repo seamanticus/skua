@@ -1,16 +1,16 @@
 [Desktop Entry]
 Version=1.0
-Name=aerc
+Name=skua
 
 GenericName=Mail Client
 GenericName[de]=Email Client
-Comment=Launches the aerc email client
-Comment[de]=Startet den aerc Email-Client
+Comment=Launches the skua email client
+Comment[de]=Startet den skua Email-Client
 Keywords=Email,Mail,IMAP,SMTP
 Categories=Office;Network;Email;ConsoleOnly
 
 Type=Application
-Icon=aerc
+Icon=skua
 Terminal=true
-Exec=aerc %u
+Exec=skua %u
 MimeType=x-scheme-handler/mailto

@@ -219,7 +219,7 @@ func pop3StatePath(account string, c pop3Config) (string, error) {
 	// PathEscape turns "/" into %2F and "%" into %25; the last "@" ends the
 	// user, since hosts have none. Host names are case insensitive.
 	name := url.PathEscape(c.user) + "@" + strings.ToLower(c.addr) + ".uidl"
-	return xdg.StatePath("aerc", "pop3", accountFileName(account), name), nil
+	return xdg.StatePath("skua", "pop3", accountFileName(account), name), nil
 }
 
 // validFolderName accepts names whose "/"-separated parts are neither empty,

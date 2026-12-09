@@ -10,13 +10,13 @@ import (
 	"github.com/seamanticus/skua/lib/xdg"
 )
 
-// NoWaitEnv is set in the environment of every process started by aerc. An
-// IPC client that finds it sends async requests: aerc may be blocked waiting
+// NoWaitEnv is set in the environment of every process started by skua. An
+// IPC client that finds it sends async requests: skua may be blocked waiting
 // for that very process and could not run the command until it exits.
-const NoWaitEnv = "AERC_IPC_NOWAIT"
+const NoWaitEnv = "SKUA_IPC_NOWAIT"
 
 func ConnectAndExec(args []string) (*Response, error) {
-	sockpath := xdg.RuntimePath("aerc.sock")
+	sockpath := xdg.RuntimePath("skua.sock")
 	conn, err := net.Dial("unix", sockpath)
 	if err != nil {
 		return nil, err

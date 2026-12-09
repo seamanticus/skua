@@ -342,7 +342,7 @@ func (w *IMAPWorker) handleImapUpdate(update client.Update) {
 		}, nil)
 	case *client.ExpungeUpdate:
 		// We're notified of a message deletion. There are two cases:
-		//  1. It's linked to a deletion from aerc, hence we have an expunger
+		//  1. It's linked to a deletion from skua, hence we have an expunger
 		//     and find the sequence number there => we use the expunger to
 		//     resolve the UID of the deleted message.
 		//  2. Either we don't have an expunger or it does not contain the

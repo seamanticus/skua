@@ -27,7 +27,7 @@ var (
 )
 
 func (m *Mail) KeyringExists() bool {
-	keypath := xdg.DataPath("aerc", "keyring.asc")
+	keypath := xdg.DataPath("skua", "keyring.asc")
 	keyfile, err := os.Open(keypath)
 	if err != nil {
 		return false
@@ -39,12 +39,12 @@ func (m *Mail) KeyringExists() bool {
 
 func (m *Mail) Init() error {
 	log.Debugf("Initializing PGP keyring")
-	err := os.MkdirAll(xdg.DataPath("aerc"), 0o700)
+	err := os.MkdirAll(xdg.DataPath("skua"), 0o700)
 	if err != nil {
 		return fmt.Errorf("failed to create data directory: %w", err)
 	}
 
-	lockpath := xdg.DataPath("aerc", "keyring.lock")
+	lockpath := xdg.DataPath("skua", "keyring.lock")
 	lockfile, err := os.OpenFile(lockpath, os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		// TODO: Consider connecting to main process over IPC socket
@@ -55,7 +55,7 @@ func (m *Mail) Init() error {
 		_ = lockfile.Close()
 	}
 
-	keypath := xdg.DataPath("aerc", "keyring.asc")
+	keypath := xdg.DataPath("skua", "keyring.asc")
 	keyfile, err := os.Open(keypath)
 	if os.IsNotExist(err) {
 		return nil
@@ -75,7 +75,7 @@ func (m *Mail) Close() {
 	if !locked {
 		return
 	}
-	lockpath := xdg.DataPath("aerc", "keyring.lock")
+	lockpath := xdg.DataPath("skua", "keyring.lock")
 	if err := os.Remove(lockpath); err != nil {
 		log.Errorf("failed to remove %s: %v", lockpath, err)
 	}
@@ -162,7 +162,7 @@ func (m *Mail) ImportKeys(r io.Reader) error {
 	}
 	Keyring = append(Keyring, keys...)
 	if locked {
-		keypath := xdg.DataPath("aerc", "keyring.asc")
+		keypath := xdg.DataPath("skua", "keyring.asc")
 		keyfile, err := os.OpenFile(keypath, os.O_CREATE|os.O_APPEND, 0o600)
 		if err != nil {
 			return err

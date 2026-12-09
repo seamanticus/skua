@@ -1,7 +1,7 @@
 #!/usr/bin/awk -f
 # ex: ft=awk
 #
-# awk filter for aerc to parse text/calendar mime-types
+# awk filter for skua to parse text/calendar mime-types
 #
 # Based on the ical2org.awk script by Eric S Fraga and updated by Guide Van
 # Hoecke. Adapted to aerc by Koni Marti <koni.marti@gmail.com>

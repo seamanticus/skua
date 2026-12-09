@@ -189,7 +189,7 @@ func TestGetAccessTokenNoTokenRequiresLogin(t *testing.T) {
 	s := newTestStore(t)
 	// an unencrypted token at the location used by previous versions
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	old := filepath.Join(os.Getenv("XDG_CACHE_HOME"), "aerc", s.Account+"-xoauth2.token")
+	old := filepath.Join(os.Getenv("XDG_CACHE_HOME"), "skua", s.Account+"-xoauth2.token")
 	if err := os.MkdirAll(filepath.Dir(old), 0o700); err != nil {
 		t.Fatal(err)
 	}

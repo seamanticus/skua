@@ -20,10 +20,10 @@ func (m *TagModified) Cmd() string {
 
 func (m *TagModified) Env() []string {
 	env := []string{
-		fmt.Sprintf("AERC_ACCOUNT=%s", m.Account),
-		fmt.Sprintf("AERC_TAG_ADDED=%v", m.Add),
-		fmt.Sprintf("AERC_TAG_REMOVED=%v", m.Remove),
-		fmt.Sprintf("AERC_TAG_TOGGLED=%v", m.Toggle),
+		fmt.Sprintf("SKUA_ACCOUNT=%s", m.Account),
+		fmt.Sprintf("SKUA_TAG_ADDED=%v", m.Add),
+		fmt.Sprintf("SKUA_TAG_REMOVED=%v", m.Remove),
+		fmt.Sprintf("SKUA_TAG_TOGGLED=%v", m.Toggle),
 	}
 
 	return env

@@ -184,7 +184,7 @@ func (t *Terminal) HandleEvent(ev vaxis.Event) {
 			t.setTitle()
 			ui.Invalidate()
 		}
-		aerc.Beep()
+		skua.Beep()
 	}
 }
 

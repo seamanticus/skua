@@ -94,7 +94,7 @@ func defaultBindsConfig() *BindingConfig {
 	wizard := NewKeyBindings()
 	wizard.ExKey = KeyStroke{Key: 'x', Modifiers: vaxis.ModCtrl}
 	wizard.Globals = false
-	quit, _ := ParseBinding("<C-q>", ":quit<Enter>", "Quit aerc")
+	quit, _ := ParseBinding("<C-q>", ":quit<Enter>", "Quit skua")
 	wizard.Add(quit)
 	return &BindingConfig{
 		Global:                 NewKeyBindings(),

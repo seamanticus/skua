@@ -540,7 +540,7 @@ static int set_stdio_encoding(void)
 		return 1;
 	}
 
-	/* aerc will always send UTF-8 text, ensure that we read that properly */
+	/* skua will always send UTF-8 text, ensure that we read that properly */
 	if (!locale_supports_utf8(locale)) {
 		fprintf(stderr, "error: locale '%s' does not support UTF-8\n", locale);
 		return 1;
@@ -570,7 +570,7 @@ int main(int argc, char **argv)
 		goto end;
 
 	regcomp(&re, "\\<PATCH\\>", REG_EXTENDED);
-	subject = getenv("AERC_SUBJECT");
+	subject = getenv("SKUA_SUBJECT");
 	if (subject && !regexec(&re, subject, 2, groups, 0))
 		is_patch = true;
 	regfree(&re);

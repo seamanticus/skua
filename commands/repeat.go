@@ -11,7 +11,7 @@ func init() {
 }
 
 func (Repeat) Description() string {
-	return "Repeat aerc's last executed command."
+	return "Repeat skua's last executed command."
 }
 
 func (Repeat) Context() CommandContext {

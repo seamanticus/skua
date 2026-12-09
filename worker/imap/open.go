@@ -139,16 +139,16 @@ func (imapw *IMAPWorker) handleDirectoryThreaded(
 	if err != nil {
 		return err
 	}
-	aercThreads, count := imapw.convertThreads(threads, nil)
-	slices.SortFunc(aercThreads, func(a, b *types.Thread) int {
+	skuaThreads, count := imapw.convertThreads(threads, nil)
+	slices.SortFunc(skuaThreads, func(a, b *types.Thread) int {
 		return cmp.Compare(a.MaxUid(), b.MaxUid())
 	})
 	imapw.worker.Tracef("Found %d threaded messages", count)
 	if msg.Filter == nil {
 		// Only initialize if we are not filtering
 		var uids []uint32
-		for _, aercThread := range slices.Backward(aercThreads) {
-			aercThread.Walk(func(t *types.Thread, level int, currentErr error) error { //nolint:errcheck // error indicates skipped threads
+		for _, skuaThread := range slices.Backward(skuaThreads) {
+			skuaThread.Walk(func(t *types.Thread, level int, currentErr error) error { //nolint:errcheck // error indicates skipped threads
 				uids = append(uids, imapw.UidToUint32(t.Uid))
 				return nil
 			})
@@ -162,7 +162,7 @@ func (imapw *IMAPWorker) handleDirectoryThreaded(
 		Message:   types.RespondTo(msg),
 		Directory: msg.Directory,
 		Filter:    msg.Filter,
-		Threads:   aercThreads,
+		Threads:   skuaThreads,
 	}, nil)
 	return nil
 }

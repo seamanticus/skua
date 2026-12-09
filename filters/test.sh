@@ -31,8 +31,8 @@ code.fg=5
 [user]
 foo = bar
 EOF
-export AERC_STYLESET=$style
-export AERC_OSC8_URLS=1
+export SKUA_STYLESET=$style
+export SKUA_OSC8_URLS=1
 
 do_test() {
 	prefix="$1"

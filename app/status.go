@@ -53,7 +53,7 @@ func (status *StatusLine) Draw(ctx *ui.Context) {
 		ctx.Printf(0, 0, style, "%s", msg)
 	case status.acct != nil:
 		data := state.NewDataSetter()
-		data.SetPendingKeys(aerc.pendingKeys)
+		data.SetPendingKeys(skua.pendingKeys)
 		data.SetState(&status.acct.state)
 		data.SetAccount(status.acct.acct)
 		data.SetFolder(status.acct.Directories().SelectedDirectory())

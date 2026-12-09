@@ -15,7 +15,7 @@ func init() {
 }
 
 func (Version) Description() string {
-	return "Display the version of the running aerc instance."
+	return "Display the version of the running skua instance."
 }
 
 func (Version) Context() CommandContext {
@@ -27,6 +27,6 @@ func (Version) Aliases() []string {
 }
 
 func (p Version) Execute(args []string) error {
-	app.PushStatus(fmt.Sprint("aerc "+log.BuildInfo), 20*time.Second)
+	app.PushStatus(fmt.Sprint("skua "+log.BuildInfo), 20*time.Second)
 	return nil
 }

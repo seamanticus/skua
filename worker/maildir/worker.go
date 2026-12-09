@@ -21,7 +21,7 @@ import (
 	"github.com/emersion/go-maildir"
 
 	"github.com/seamanticus/skua/config"
-	aercLib "github.com/seamanticus/skua/lib"
+	skuaLib "github.com/seamanticus/skua/lib"
 	"github.com/seamanticus/skua/lib/iterator"
 	"github.com/seamanticus/skua/lib/log"
 	"github.com/seamanticus/skua/lib/watchers"
@@ -38,7 +38,7 @@ func init() {
 	handlers.RegisterWorkerFactory("maildirpp", NewMaildirppWorker)
 }
 
-// A Worker handles interfacing between aerc's UI and a group of maildirs.
+// A Worker handles interfacing between skua's UI and a group of maildirs.
 type Worker struct {
 	c               *Container
 	selected        *maildir.Dir
@@ -654,7 +654,7 @@ func (w *Worker) threads(ctx context.Context, dir maildir.Dir, uids []models.UID
 	criteria []*types.SortCriterion,
 ) ([]*types.Thread, error) {
 	ui := config.Ui().ForAccount(w.worker.Name())
-	builder := aercLib.NewThreadBuilder(iterator.NewFactory(ui.ReverseOrder), ui.ThreadingBySubject)
+	builder := skuaLib.NewThreadBuilder(iterator.NewFactory(ui.ReverseOrder), ui.ThreadingBySubject)
 	msgInfos, err := w.sortHeaders(ctx, dir, uids)
 	if err != nil {
 		return nil, err

@@ -15,10 +15,10 @@ import (
 func newTestAccount(t *testing.T, unseen int, flags models.Flags) (*AccountView, *models.Directory) {
 	t.Helper()
 	// onMessage ends with UpdateStatus(), which looks up the selected tab
-	// of the global aerc; an empty tab list means "no account selected".
-	old := aerc.tabs
-	aerc.tabs = ui.NewTabs(nil)
-	t.Cleanup(func() { aerc.tabs = old })
+	// of the global skua; an empty tab list means "no account selected".
+	old := skua.tabs
+	skua.tabs = ui.NewTabs(nil)
+	t.Cleanup(func() { skua.tabs = old })
 	worker := types.NewWorker("test", make(chan types.WorkerMessage, 10))
 	dirlist := &DirectoryList{
 		store:    lib.NewDirStore(),

@@ -10,7 +10,7 @@ import (
 )
 
 func TestLock(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "aerc", "aerc.lock")
+	path := filepath.Join(t.TempDir(), "skua", "skua.lock")
 	first, err := Lock(path)
 	if err != nil {
 		t.Fatal(err)

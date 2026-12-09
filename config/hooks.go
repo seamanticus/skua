@@ -8,8 +8,8 @@ import (
 )
 
 type HooksConfig struct {
-	AercStartup  string `ini:"aerc-startup"`
-	AercShutdown string `ini:"aerc-shutdown"`
+	SkuaStartup  string `ini:"skua-startup"`
+	SkuaShutdown string `ini:"skua-shutdown"`
 	FlagChanged  string `ini:"flag-changed"`
 	MailReceived string `ini:"mail-received"`
 	MailDeleted  string `ini:"mail-deleted"`
@@ -31,6 +31,6 @@ func parseHooks(file *ini.File) (*HooksConfig, error) {
 		return nil, err
 	}
 
-	log.Debugf("aerc.conf: [hooks] %#v", conf)
+	log.Debugf("skua.conf: [hooks] %#v", conf)
 	return conf, nil
 }

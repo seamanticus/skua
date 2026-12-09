@@ -45,7 +45,7 @@ func parseTemplates(file *ini.File) (*TemplateConfig, error) {
 		return nil, err
 	}
 
-	log.Debugf("aerc.conf: [templates] %#v", conf)
+	log.Debugf("skua.conf: [templates] %#v", conf)
 
 	return conf, nil
 }

@@ -13,7 +13,7 @@ import (
 
 type Reload struct {
 	Binds bool   `opt:"-B" desc:"Reload binds.conf."`
-	Conf  bool   `opt:"-C" desc:"Reload aerc.conf."`
+	Conf  bool   `opt:"-C" desc:"Reload skua.conf."`
 	Style string `opt:"-s" complete:"CompleteStyle" desc:"Reload the specified styleset."`
 }
 

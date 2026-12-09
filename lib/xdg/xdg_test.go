@@ -15,17 +15,17 @@ func TestCachePath(t *testing.T) {
 		expected map[string]string
 	}{
 		{
-			args: []string{"aerc", "foo", "history"},
+			args: []string{"skua", "foo", "history"},
 			env:  map[string]string{"XDG_CACHE_HOME": ""},
 			expected: map[string]string{
-				"":       "/home/user/.cache/aerc/foo/history",
-				"darwin": "/home/user/Library/Caches/aerc/foo/history",
+				"":       "/home/user/.cache/skua/foo/history",
+				"darwin": "/home/user/Library/Caches/skua/foo/history",
 			},
 		},
 		{
-			args:     []string{"aerc", "foo/zuul"},
+			args:     []string{"skua", "foo/zuul"},
 			env:      map[string]string{"XDG_CACHE_HOME": "/home/x/.cache"},
-			expected: map[string]string{"": "/home/x/.cache/aerc/foo/zuul"},
+			expected: map[string]string{"": "/home/x/.cache/skua/foo/zuul"},
 		},
 		{
 			args:     []string{},
@@ -58,17 +58,17 @@ func TestConfigPath(t *testing.T) {
 		expected map[string]string
 	}{
 		{
-			args: []string{"aerc", "accounts.conf"},
+			args: []string{"skua", "accounts.conf"},
 			env:  map[string]string{"XDG_CONFIG_HOME": ""},
 			expected: map[string]string{
-				"":       "/home/user/.config/aerc/accounts.conf",
-				"darwin": "/home/user/Library/Preferences/aerc/accounts.conf",
+				"":       "/home/user/.config/skua/accounts.conf",
+				"darwin": "/home/user/Library/Preferences/skua/accounts.conf",
 			},
 		},
 		{
-			args:     []string{"aerc", "accounts.conf"},
+			args:     []string{"skua", "accounts.conf"},
 			env:      map[string]string{"XDG_CONFIG_HOME": "/users/x/.config"},
-			expected: map[string]string{"": "/users/x/.config/aerc/accounts.conf"},
+			expected: map[string]string{"": "/users/x/.config/skua/accounts.conf"},
 		},
 		{
 			args:     []string{},
@@ -101,17 +101,17 @@ func TestDataPath(t *testing.T) {
 		expected map[string]string
 	}{
 		{
-			args: []string{"aerc", "templates"},
+			args: []string{"skua", "templates"},
 			env:  map[string]string{"XDG_DATA_HOME": ""},
 			expected: map[string]string{
-				"":       "/home/user/.local/share/aerc/templates",
-				"darwin": "/home/user/Library/Application Support/aerc/templates",
+				"":       "/home/user/.local/share/skua/templates",
+				"darwin": "/home/user/Library/Application Support/skua/templates",
 			},
 		},
 		{
-			args:     []string{"aerc", "templates"},
+			args:     []string{"skua", "templates"},
 			env:      map[string]string{"XDG_DATA_HOME": "/users/x/.local/share"},
-			expected: map[string]string{"": "/users/x/.local/share/aerc/templates"},
+			expected: map[string]string{"": "/users/x/.local/share/skua/templates"},
 		},
 		{
 			args:     []string{},
@@ -149,17 +149,17 @@ func TestRuntimePath(t *testing.T) {
 		expected map[string]string
 	}{
 		{
-			args: []string{"aerc.sock"},
+			args: []string{"skua.sock"},
 			env:  map[string]string{"XDG_RUNTIME_DIR": ""},
 			expected: map[string]string{
-				"":       "/run/user/1000/aerc.sock",
-				"darwin": "/home/user/Library/Application Support/aerc.sock",
+				"":       "/run/user/1000/skua.sock",
+				"darwin": "/home/user/Library/Application Support/skua.sock",
 			},
 		},
 		{
-			args:     []string{"aerc.sock"},
+			args:     []string{"skua.sock"},
 			env:      map[string]string{"XDG_RUNTIME_DIR": "/run/user/1234"},
-			expected: map[string]string{"": "/run/user/1234/aerc.sock"},
+			expected: map[string]string{"": "/run/user/1234/skua.sock"},
 		},
 		{
 			args:     []string{},
@@ -184,14 +184,14 @@ func TestRuntimePath(t *testing.T) {
 	}
 }
 
-// An aerc cache directory left 0755 by an older version is made private.
+// An skua cache directory left 0755 by an older version is made private.
 func TestPrivateCachePath(t *testing.T) {
 	if runtime.GOOS == "darwin" {
 		t.Skip("os.UserCacheDir ignores XDG_CACHE_HOME on darwin")
 	}
 	cache := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache)
-	dir := filepath.Join(cache, "aerc")
+	dir := filepath.Join(cache, "skua")
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

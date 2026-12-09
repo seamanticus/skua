@@ -103,7 +103,7 @@ func parseViewer(file *ini.File) (*ViewerConfig, error) {
 		conf.contextualCounts[contextualViewer.ContextType]++
 	}
 
-	log.Debugf("aerc.conf: [viewer] %#v", conf)
+	log.Debugf("skua.conf: [viewer] %#v", conf)
 	return conf, nil
 }
 

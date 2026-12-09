@@ -10,7 +10,7 @@ import (
 	"github.com/seamanticus/skua/lib/xdg"
 )
 
-// fakeHandler stands in for the aerc main loop: functions passed to
+// fakeHandler stands in for the skua main loop: functions passed to
 // Schedule only run when the test calls runQueued.
 type fakeHandler struct {
 	err      error
@@ -48,19 +48,19 @@ func (h *fakeHandler) runQueued(t *testing.T) {
 	}
 }
 
-// startTestServer serves h on aerc.sock in a temporary XDG_RUNTIME_DIR, which
+// startTestServer serves h on skua.sock in a temporary XDG_RUNTIME_DIR, which
 // is also where ConnectAndExec looks for it.
 func startTestServer(t *testing.T, h Handler, pickup time.Duration) {
 	t.Helper()
 	t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
 	t.Setenv(NoWaitEnv, "")
-	l, err := net.Listen("unix", xdg.RuntimePath("aerc.sock"))
+	l, err := net.Listen("unix", xdg.RuntimePath("skua.sock"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	startup, ready := context.WithCancel(context.Background())
 	ready()
-	as := &AercServer{listener: l, handler: h, startup: startup, pickup: pickup}
+	as := &SkuaServer{listener: l, handler: h, startup: startup, pickup: pickup}
 	go as.Serve()
 	t.Cleanup(as.Close)
 }
@@ -133,7 +133,7 @@ func TestServerReturnsSuccess(t *testing.T) {
 	assertNotReported(t, h)
 }
 
-// A client started by aerc must not wait: the main loop may be blocked on it.
+// A client started by skua must not wait: the main loop may be blocked on it.
 func TestServerAsyncClientDoesNotWait(t *testing.T) {
 	h := newFakeHandler(errors.New("boom"))
 	startTestServer(t, h, time.Hour)
@@ -168,7 +168,7 @@ func TestServerPickupTimeout(t *testing.T) {
 	}
 }
 
-// The liveness probe of a starting aerc instance must be answered even when
+// The liveness probe of a starting skua instance must be answered even when
 // the main loop is blocked, and must not run anything.
 func TestServerProbeDoesNotSchedule(t *testing.T) {
 	h := newFakeHandler(nil)
@@ -211,7 +211,7 @@ func TestServerIdleClientDoesNotBlockOthers(t *testing.T) {
 	h := newFakeHandler(nil)
 	startTestServer(t, h, time.Hour)
 
-	idle, err := net.Dial("unix", xdg.RuntimePath("aerc.sock"))
+	idle, err := net.Dial("unix", xdg.RuntimePath("skua.sock"))
 	if err != nil {
 		t.Fatal(err)
 	}

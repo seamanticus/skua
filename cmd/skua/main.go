@@ -112,7 +112,7 @@ type Opts struct {
 	Help         bool     `opt:"-h,--help" action:"ShowHelp"`
 	Version      bool     `opt:"-v,--version" action:"ShowVersion"`
 	Accounts     []string `opt:"-a,--account" action:"ParseAccounts" metavar:"<name>"`
-	ConfAerc     string   `opt:"-C,--aerc-conf" metavar:"<file>"`
+	ConfSkua     string   `opt:"-C,--skua-conf" metavar:"<file>"`
 	ConfAccounts string   `opt:"-A,--accounts-conf" metavar:"<file>"`
 	ConfBinds    string   `opt:"-B,--binds-conf" metavar:"<file>"`
 	NoIPC        bool     `opt:"-I,--no-ipc"`
@@ -122,7 +122,7 @@ type Opts struct {
 func (o *Opts) ShowHelp(arg string) error {
 	fmt.Println("Usage: " + opt.NewCmdSpec(os.Args[0], o).Usage())
 	fmt.Print(`
-Aerc is an email client for your terminal.
+Skua is an email client for your terminal.
 
 Options:
 
@@ -133,26 +133,26 @@ Options:
                      accounts. It can also be a comma separated list of names.
                      This option may be specified multiple times. The account
                      order will be preserved.
-  -C <file>, --aerc-conf <file>
+  -C <file>, --skua-conf <file>
                      Path to configuration file to be used instead of the default.
   -A <file>, --accounts-conf <file>
                      Path to configuration file to be used instead of the default.
   -B <file>, --binds-conf <file>
                      Path to configuration file to be used instead of the default.
-  -I, --no-ipc       Run any commands in this aerc instance, and don't create a
-                     socket for other aerc instances to communicate with this one.
+  -I, --no-ipc       Run any commands in this skua instance, and don't create a
+                     socket for other skua instances to communicate with this one.
   mailto:<address>   Open the composer with the address(es) in the To field.
-                     If aerc is already running, the composer is started in
-                     this instance, otherwise aerc will be started.
+                     If skua is already running, the composer is started in
+                     this instance, otherwise skua will be started.
   mbox:<file>        Open the specified mbox file as a virtual temporary account.
-  :<command...>      Run an aerc command as you would in Ex-Mode.
+  :<command...>      Run an skua command as you would in Ex-Mode.
 `)
 	os.Exit(0)
 	return nil
 }
 
 func (o *Opts) ShowVersion(arg string) error {
-	fmt.Println("aerc " + log.BuildInfo)
+	fmt.Println("skua " + log.BuildInfo)
 	os.Exit(0)
 	return nil
 }
@@ -207,7 +207,7 @@ func main() {
 
 	// Taken before the configuration is loaded: loading runs the
 	// *-cred-cmd commands, which may prompt for a passphrase.
-	lock, err := instance.Lock(xdg.RuntimePath("aerc.lock"))
+	lock, err := instance.Lock(xdg.RuntimePath("skua.lock"))
 	if errors.Is(err, instance.ErrRunning) {
 		if len(opts.Command) == 0 || opts.NoIPC {
 			die("%s", err)
@@ -222,8 +222,8 @@ func main() {
 		case response.Error != "":
 			fmt.Printf("response: %s\n", response.Error)
 		case response.Queued && os.Getenv(ipc.NoWaitEnv) == "":
-			fmt.Println("response: aerc is busy; the command was queued " +
-				"and its result will be shown in aerc")
+			fmt.Println("response: skua is busy; the command was queued " +
+				"and its result will be shown in skua")
 		}
 		return
 	}
@@ -235,7 +235,7 @@ func main() {
 	defer func() { _ = lock.Close() }()
 
 	err = config.LoadConfigFromFile(
-		nil, opts.Accounts, opts.ConfAerc, opts.ConfBinds, opts.ConfAccounts,
+		nil, opts.Accounts, opts.ConfSkua, opts.ConfBinds, opts.ConfAccounts,
 	)
 	if err != nil {
 		die("%s", err)
@@ -246,7 +246,7 @@ func main() {
 	log.Infof("Starting up version %s", log.BuildInfo)
 
 	// Inherited by every child process (hooks, filters, terminals...) so
-	// that an `aerc :cmd` they run does not wait on this instance.
+	// that an `skua :cmd` they run does not wait on this instance.
 	if err := os.Setenv(ipc.NoWaitEnv, "1"); err != nil {
 		log.Warnf("failed to set %s: %v", ipc.NoWaitEnv, err)
 	}
@@ -287,7 +287,7 @@ func main() {
 		}
 	}
 
-	// set the aerc version so that we can use it in the template funcs
+	// set the skua version so that we can use it in the template funcs
 	templates.SetVersion(Version)
 	templates.SetExecPath(config.SearchDirs)
 
@@ -300,7 +300,7 @@ func main() {
 		// command directly.
 		err := app.Command(opts.Command)
 		if err != nil {
-			// no other aerc instance is running, so let
+			// no other skua instance is running, so let
 			// this one stay running but show the error
 			errMsg := fmt.Sprintf("Startup command (%s) failed: %s\n",
 				strings.Join(opts.Command, " "), err)
@@ -311,18 +311,18 @@ func main() {
 
 	go func() {
 		defer log.PanicHandler()
-		err := hooks.RunHook(&hooks.AercStartup{Version: Version})
+		err := hooks.RunHook(&hooks.SkuaStartup{Version: Version})
 		if err != nil {
-			msg := fmt.Sprintf("aerc-startup hook: %s", err)
+			msg := fmt.Sprintf("skua-startup hook: %s", err)
 			app.PushError(msg)
 		}
 	}()
 	defer func(start time.Time) {
 		err := hooks.RunHook(
-			&hooks.AercShutdown{Lifetime: time.Since(start)},
+			&hooks.SkuaShutdown{Lifetime: time.Since(start)},
 		)
 		if err != nil {
-			log.Errorf("aerc-shutdown hook: %s", err)
+			log.Errorf("skua-shutdown hook: %s", err)
 		}
 	}(time.Now())
 	var once sync.Once

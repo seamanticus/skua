@@ -751,10 +751,10 @@ func (d *templateData) readSignatureFromCmd() ([]byte, error) {
 	cmd := exec.Command("sh", "-c", sigCmd)
 	env := os.Environ()
 	if d.account != nil {
-		env = append(env, fmt.Sprintf("AERC_ACCOUNT=%s", d.account.Name))
+		env = append(env, fmt.Sprintf("SKUA_ACCOUNT=%s", d.account.Name))
 	}
 	if d.folder != nil {
-		env = append(env, fmt.Sprintf("AERC_FOLDER=%s", d.folder.Name))
+		env = append(env, fmt.Sprintf("SKUA_FOLDER=%s", d.folder.Name))
 	}
 	cmd.Env = env
 	signature, err := cmd.Output()

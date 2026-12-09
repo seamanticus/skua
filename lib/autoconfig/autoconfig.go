@@ -152,7 +152,7 @@ type EmailProvider struct {
 
 type IncomingServer struct {
 	Text string `xml:",chardata"`
-	// can only be "imap" or "pop3", only imap is supported by aerc
+	// can only be "imap" or "pop3", only imap is supported by skua
 	Type           string `xml:"type,attr"`
 	Hostname       string `xml:"hostname"`
 	Port           string `xml:"port"`

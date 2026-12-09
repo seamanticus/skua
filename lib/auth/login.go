@@ -60,9 +60,9 @@ func BrowserLogin(
 			}
 			// the browser page is informational only
 			if res.err != nil {
-				_, _ = fmt.Fprintf(w, "aerc: %s\n", html.EscapeString(res.err.Error()))
+				_, _ = fmt.Fprintf(w, "skua: %s\n", html.EscapeString(res.err.Error()))
 			} else {
-				_, _ = fmt.Fprintln(w, "aerc: authorization complete, you may close this window.")
+				_, _ = fmt.Fprintln(w, "skua: authorization complete, you may close this window.")
 			}
 			select {
 			case results <- res:

@@ -46,7 +46,7 @@ func (w *JMAPWorker) handleStartSend(msg *types.StartSendingMessage) error {
 		req.Invoke(&email.Import{
 			Account: w.AccountId(),
 			Emails: map[string]*email.EmailImport{
-				"aerc": {
+				"skua": {
 					BlobID: blob.ID,
 					MailboxIDs: map[jmap.ID]bool{
 						w.roles[mailbox.RoleDrafts]: true,
@@ -84,7 +84,7 @@ func (w *JMAPWorker) handleStartSend(msg *types.StartSendingMessage) error {
 			Create: map[jmap.ID]*emailsubmission.EmailSubmission{
 				"sub": {
 					IdentityID: identity,
-					EmailID:    "#aerc",
+					EmailID:    "#skua",
 					Envelope:   envelope,
 				},
 			},
@@ -102,7 +102,7 @@ func (w *JMAPWorker) handleStartSend(msg *types.StartSendingMessage) error {
 		for _, inv := range resp.Responses {
 			switch r := inv.Args.(type) {
 			case *email.ImportResponse:
-				if err, ok := r.NotCreated["aerc"]; ok {
+				if err, ok := r.NotCreated["skua"]; ok {
 					send.done <- wrapSetError(err)
 					return
 				}

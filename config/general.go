@@ -73,18 +73,18 @@ func parseGeneral(file *ini.File) (*GeneralConfig, error) {
 
 	if file.Section("general").HasKey("enable-osc8") {
 		Warnings = append(Warnings, Warning{
-			Title: "aerc.conf: [general].enable-osc8 is deprecated",
+			Title: "skua.conf: [general].enable-osc8 is deprecated",
 			Body: `The enable-osc8 option is deprecated and has no effect.
 
 OSC 8 hyperlink support can be now automatically detected from the host
 terminal. The [general].inherit-host-tty-features option enables this
 capability detection for embedded terminals.
 
-Please remove enable-osc8 from aerc.conf.`,
+Please remove enable-osc8 from skua.conf.`,
 		})
 	}
 
-	log.Debugf("aerc.conf: [general] %#v", conf)
+	log.Debugf("skua.conf: [general] %#v", conf)
 
 	return conf, nil
 }

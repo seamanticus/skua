@@ -11,7 +11,7 @@ import (
 	"github.com/seamanticus/skua/models"
 )
 
-// Mail satisfies the PGPProvider interface in aerc
+// Mail satisfies the PGPProvider interface in skua
 type Mail struct{}
 
 func (m *Mail) Init() error {

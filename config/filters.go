@@ -98,6 +98,6 @@ func parseFilters(file *ini.File) ([]FilterConfig, error) {
 	}
 
 end:
-	log.Debugf("aerc.conf: [filters] %#v", conf)
+	log.Debugf("skua.conf: [filters] %#v", conf)
 	return conf, nil
 }

@@ -15,7 +15,7 @@ REQUIREMENTS:
 - Python 3
 - Python 3 - vobject library
 
-To use as a filter in aerc, add the following line to your aerc.config:
+To use as a filter in skua, add the following line to your skua.conf:
 text/calendar=show-ics-details.py
 """
 

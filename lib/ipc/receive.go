@@ -13,7 +13,7 @@ import (
 	"github.com/seamanticus/skua/lib/xdg"
 )
 
-type AercServer struct {
+type SkuaServer struct {
 	listener net.Listener
 	handler  Handler
 	startup  context.Context
@@ -23,12 +23,12 @@ type AercServer struct {
 	pickup time.Duration
 }
 
-// Default for AercServer.pickup; commands normally start within a frame.
+// Default for SkuaServer.pickup; commands normally start within a frame.
 const pickupTimeout = 2 * time.Second
 
 // TimeoutEnv overrides pickupTimeout in the running instance. Its value is a
 // positive Go duration such as "500ms" or "5s".
-const TimeoutEnv = "AERC_IPC_TIMEOUT"
+const TimeoutEnv = "SKUA_IPC_TIMEOUT"
 
 // pickupFromEnv returns the pickup timeout configured with TimeoutEnv, or
 // the default when it is unset or invalid.
@@ -46,8 +46,8 @@ func pickupFromEnv() time.Duration {
 	return d
 }
 
-func StartServer(handler Handler, startup context.Context) (*AercServer, error) {
-	sockpath := xdg.RuntimePath("aerc.sock")
+func StartServer(handler Handler, startup context.Context) (*SkuaServer, error) {
+	sockpath := xdg.RuntimePath("skua.sock")
 	// remove the socket if it is not connected to a session
 	if _, err := ConnectAndExec(nil); err != nil {
 		// stale socket, if any; Listen reports the real failure
@@ -58,7 +58,7 @@ func StartServer(handler Handler, startup context.Context) (*AercServer, error) 
 	if err != nil {
 		return nil, err
 	}
-	as := &AercServer{
+	as := &SkuaServer{
 		listener: l, handler: handler, startup: startup, pickup: pickupFromEnv(),
 	}
 	go as.Serve()
@@ -66,7 +66,7 @@ func StartServer(handler Handler, startup context.Context) (*AercServer, error) 
 	return as, nil
 }
 
-func (as *AercServer) Close() {
+func (as *SkuaServer) Close() {
 	if err := as.listener.Close(); err != nil {
 		log.Errorf("ipc: failed to close listener: %v", err)
 	}
@@ -74,7 +74,7 @@ func (as *AercServer) Close() {
 
 var lastId int64 = 0 // access via atomic
 
-func (as *AercServer) Serve() {
+func (as *SkuaServer) Serve() {
 	defer log.PanicHandler()
 
 	<-as.startup.Done()
@@ -98,7 +98,7 @@ func (as *AercServer) Serve() {
 	}
 }
 
-func (as *AercServer) serveConn(conn net.Conn, clientId int64) {
+func (as *SkuaServer) serveConn(conn net.Conn, clientId int64) {
 	defer log.PanicHandler()
 
 	scanner := bufio.NewScanner(conn)
@@ -149,7 +149,7 @@ const (
 // The result is returned to the client unless the request is async or the
 // command did not start within the pickup timeout; it is then reported by
 // the handler instead.
-func (as *AercServer) handleMessage(req *Request) *Response {
+func (as *SkuaServer) handleMessage(req *Request) *Response {
 	if len(req.Arguments) == 0 {
 		// liveness probe from StartServer: touches no state
 		return &Response{}

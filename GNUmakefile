@@ -118,7 +118,7 @@ uninstall:
 
 # Generate build and install rules for one man page
 #
-# $1: man page name (e.g: aerc.1)
+# $1: man page name (e.g: skua.1)
 #
 define install_man
 $(BUILD)/man/$1: docs/$1.scd | $(BUILD)/man

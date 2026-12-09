@@ -6,7 +6,7 @@ import (
 
 // Provider dependent EXPUNGE handler
 //
-// To delete N items in a single command, aerc does the following:
+// To delete N items in a single command, skua does the following:
 //   1. Set the \Deleted flag on those N items (identified by their sequence
 //      number)
 //   2. Call the EXPUNGE command

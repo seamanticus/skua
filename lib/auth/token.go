@@ -67,7 +67,7 @@ func cacheEntry(account string) *cachedToken {
 }
 
 func (s *TokenStore) path() string {
-	return xdg.StatePath("aerc", "oauth2", s.Account+".token")
+	return xdg.StatePath("skua", "oauth2", s.Account+".token")
 }
 
 func (s *TokenStore) run(command string, input []byte, pinentry bool) ([]byte, error) {

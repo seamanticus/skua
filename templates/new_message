@@ -1,4 +1,4 @@
-X-Mailer: aerc {{version}}
+X-Mailer: skua {{version}}
 
 {{ with .Body -}}
 {{.}}

@@ -1,10 +1,10 @@
 # vim: ft=dosini
 #
-# aerc default styleset
+# skua default styleset
 #
 # This styleset uses the terminal defaults as its base.
 # More information on how to configure the styleset can be found in
-# the aerc-stylesets(7) manpage. Please read the manual before
+# the skua-stylesets(7) manpage. Please read the manual before
 # modifying or creating a styleset.
 
 # Uncomment these two lines to reset all attributes (except in the [viewer]

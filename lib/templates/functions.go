@@ -20,7 +20,7 @@ import (
 
 var version string
 
-// SetVersion initializes the aerc version displayed in template functions
+// SetVersion initializes the skua version displayed in template functions
 func SetVersion(v string) {
 	version = v
 }
@@ -28,7 +28,7 @@ func SetVersion(v string) {
 var execPath string
 
 func SetExecPath(dirs []string) {
-	// prepend aerc filters dirs to the default exec path
+	// prepend skua filters dirs to the default exec path
 	paths := make([]string, 0, len(dirs)+1)
 	for _, d := range dirs {
 		paths = append(paths, filepath.Join(d, "filters"))

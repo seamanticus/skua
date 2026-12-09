@@ -60,7 +60,7 @@ def main(output):
     tags, counts, dates, files, inserts, deletions = stats()
 
     fig, (ax1, ax2) = plt.subplots(2, figsize=(8, 11))
-    fig.suptitle("aerc release statistics", fontweight="bold")
+    fig.suptitle("skua release statistics", fontweight="bold")
     # commit counts subplot
     ax1.plot(dates, counts, "o-")
 
@@ -112,9 +112,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "-o",
         "--output",
-        default="aerc-release-stats.png",
+        default="skua-release-stats.png",
         help="""
-        Path to output image (defaults to 'aerc-release-stats.png',
+        Path to output image (defaults to 'skua-release-stats.png',
         respects file extensions via matplotlib)
         """,
     )

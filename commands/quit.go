@@ -15,7 +15,7 @@ func init() {
 }
 
 func (Quit) Description() string {
-	return "Exit aerc."
+	return "Exit skua."
 }
 
 func (Quit) Context() CommandContext {

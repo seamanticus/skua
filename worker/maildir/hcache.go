@@ -460,7 +460,7 @@ func (hc *headerCache) close() error {
 
 // configureHeaderCache opens the account's header cache unless
 // cache-headers is false. A cache that cannot be opened is reported and
-// left off: aerc works without it.
+// left off: skua works without it.
 func (w *Worker) configureHeaderCache(conf *config.AccountConfig) error {
 	enabled, verify := true, false
 	for key, dst := range map[string]*bool{"cache-headers": &enabled, "cache-verify": &verify} {

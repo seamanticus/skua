@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# aerc filter to view HTML emails with w3m.
+# skua filter to view HTML emails with w3m.
 #
 # Networking access will be disabled unless the script is named 'html-unsafe'.
 #

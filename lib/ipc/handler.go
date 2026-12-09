@@ -1,7 +1,7 @@
 package ipc
 
 type Handler interface {
-	// Command runs an aerc command. It is only called from functions passed
+	// Command runs an skua command. It is only called from functions passed
 	// to Schedule.
 	Command(args []string) error
 	// Schedule runs fn on the goroutine that owns the application state.

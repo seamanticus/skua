@@ -17,7 +17,7 @@ func init() {
 }
 
 func (Cd) Description() string {
-	return "Change aerc's working directory to the current project."
+	return "Change skua's working directory to the current project."
 }
 
 func (Cd) Context() commands.CommandContext {

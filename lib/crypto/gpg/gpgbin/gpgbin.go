@@ -253,7 +253,7 @@ func (err StatusFdParsingError) Error() string {
 
 // micalgs represent hash algorithms for signatures. These are ignored by many
 // email clients, but can be used as an additional verification so are sent.
-// Both gpgmail and pgpmail implementations in aerc check for matching micalgs
+// Both gpgmail and pgpmail implementations in skua check for matching micalgs
 var micalgs = map[int]string{
 	1:  "pgp-md5",
 	2:  "pgp-sha1",

@@ -110,7 +110,7 @@ func (w *JMAPWorker) handleListDirectories(msg *types.ListDirectories) error {
 				Name:   w.mbox2dir[mbox.ID],
 				Exists: int(mbox.TotalEmails),
 				Unseen: int(mbox.UnreadEmails),
-				Role:   jmapRole2aerc(mbox.Role),
+				Role:   jmapRole2skua(mbox.Role),
 			},
 		}, nil)
 	}

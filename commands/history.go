@@ -108,13 +108,13 @@ func (h *cmdHistory) initialize() {
 	var err error
 	openFlags := os.O_RDWR | os.O_EXCL
 
-	histPath := xdg.StatePath("aerc", "history")
+	histPath := xdg.StatePath("skua", "history")
 	if _, err := os.Stat(histPath); os.IsNotExist(err) {
-		_ = os.MkdirAll(xdg.StatePath("aerc"), 0o700) // caught by OpenFile
+		_ = os.MkdirAll(xdg.StatePath("skua"), 0o700) // caught by OpenFile
 		openFlags |= os.O_CREATE
 	}
 
-	// O_EXCL to make sure that only one aerc writes to the file
+	// O_EXCL to make sure that only one skua writes to the file
 	h.histfile, err = os.OpenFile(
 		histPath,
 		openFlags,

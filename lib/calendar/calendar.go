@@ -73,7 +73,7 @@ func CreateReply(reader io.Reader, from *mail.Address, partstat string) (*Reply,
 	// update invite as a reply
 	reply := invite
 	reply.SetMethod(ics.MethodReply)
-	reply.SetProductId("aerc")
+	reply.SetProductId("skua")
 
 	// check all events
 	for _, vevent := range reply.Events() {

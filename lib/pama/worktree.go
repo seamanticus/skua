@@ -17,7 +17,7 @@ func cacheDir() (string, error) {
 	if err != nil {
 		dir = xdg.ExpandHome("~/.cache")
 	}
-	return path.Join(dir, "aerc"), nil
+	return path.Join(dir, "skua"), nil
 }
 
 func makeWorktreeName(baseProject, tag string) string {

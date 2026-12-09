@@ -15,7 +15,7 @@ var (
 )
 
 // PanicHandler tries to restore the terminal. A stack trace is written to
-// aerc-crash.log and then passed on if a panic occurs.
+// skua-crash.log and then passed on if a panic occurs.
 func PanicHandler() {
 	r := recover()
 
@@ -25,7 +25,7 @@ func PanicHandler() {
 
 	UICleanup()
 
-	filename := time.Now().Format("/tmp/aerc-crash-20060102-150405.log")
+	filename := time.Now().Format("/tmp/skua-crash-20060102-150405.log")
 
 	panicLog, err := os.OpenFile(filename, os.O_SYNC|os.O_APPEND|os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o600)
 	if err != nil {
@@ -52,7 +52,7 @@ func PanicHandler() {
 }
 
 const panicMessage = `
-aerc has encountered a critical error and has terminated. Please help us fix
+skua has encountered a critical error and has terminated. Please help us fix
 this by reporting this log and the steps to reproduce the crash at:
 https://github.com/seamanticus/skua/issues
 

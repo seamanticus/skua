@@ -203,7 +203,7 @@ func parseUi(file *ini.File) (*UIConfig, error) {
 		return nil, err
 	}
 
-	log.Debugf("aerc.conf: [ui] %#v", conf)
+	log.Debugf("skua.conf: [ui] %#v", conf)
 
 	return conf, nil
 }

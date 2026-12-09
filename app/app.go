@@ -17,7 +17,7 @@ import (
 	"github.com/seamanticus/skua/worker/types"
 )
 
-var aerc Aerc
+var skua Skua
 
 func Init(
 	crypto crypto.Provider,
@@ -25,83 +25,83 @@ func Init(
 	complete func(ctx context.Context, cmd string) ([]opt.Completion, string), history lib.History,
 	deferLoop chan struct{},
 ) {
-	aerc.Init(crypto, cmd, complete, history, deferLoop)
+	skua.Init(crypto, cmd, complete, history, deferLoop)
 }
 
-func Drawable() ui.DrawableInteractive      { return &aerc }
-func IPCHandler() ipc.Handler               { return &aerc }
-func Command(args []string) error           { return aerc.Command(args) }
-func HandleMessage(msg types.WorkerMessage) { aerc.HandleMessage(msg) }
+func Drawable() ui.DrawableInteractive      { return &skua }
+func IPCHandler() ipc.Handler               { return &skua }
+func Command(args []string) error           { return skua.Command(args) }
+func HandleMessage(msg types.WorkerMessage) { skua.HandleMessage(msg) }
 
-func CloseBackends() error { return aerc.CloseBackends() }
+func CloseBackends() error { return skua.CloseBackends() }
 
-func AddDialog(d ui.DrawableInteractive) { aerc.AddDialog(d) }
-func CloseDialog()                       { aerc.CloseDialog() }
+func AddDialog(d ui.DrawableInteractive) { skua.AddDialog(d) }
+func CloseDialog()                       { skua.CloseDialog() }
 
 func HumanReadableBindings() []string {
-	return aerc.HumanReadableBindings()
+	return skua.HumanReadableBindings()
 }
 
-func Account(name string) (*AccountView, error) { return aerc.Account(name) }
-func AccountNames() []string                    { return aerc.AccountNames() }
-func NextAccount() (*AccountView, error)        { return aerc.NextAccount() }
-func PrevAccount() (*AccountView, error)        { return aerc.PrevAccount() }
-func SelectedAccount() *AccountView             { return aerc.SelectedAccount() }
-func SelectedAccountUiConfig() *config.UIConfig { return aerc.SelectedAccountUiConfig() }
+func Account(name string) (*AccountView, error) { return skua.Account(name) }
+func AccountNames() []string                    { return skua.AccountNames() }
+func NextAccount() (*AccountView, error)        { return skua.NextAccount() }
+func PrevAccount() (*AccountView, error)        { return skua.PrevAccount() }
+func SelectedAccount() *AccountView             { return skua.SelectedAccount() }
+func SelectedAccountUiConfig() *config.UIConfig { return skua.SelectedAccountUiConfig() }
 
-func NextTab()                                     { aerc.NextTab() }
-func PrevTab()                                     { aerc.PrevTab() }
-func PinTab()                                      { aerc.PinTab() }
-func UnpinTab()                                    { aerc.UnpinTab() }
-func MoveTab(i int, relative bool)                 { aerc.MoveTab(i, relative) }
-func TabNames() []string                           { return aerc.TabNames() }
-func GetTab(i int) *ui.Tab                         { return aerc.tabs.Get(i) }
-func SelectTab(name string) bool                   { return aerc.SelectTab(name) }
-func SelectPreviousTab() bool                      { return aerc.SelectPreviousTab() }
-func SelectedTab() *ui.Tab                         { return aerc.SelectedTab() }
-func SelectedTabContent() ui.Drawable              { return aerc.SelectedTabContent() }
-func SelectTabIndex(index int) bool                { return aerc.SelectTabIndex(index) }
-func SelectTabAtOffset(offset int)                 { aerc.SelectTabAtOffset(offset) }
-func RemoveTab(tab ui.Drawable, closeContent bool) { aerc.RemoveTab(tab, closeContent) }
+func NextTab()                                     { skua.NextTab() }
+func PrevTab()                                     { skua.PrevTab() }
+func PinTab()                                      { skua.PinTab() }
+func UnpinTab()                                    { skua.UnpinTab() }
+func MoveTab(i int, relative bool)                 { skua.MoveTab(i, relative) }
+func TabNames() []string                           { return skua.TabNames() }
+func GetTab(i int) *ui.Tab                         { return skua.tabs.Get(i) }
+func SelectTab(name string) bool                   { return skua.SelectTab(name) }
+func SelectPreviousTab() bool                      { return skua.SelectPreviousTab() }
+func SelectedTab() *ui.Tab                         { return skua.SelectedTab() }
+func SelectedTabContent() ui.Drawable              { return skua.SelectedTabContent() }
+func SelectTabIndex(index int) bool                { return skua.SelectTabIndex(index) }
+func SelectTabAtOffset(offset int)                 { skua.SelectTabAtOffset(offset) }
+func RemoveTab(tab ui.Drawable, closeContent bool) { skua.RemoveTab(tab, closeContent) }
 func NewTab(clickable ui.Drawable, name string) *ui.Tab {
-	return aerc.NewTab(clickable, name, false)
+	return skua.NewTab(clickable, name, false)
 }
 
 func NewBackgroundTab(clickable ui.Drawable, name string) *ui.Tab {
-	return aerc.NewTab(clickable, name, true)
+	return skua.NewTab(clickable, name, true)
 }
 
 func ReplaceTab(tabSrc ui.Drawable, tabTarget ui.Drawable, name string, closeSrc bool) {
-	aerc.ReplaceTab(tabSrc, tabTarget, name, closeSrc)
+	skua.ReplaceTab(tabSrc, tabTarget, name, closeSrc)
 }
 
 func ExecuteLastCommand() error {
-	lastCommand := aerc.cmdHistory.Last()
+	lastCommand := skua.cmdHistory.Last()
 	log.Tracef("repeating last command: %s", lastCommand)
-	return aerc.DirectCommand(lastCommand)
+	return skua.DirectCommand(lastCommand)
 }
 
-func UpdateStatus()                          { aerc.UpdateStatus() }
-func PushPrompt(prompt *ExLine)              { aerc.PushPrompt(prompt) }
-func SetError(text string)                   { aerc.SetError(text) }
-func PushError(text string) *StatusMessage   { return aerc.PushError(text) }
-func PushWarning(text string) *StatusMessage { return aerc.PushWarning(text) }
-func PushSuccess(text string) *StatusMessage { return aerc.PushSuccess(text) }
+func UpdateStatus()                          { skua.UpdateStatus() }
+func PushPrompt(prompt *ExLine)              { skua.PushPrompt(prompt) }
+func SetError(text string)                   { skua.SetError(text) }
+func PushError(text string) *StatusMessage   { return skua.PushError(text) }
+func PushWarning(text string) *StatusMessage { return skua.PushWarning(text) }
+func PushSuccess(text string) *StatusMessage { return skua.PushSuccess(text) }
 func PushStatus(text string, expiry time.Duration) *StatusMessage {
-	return aerc.PushStatus(text, expiry)
+	return skua.PushStatus(text, expiry)
 }
 
 func PushSticky(text string, expiry time.Duration) *StatusMessage {
-	return aerc.PushSticky(text, expiry)
+	return skua.PushSticky(text, expiry)
 }
-func RemoveStatus(msg *StatusMessage) { aerc.RemoveStatus(msg) }
+func RemoveStatus(msg *StatusMessage) { skua.RemoveStatus(msg) }
 
-func RegisterChoices(choices []Choice)         { aerc.RegisterChoices(choices) }
-func RegisterPrompt(prompt string, cmd string) { aerc.RegisterPrompt(prompt, cmd) }
+func RegisterChoices(choices []Choice)         { skua.RegisterChoices(choices) }
+func RegisterPrompt(prompt string, cmd string) { skua.RegisterPrompt(prompt, cmd) }
 
-func CryptoProvider() crypto.Provider { return aerc.Crypto }
+func CryptoProvider() crypto.Provider { return skua.Crypto }
 func DecryptKeys(keys []openpgp.Key, symmetric bool) (b []byte, err error) {
-	return aerc.DecryptKeys(keys, symmetric)
+	return skua.DecryptKeys(keys, symmetric)
 }
 
 func SetKeyPassthrough(value bool) {

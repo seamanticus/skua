@@ -125,7 +125,7 @@ func (a Attach) openMenu() error {
 		filePickerCmd = strings.ReplaceAll(filePickerCmd, "%s", a.Path)
 	}
 
-	picks, err := os.CreateTemp(config.General().TempDir, "aerc-filepicker-*")
+	picks, err := os.CreateTemp(config.General().TempDir, "skua-filepicker-*")
 	if err != nil {
 		return err
 	}

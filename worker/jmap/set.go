@@ -227,7 +227,7 @@ func (w *JMAPWorker) handleAppendMessage(msg *types.AppendMessage) error {
 	req.Invoke(&email.Import{
 		Account: w.AccountId(),
 		Emails: map[string]*email.EmailImport{
-			"aerc": {
+			"skua": {
 				BlobID:     blob.ID,
 				MailboxIDs: map[jmap.ID]bool{dest: true},
 				Keywords:   flagsToKeywords(msg.Flags),
@@ -243,7 +243,7 @@ func (w *JMAPWorker) handleAppendMessage(msg *types.AppendMessage) error {
 	for _, inv := range resp.Responses {
 		switch r := inv.Args.(type) {
 		case *email.ImportResponse:
-			if err, ok := r.NotCreated["aerc"]; ok {
+			if err, ok := r.NotCreated["skua"]; ok {
 				return wrapSetError(err)
 			}
 		case *jmap.MethodError:

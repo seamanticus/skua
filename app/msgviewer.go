@@ -549,21 +549,21 @@ func NewPartViewer(
 		filter.Env = os.Environ()
 		filter.Env = append(filter.Env, fmt.Sprintf("PATH=%s", path))
 		filter.Env = append(filter.Env,
-			fmt.Sprintf("AERC_MIME_TYPE=%s", mime))
+			fmt.Sprintf("SKUA_MIME_TYPE=%s", mime))
 		filter.Env = append(filter.Env,
-			fmt.Sprintf("AERC_FILENAME=%s", part.FileName()))
+			fmt.Sprintf("SKUA_FILENAME=%s", part.FileName()))
 		if flowed, ok := part.Params["format"]; ok {
 			filter.Env = append(filter.Env,
-				fmt.Sprintf("AERC_FORMAT=%s", flowed))
+				fmt.Sprintf("SKUA_FORMAT=%s", flowed))
 		}
 		filter.Env = append(filter.Env,
-			fmt.Sprintf("AERC_SUBJECT=%s", info.Envelope.Subject))
-		filter.Env = append(filter.Env, fmt.Sprintf("AERC_FROM=%s",
+			fmt.Sprintf("SKUA_SUBJECT=%s", info.Envelope.Subject))
+		filter.Env = append(filter.Env, fmt.Sprintf("SKUA_FROM=%s",
 			format.FormatAddresses(info.Envelope.From)))
-		filter.Env = append(filter.Env, fmt.Sprintf("AERC_STYLESET=%s",
+		filter.Env = append(filter.Env, fmt.Sprintf("SKUA_STYLESET=%s",
 			acct.UiConfig().StyleSetPath()))
 		if ui.Vaxis().CanHyperlink() {
-			filter.Env = append(filter.Env, "AERC_OSC8_URLS=1")
+			filter.Env = append(filter.Env, "SKUA_OSC8_URLS=1")
 		}
 		if pager != filter {
 			// Careful for slice aliasing here. Additional

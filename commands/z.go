@@ -35,7 +35,7 @@ func init() {
 }
 
 func (Zoxide) Description() string {
-	return "Change aerc's current working directory using zoxide."
+	return "Change skua's current working directory using zoxide."
 }
 
 func (Zoxide) Context() CommandContext {

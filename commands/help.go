@@ -11,7 +11,7 @@ import (
 )
 
 type Help struct {
-	Topic string `opt:"topic" action:"ParseTopic" default:"aerc" complete:"CompleteTopic" desc:"Help topic."`
+	Topic string `opt:"topic" action:"ParseTopic" default:"skua" complete:"CompleteTopic" desc:"Help topic."`
 }
 
 func init() {
@@ -19,7 +19,7 @@ func init() {
 }
 
 func (Help) Description() string {
-	return "Display one of aerc's man pages in the embedded terminal."
+	return "Display one of skua's man pages in the embedded terminal."
 }
 
 func (Help) Context() CommandContext {
@@ -30,15 +30,15 @@ func (Help) Aliases() []string {
 	return []string{"help", "man"}
 }
 
-var aproposRe = regexp.MustCompile(`(?m)^aerc(?:-([a-z]+))?\s+\([0-9]\)\s+-\s+(.+)$`)
+var aproposRe = regexp.MustCompile(`(?m)^skua(?:-([a-z]+))?\s+\([0-9]\)\s+-\s+(.+)$`)
 
 func getTopics() map[string]string {
 	topics := map[string]string{"keys": "Display contextual key bindings."}
-	cmd := exec.Command("man", "-k", "aerc")
+	cmd := exec.Command("man", "-k", "skua")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		// mandb not up to date, return "something"
-		topics["aerc"] = ""
+		topics["skua"] = ""
 		topics["accounts"] = ""
 		topics["binds"] = ""
 		topics["config"] = ""
@@ -57,9 +57,9 @@ func getTopics() map[string]string {
 	for _, match := range aproposRe.FindAllSubmatch(out, -1) {
 		name := string(match[1])
 		if name == "" {
-			name = "aerc"
+			name = "skua"
 		}
-		desc := strings.ReplaceAll(string(match[2]), " for aerc(1)", "")
+		desc := strings.ReplaceAll(string(match[2]), " for skua(1)", "")
 		if !strings.HasSuffix(desc, ".") {
 			desc += "."
 		}
@@ -84,8 +84,8 @@ func (*Help) CompleteTopic(arg string) []string {
 func (h *Help) ParseTopic(arg string) error {
 	topics := getTopics()
 	if _, ok := topics[arg]; ok {
-		if arg != "aerc" {
-			arg = "aerc-" + arg
+		if arg != "skua" {
+			arg = "skua-" + arg
 		}
 		h.Topic = arg
 		return nil
@@ -94,7 +94,7 @@ func (h *Help) ParseTopic(arg string) error {
 }
 
 func (h Help) Execute(args []string) error {
-	if h.Topic == "aerc-keys" {
+	if h.Topic == "skua-keys" {
 		app.AddDialog(app.DefaultDialog(
 			app.NewListBox(
 				"Bindings: Press <Esc> or <Enter> to close. "+

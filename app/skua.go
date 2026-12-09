@@ -26,7 +26,7 @@ import (
 	"github.com/seamanticus/skua/worker/types"
 )
 
-type Aerc struct {
+type Skua struct {
 	accounts       map[string]*AccountView
 	cmd            func(string, *config.AccountConfig, *models.MessageInfo) error
 	cmdHistory     lib.History
@@ -49,8 +49,8 @@ type Aerc struct {
 	Crypto crypto.Provider
 }
 
-func (aerc Aerc) CmdHistory() lib.History {
-	return aerc.cmdHistory
+func (skua Skua) CmdHistory() lib.History {
+	return skua.cmdHistory
 }
 
 type Choice struct {
@@ -59,14 +59,14 @@ type Choice struct {
 	Command string
 }
 
-func (aerc *Aerc) Init(
+func (skua *Skua) Init(
 	crypto crypto.Provider,
 	cmd func(string, *config.AccountConfig, *models.MessageInfo) error,
 	complete func(ctx context.Context, cmd string) ([]opt.Completion, string), cmdHistory lib.History,
 	deferLoop chan struct{},
 ) {
 	tabs := ui.NewTabs(func(d ui.Drawable) *config.UIConfig {
-		acct := aerc.account(d)
+		acct := skua.account(d)
 		if acct != nil {
 			return config.Ui().ForAccount(acct.Name())
 		}
@@ -88,23 +88,23 @@ func (aerc *Aerc) Init(
 	grid.AddChild(tabs.TabContent).At(1, 0)
 	grid.AddChild(statusbar).At(2, 0)
 
-	aerc.accounts = make(map[string]*AccountView)
-	aerc.cmd = cmd
-	aerc.cmdHistory = cmdHistory
-	aerc.complete = complete
-	aerc.grid = grid
-	aerc.statusbar = statusbar
-	aerc.statusline = statusline
-	aerc.prompts = ui.NewStack(config.Ui())
-	aerc.tabs = tabs
-	aerc.Crypto = crypto
+	skua.accounts = make(map[string]*AccountView)
+	skua.cmd = cmd
+	skua.cmdHistory = cmdHistory
+	skua.complete = complete
+	skua.grid = grid
+	skua.statusbar = statusbar
+	skua.statusline = statusline
+	skua.prompts = ui.NewStack(config.Ui())
+	skua.tabs = tabs
+	skua.Crypto = crypto
 
 	for _, acct := range config.Accounts {
 		view, err := NewAccountView(acct, deferLoop)
 		if err != nil {
 			tabs.Add(errorScreen(err.Error()), acct.Name, false)
 		} else {
-			aerc.accounts[acct.Name] = view
+			skua.accounts[acct.Name] = view
 			view.tab = tabs.Add(view, acct.Name, false)
 		}
 	}
@@ -112,13 +112,13 @@ func (aerc *Aerc) Init(
 	if len(config.Accounts) == 0 {
 		wizard := NewAccountWizard()
 		wizard.Focus(true)
-		aerc.NewTab(wizard, "New account", false)
+		skua.NewTab(wizard, "New account", false)
 	}
 
 	tabs.Select(0)
 
 	tabs.CloseTab = func(index int) {
-		tab := aerc.tabs.Get(index)
+		tab := skua.tabs.Get(index)
 		if tab == nil {
 			return
 		}
@@ -128,29 +128,29 @@ func (aerc *Aerc) Init(
 		case *AccountWizard:
 			return
 		default:
-			aerc.RemoveTab(content, true)
+			skua.RemoveTab(content, true)
 		}
 	}
 
-	aerc.showConfigWarnings()
+	skua.showConfigWarnings()
 }
 
-func (aerc *Aerc) showConfigWarnings() {
+func (skua *Skua) showConfigWarnings() {
 	var dialogs []ui.DrawableInteractive
 
 	callback := func(string, error) {
-		aerc.CloseDialog()
+		skua.CloseDialog()
 		if len(dialogs) > 0 {
 			d := dialogs[0]
 			dialogs = dialogs[1:]
-			aerc.AddDialog(d)
+			skua.AddDialog(d)
 		}
 	}
 
 	for _, w := range config.Warnings {
 		dialogs = append(dialogs, NewSelectorDialog(
 			w.Title, w.Body, []string{"OK"}, 0,
-			aerc.SelectedAccountUiConfig(),
+			skua.SelectedAccountUiConfig(),
 			callback,
 		))
 	}
@@ -158,82 +158,82 @@ func (aerc *Aerc) showConfigWarnings() {
 	callback("", nil)
 }
 
-func (aerc *Aerc) OnBeep(f func()) {
-	aerc.beep = f
+func (skua *Skua) OnBeep(f func()) {
+	skua.beep = f
 }
 
-func (aerc *Aerc) Beep() {
-	if aerc.beep == nil {
+func (skua *Skua) Beep() {
+	if skua.beep == nil {
 		log.Warnf("should beep, but no beeper")
 		return
 	}
-	aerc.beep()
+	skua.beep()
 }
 
-func (aerc *Aerc) HandleMessage(msg types.WorkerMessage) {
-	if acct, ok := aerc.accounts[msg.Account()]; ok {
+func (skua *Skua) HandleMessage(msg types.WorkerMessage) {
+	if acct, ok := skua.accounts[msg.Account()]; ok {
 		acct.onMessage(msg)
 	}
 }
 
-func (aerc *Aerc) Invalidate() {
+func (skua *Skua) Invalidate() {
 	ui.Invalidate()
 }
 
-func (aerc *Aerc) Focus(focus bool) {
+func (skua *Skua) Focus(focus bool) {
 	// who cares
 }
 
-func (aerc *Aerc) Draw(ctx *ui.Context) {
-	if len(aerc.prompts.Children()) > 0 {
-		previous := aerc.focused
-		prompt := aerc.prompts.Pop().(*ExLine)
+func (skua *Skua) Draw(ctx *ui.Context) {
+	if len(skua.prompts.Children()) > 0 {
+		previous := skua.focused
+		prompt := skua.prompts.Pop().(*ExLine)
 		prompt.finish = func() {
-			aerc.statusbar.Pop()
-			aerc.focus(previous)
+			skua.statusbar.Pop()
+			skua.focus(previous)
 		}
 
-		aerc.statusbar.Push(prompt)
-		aerc.focus(prompt)
+		skua.statusbar.Push(prompt)
+		skua.focus(prompt)
 	}
-	aerc.grid.Draw(ctx)
-	if aerc.dialog != nil {
+	skua.grid.Draw(ctx)
+	if skua.dialog != nil {
 		w, h := ctx.Width(), ctx.Height()
-		if d, ok := aerc.dialog.(Dialog); ok {
+		if d, ok := skua.dialog.(Dialog); ok {
 			xstart, width := d.ContextWidth()
 			ystart, height := d.ContextHeight()
-			aerc.dialog.Draw(
+			skua.dialog.Draw(
 				ctx.Subcontext(xstart(w), ystart(h),
 					width(w), height(h)))
 		} else if w > 8 && h > 4 {
-			aerc.dialog.Draw(ctx.Subcontext(4, h/2-2, w-8, 4))
+			skua.dialog.Draw(ctx.Subcontext(4, h/2-2, w-8, 4))
 		}
 	}
-	if !aerc.keyhintPending.IsZero() && aerc.dialog == nil {
-		uiConf := aerc.SelectedAccountUiConfig()
-		if time.Since(aerc.keyhintPending) >= uiConf.KeyHintDelay {
-			bindings := aerc.getBindings()
+	if !skua.keyhintPending.IsZero() && skua.dialog == nil {
+		uiConf := skua.SelectedAccountUiConfig()
+		if time.Since(skua.keyhintPending) >= uiConf.KeyHintDelay {
+			bindings := skua.getBindings()
 			allBindings := bindings.Bindings
 			if bindings.Globals {
 				allBindings = append(allBindings, config.Binds().Global.Bindings...)
 			}
-			aerc.keyhint = NewKeyHint(allBindings, aerc.pendingKeys)
-			aerc.keyhintPending = time.Time{}
-			aerc.keyhintTimer = nil
+			skua.keyhint = NewKeyHint(allBindings, skua.pendingKeys)
+			skua.keyhintPending = time.Time{}
+			skua.keyhintTimer = nil
 		}
 	}
-	if aerc.keyhint != nil && aerc.dialog == nil &&
-		aerc.keyhint.HasEntries() {
+	if skua.keyhint != nil && skua.dialog == nil &&
+		skua.keyhint.HasEntries() {
 		w, h := ctx.Width(), ctx.Height()
-		uiConf := aerc.SelectedAccountUiConfig()
-		khW := aerc.keyhint.RequiredWidth() + 2
-		khH := min(aerc.keyhint.RequiredHeight()+2, h-2)
+		uiConf := skua.SelectedAccountUiConfig()
+		khW := skua.keyhint.RequiredWidth() + 2
+		khH := min(skua.keyhint.RequiredHeight()+2, h-2)
 		if khW > w-2 {
 			khW = w - 2
 		}
 		if khW > 0 && khH > 0 {
 			var x int
-			switch aerc.keyHintPosition(uiConf) {
+			switch skua.keyHintPosition(uiConf) {
 			case "bottom-left":
 				x = 1
 			case "bottom-center":
@@ -243,16 +243,16 @@ func (aerc *Aerc) Draw(ctx *ui.Context) {
 			}
 			y := max(h-khH-2, 1)
 			prefixStr := config.FormatKeyStrokes(
-				aerc.keyhint.Prefix())
-			box := ui.NewBox(aerc.keyhint, prefixStr, "", uiConf)
+				skua.keyhint.Prefix())
+			box := ui.NewBox(skua.keyhint, prefixStr, "", uiConf)
 			box.Draw(ctx.Subcontext(x, y, khW, khH))
 		}
 	}
 }
 
-func (aerc *Aerc) HumanReadableBindings() []string {
+func (skua *Skua) HumanReadableBindings() []string {
 	var result []string
-	binds := aerc.getBindings()
+	binds := skua.getBindings()
 	format := func(s string) string {
 		return strings.ReplaceAll(s, "%", "%%")
 	}
@@ -291,12 +291,12 @@ func (aerc *Aerc) HumanReadableBindings() []string {
 	return result
 }
 
-func (aerc *Aerc) getBindings() *config.KeyBindings {
+func (skua *Skua) getBindings() *config.KeyBindings {
 	selectedAccountName := ""
-	if aerc.SelectedAccount() != nil {
-		selectedAccountName = aerc.SelectedAccount().acct.Name
+	if skua.SelectedAccount() != nil {
+		selectedAccountName = skua.SelectedAccount().acct.Name
 	}
-	switch view := aerc.SelectedTabContent().(type) {
+	switch view := skua.SelectedTabContent().(type) {
 	case *AccountView:
 		binds := config.Binds().MessageList.ForAccount(selectedAccountName)
 		return binds.ForFolder(view.SelectedDirectory())
@@ -334,21 +334,21 @@ func (aerc *Aerc) getBindings() *config.KeyBindings {
 	}
 }
 
-func (aerc *Aerc) clearKeyhint() {
-	aerc.keyhint = nil
-	aerc.keyhintPending = time.Time{}
-	if aerc.keyhintTimer != nil {
-		aerc.keyhintTimer.Stop()
-		aerc.keyhintTimer = nil
+func (skua *Skua) clearKeyhint() {
+	skua.keyhint = nil
+	skua.keyhintPending = time.Time{}
+	if skua.keyhintTimer != nil {
+		skua.keyhintTimer.Stop()
+		skua.keyhintTimer = nil
 	}
 }
 
-func (aerc *Aerc) simulate(strokes []config.KeyStroke) {
-	aerc.pendingKeys = []config.KeyStroke{}
-	aerc.clearKeyhint()
-	bindings := aerc.getBindings()
-	complete := aerc.SelectedAccountUiConfig().CompletionMinChars != config.MANUAL_COMPLETE
-	aerc.simulating += 1
+func (skua *Skua) simulate(strokes []config.KeyStroke) {
+	skua.pendingKeys = []config.KeyStroke{}
+	skua.clearKeyhint()
+	bindings := skua.getBindings()
+	complete := skua.SelectedAccountUiConfig().CompletionMinChars != config.MANUAL_COMPLETE
+	skua.simulating += 1
 
 	for _, stroke := range strokes {
 		simulated := vaxis.Key{
@@ -368,14 +368,14 @@ func (aerc *Aerc) simulate(strokes []config.KeyStroke) {
 
 			simulated.Text = string(stroke.Key)
 		}
-		aerc.Event(simulated)
+		skua.Event(simulated)
 		complete = stroke == bindings.CompleteKey
 	}
-	aerc.simulating -= 1
-	if exline, ok := aerc.focused.(*ExLine); ok {
+	skua.simulating -= 1
+	if exline, ok := skua.focused.(*ExLine); ok {
 		// we are still focused on the exline, turn on tab complete
 		exline.TabComplete(func(ctx context.Context, cmd string) ([]opt.Completion, string) {
-			return aerc.complete(ctx, cmd)
+			return skua.complete(ctx, cmd)
 		})
 		if complete {
 			// force completion now
@@ -384,7 +384,7 @@ func (aerc *Aerc) simulate(strokes []config.KeyStroke) {
 	}
 }
 
-func (aerc *Aerc) Event(event vaxis.Event) bool {
+func (skua *Skua) Event(event vaxis.Event) bool {
 	if config.General().QuakeMode {
 		if e, ok := event.(vaxis.Key); ok && e.MatchString("F1") {
 			ToggleQuake()
@@ -392,12 +392,12 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 		}
 	}
 
-	if aerc.dialog != nil {
-		return aerc.dialog.Event(event)
+	if skua.dialog != nil {
+		return skua.dialog.Event(event)
 	}
 
-	if aerc.focused != nil {
-		return aerc.focused.Event(event)
+	if skua.focused != nil {
+		return skua.focused.Event(event)
 	}
 
 	switch event := event.(type) {
@@ -405,14 +405,14 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 	case vaxis.Key:
 		// If we are in a bracketed paste, don't process the keys for
 		// bindings
-		if aerc.pasting {
-			interactive, ok := aerc.SelectedTabContent().(ui.Interactive)
+		if skua.pasting {
+			interactive, ok := skua.SelectedTabContent().(ui.Interactive)
 			if ok {
 				return interactive.Event(event)
 			}
 			return false
 		}
-		aerc.statusline.Expire()
+		skua.statusline.Expire()
 		stroke := config.KeyStroke{
 			Modifiers: event.Modifiers,
 		}
@@ -423,26 +423,26 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 		default:
 			stroke.Key = event.Keycode
 		}
-		aerc.pendingKeys = append(aerc.pendingKeys, stroke)
+		skua.pendingKeys = append(skua.pendingKeys, stroke)
 		ui.Invalidate()
-		bindings := aerc.getBindings()
+		bindings := skua.getBindings()
 		incomplete := false
-		result, strokes := bindings.GetBinding(aerc.pendingKeys)
+		result, strokes := bindings.GetBinding(skua.pendingKeys)
 		switch result {
 		case config.BINDING_FOUND:
-			aerc.clearKeyhint()
-			aerc.simulate(strokes)
+			skua.clearKeyhint()
+			skua.simulate(strokes)
 			return true
 		case config.BINDING_INCOMPLETE:
 			incomplete = true
 		case config.BINDING_NOT_FOUND:
 		}
 		if bindings.Globals {
-			result, strokes = config.Binds().Global.GetBinding(aerc.pendingKeys)
+			result, strokes = config.Binds().Global.GetBinding(skua.pendingKeys)
 			switch result {
 			case config.BINDING_FOUND:
-				aerc.clearKeyhint()
-				aerc.simulate(strokes)
+				skua.clearKeyhint()
+				skua.simulate(strokes)
 				return true
 			case config.BINDING_INCOMPLETE:
 				incomplete = true
@@ -450,64 +450,64 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 			}
 		}
 		if !incomplete {
-			aerc.pendingKeys = []config.KeyStroke{}
-			aerc.clearKeyhint()
+			skua.pendingKeys = []config.KeyStroke{}
+			skua.clearKeyhint()
 			exKey := bindings.ExKey
-			if aerc.simulating > 0 {
+			if skua.simulating > 0 {
 				// Keybindings still use : even if you change the ex key
 				exKey = config.Binds().Global.ExKey
 			}
-			if aerc.isExKey(event, exKey) {
-				aerc.BeginExCommand("")
+			if skua.isExKey(event, exKey) {
+				skua.BeginExCommand("")
 				return true
 			}
-			interactive, ok := aerc.SelectedTabContent().(ui.Interactive)
+			interactive, ok := skua.SelectedTabContent().(ui.Interactive)
 			if ok {
 				return interactive.Event(event)
 			}
 			return false
 		}
-		if incomplete && aerc.simulating == 0 && aerc.SelectedAccountUiConfig().KeyHint {
-			if aerc.keyhint != nil {
-				bindings := aerc.getBindings()
+		if incomplete && skua.simulating == 0 && skua.SelectedAccountUiConfig().KeyHint {
+			if skua.keyhint != nil {
+				bindings := skua.getBindings()
 				allBindings := bindings.Bindings
 				if bindings.Globals {
 					allBindings = append(allBindings, config.Binds().Global.Bindings...)
 				}
-				aerc.keyhint = NewKeyHint(allBindings, aerc.pendingKeys)
-			} else if aerc.keyhintPending.IsZero() {
-				aerc.keyhintPending = time.Now()
-				delay := aerc.SelectedAccountUiConfig().KeyHintDelay
-				aerc.keyhintTimer = time.AfterFunc(delay, func() {
+				skua.keyhint = NewKeyHint(allBindings, skua.pendingKeys)
+			} else if skua.keyhintPending.IsZero() {
+				skua.keyhintPending = time.Now()
+				delay := skua.SelectedAccountUiConfig().KeyHintDelay
+				skua.keyhintTimer = time.AfterFunc(delay, func() {
 					ui.Invalidate()
 				})
 			}
 		}
 	case vaxis.Mouse:
-		aerc.grid.MouseEvent(event.Col, event.Row, event)
+		skua.grid.MouseEvent(event.Col, event.Row, event)
 		return true
 	case vaxis.PasteStartEvent:
-		aerc.pasting = true
-		interactive, ok := aerc.SelectedTabContent().(ui.Interactive)
+		skua.pasting = true
+		interactive, ok := skua.SelectedTabContent().(ui.Interactive)
 		if ok {
 			return interactive.Event(event)
 		}
 		return false
 	case vaxis.PasteEndEvent:
-		aerc.pasting = false
-		interactive, ok := aerc.SelectedTabContent().(ui.Interactive)
+		skua.pasting = false
+		interactive, ok := skua.SelectedTabContent().(ui.Interactive)
 		if ok {
 			return interactive.Event(event)
 		}
 		return false
 	case vaxis.FocusIn:
-		if focusable, ok := aerc.SelectedTabContent().(ui.Focusable); ok {
+		if focusable, ok := skua.SelectedTabContent().(ui.Focusable); ok {
 			focusable.Focus(true)
 			return true
 		}
 		return false
 	case vaxis.FocusOut:
-		if focusable, ok := aerc.SelectedTabContent().(ui.Focusable); ok {
+		if focusable, ok := skua.SelectedTabContent().(ui.Focusable); ok {
 			focusable.Focus(false)
 			return true
 		}
@@ -519,7 +519,7 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 		// change in order to repaint itself.
 		processed := false
 		i := 0
-		for tab := aerc.tabs.Get(0); tab != nil; tab = aerc.tabs.Get(i) {
+		for tab := skua.tabs.Get(0); tab != nil; tab = skua.tabs.Get(i) {
 			i++
 			if interactive, ok := tab.Content.(ui.Interactive); ok {
 				processed = interactive.Event(event) || processed
@@ -530,19 +530,19 @@ func (aerc *Aerc) Event(event vaxis.Event) bool {
 	return false
 }
 
-func (aerc *Aerc) SelectedAccount() *AccountView {
-	return aerc.account(aerc.SelectedTabContent())
+func (skua *Skua) SelectedAccount() *AccountView {
+	return skua.account(skua.SelectedTabContent())
 }
 
-func (aerc *Aerc) Account(name string) (*AccountView, error) {
-	if acct, ok := aerc.accounts[name]; ok {
+func (skua *Skua) Account(name string) (*AccountView, error) {
+	if acct, ok := skua.accounts[name]; ok {
 		return acct, nil
 	}
 	return nil, fmt.Errorf("account <%s> not found", name)
 }
 
-func (aerc *Aerc) PrevAccount() (*AccountView, error) {
-	cur := aerc.SelectedAccount()
+func (skua *Skua) PrevAccount() (*AccountView, error) {
+	cur := skua.SelectedAccount()
 	if cur == nil {
 		return nil, fmt.Errorf("no account selected, cannot get prev")
 	}
@@ -553,14 +553,14 @@ func (aerc *Aerc) PrevAccount() (*AccountView, error) {
 				i = len(config.Accounts) - 1
 			}
 			conf = config.Accounts[i]
-			return aerc.Account(conf.Name)
+			return skua.Account(conf.Name)
 		}
 	}
 	return nil, fmt.Errorf("no prev account")
 }
 
-func (aerc *Aerc) NextAccount() (*AccountView, error) {
-	cur := aerc.SelectedAccount()
+func (skua *Skua) NextAccount() (*AccountView, error) {
+	cur := skua.SelectedAccount()
 	if cur == nil {
 		return nil, fmt.Errorf("no account selected, cannot get next")
 	}
@@ -571,21 +571,21 @@ func (aerc *Aerc) NextAccount() (*AccountView, error) {
 				i = 0
 			}
 			conf = config.Accounts[i]
-			return aerc.Account(conf.Name)
+			return skua.Account(conf.Name)
 		}
 	}
 	return nil, fmt.Errorf("no next account")
 }
 
-func (aerc *Aerc) AccountNames() []string {
+func (skua *Skua) AccountNames() []string {
 	results := make([]string, 0)
-	for name := range aerc.accounts {
+	for name := range skua.accounts {
 		results = append(results, name)
 	}
 	return results
 }
 
-func (aerc *Aerc) account(d ui.Drawable) *AccountView {
+func (skua *Skua) account(d ui.Drawable) *AccountView {
 	switch tab := d.(type) {
 	case *AccountView:
 		return tab
@@ -597,140 +597,140 @@ func (aerc *Aerc) account(d ui.Drawable) *AccountView {
 	return nil
 }
 
-func (aerc *Aerc) SelectedAccountUiConfig() *config.UIConfig {
-	acct := aerc.SelectedAccount()
+func (skua *Skua) SelectedAccountUiConfig() *config.UIConfig {
+	acct := skua.SelectedAccount()
 	if acct == nil {
 		return config.Ui()
 	}
 	return acct.UiConfig()
 }
 
-func (aerc *Aerc) SelectedTabContent() ui.Drawable {
-	tab := aerc.tabs.Selected()
+func (skua *Skua) SelectedTabContent() ui.Drawable {
+	tab := skua.tabs.Selected()
 	if tab == nil {
 		return nil
 	}
 	return tab.Content
 }
 
-func (aerc *Aerc) SelectedTab() *ui.Tab {
-	return aerc.tabs.Selected()
+func (skua *Skua) SelectedTab() *ui.Tab {
+	return skua.tabs.Selected()
 }
 
-func (aerc *Aerc) NewTab(clickable ui.Drawable, name string, background bool) *ui.Tab {
-	tab := aerc.tabs.Add(clickable, name, background)
-	aerc.UpdateStatus()
+func (skua *Skua) NewTab(clickable ui.Drawable, name string, background bool) *ui.Tab {
+	tab := skua.tabs.Add(clickable, name, background)
+	skua.UpdateStatus()
 	return tab
 }
 
-func (aerc *Aerc) RemoveTab(tab ui.Drawable, closeContent bool) {
-	aerc.tabs.Remove(tab)
-	aerc.UpdateStatus()
+func (skua *Skua) RemoveTab(tab ui.Drawable, closeContent bool) {
+	skua.tabs.Remove(tab)
+	skua.UpdateStatus()
 	if content, ok := tab.(ui.Closeable); ok && closeContent {
 		content.Close()
 	}
 }
 
-func (aerc *Aerc) ReplaceTab(tabSrc ui.Drawable, tabTarget ui.Drawable, name string, closeSrc bool) {
-	aerc.tabs.Replace(tabSrc, tabTarget, name)
+func (skua *Skua) ReplaceTab(tabSrc ui.Drawable, tabTarget ui.Drawable, name string, closeSrc bool) {
+	skua.tabs.Replace(tabSrc, tabTarget, name)
 	if content, ok := tabSrc.(ui.Closeable); ok && closeSrc {
 		content.Close()
 	}
 }
 
-func (aerc *Aerc) MoveTab(i int, relative bool) {
-	aerc.tabs.MoveTab(i, relative)
+func (skua *Skua) MoveTab(i int, relative bool) {
+	skua.tabs.MoveTab(i, relative)
 }
 
-func (aerc *Aerc) PinTab() {
-	aerc.tabs.PinTab()
+func (skua *Skua) PinTab() {
+	skua.tabs.PinTab()
 }
 
-func (aerc *Aerc) UnpinTab() {
-	aerc.tabs.UnpinTab()
+func (skua *Skua) UnpinTab() {
+	skua.tabs.UnpinTab()
 }
 
-func (aerc *Aerc) NextTab() {
-	aerc.tabs.NextTab()
+func (skua *Skua) NextTab() {
+	skua.tabs.NextTab()
 }
 
-func (aerc *Aerc) PrevTab() {
-	aerc.tabs.PrevTab()
+func (skua *Skua) PrevTab() {
+	skua.tabs.PrevTab()
 }
 
-func (aerc *Aerc) SelectTab(name string) bool {
-	ok := aerc.tabs.SelectName(name)
+func (skua *Skua) SelectTab(name string) bool {
+	ok := skua.tabs.SelectName(name)
 	if ok {
-		aerc.UpdateStatus()
+		skua.UpdateStatus()
 	}
 	return ok
 }
 
-func (aerc *Aerc) SelectTabIndex(index int) bool {
-	ok := aerc.tabs.Select(index)
+func (skua *Skua) SelectTabIndex(index int) bool {
+	ok := skua.tabs.Select(index)
 	if ok {
-		aerc.UpdateStatus()
+		skua.UpdateStatus()
 	}
 	return ok
 }
 
-func (aerc *Aerc) SelectTabAtOffset(offset int) {
-	aerc.tabs.SelectOffset(offset)
+func (skua *Skua) SelectTabAtOffset(offset int) {
+	skua.tabs.SelectOffset(offset)
 }
 
-func (aerc *Aerc) TabNames() []string {
-	return aerc.tabs.Names()
+func (skua *Skua) TabNames() []string {
+	return skua.tabs.Names()
 }
 
-func (aerc *Aerc) SelectPreviousTab() bool {
-	return aerc.tabs.SelectPrevious()
+func (skua *Skua) SelectPreviousTab() bool {
+	return skua.tabs.SelectPrevious()
 }
 
-func (aerc *Aerc) UpdateStatus() {
-	if acct := aerc.SelectedAccount(); acct != nil {
-		aerc.statusline.Update(acct)
+func (skua *Skua) UpdateStatus() {
+	if acct := skua.SelectedAccount(); acct != nil {
+		skua.statusline.Update(acct)
 	} else {
-		aerc.statusline.Clear()
+		skua.statusline.Clear()
 	}
 }
 
-func (aerc *Aerc) SetError(err string) {
-	aerc.statusline.SetError(err)
+func (skua *Skua) SetError(err string) {
+	skua.statusline.SetError(err)
 }
 
-func (aerc *Aerc) PushStatus(text string, expiry time.Duration) *StatusMessage {
-	return aerc.statusline.Push(text, expiry)
+func (skua *Skua) PushStatus(text string, expiry time.Duration) *StatusMessage {
+	return skua.statusline.Push(text, expiry)
 }
 
-func (aerc *Aerc) PushSticky(text string, expiry time.Duration) *StatusMessage {
-	return aerc.statusline.PushSticky(text, expiry)
+func (skua *Skua) PushSticky(text string, expiry time.Duration) *StatusMessage {
+	return skua.statusline.PushSticky(text, expiry)
 }
 
-func (aerc *Aerc) RemoveStatus(msg *StatusMessage) {
-	aerc.statusline.Remove(msg)
+func (skua *Skua) RemoveStatus(msg *StatusMessage) {
+	skua.statusline.Remove(msg)
 }
 
-func (aerc *Aerc) PushError(text string) *StatusMessage {
-	return aerc.statusline.PushError(text)
+func (skua *Skua) PushError(text string) *StatusMessage {
+	return skua.statusline.PushError(text)
 }
 
-func (aerc *Aerc) PushWarning(text string) *StatusMessage {
-	return aerc.statusline.PushWarning(text)
+func (skua *Skua) PushWarning(text string) *StatusMessage {
+	return skua.statusline.PushWarning(text)
 }
 
-func (aerc *Aerc) PushSuccess(text string) *StatusMessage {
-	return aerc.statusline.PushSuccess(text)
+func (skua *Skua) PushSuccess(text string) *StatusMessage {
+	return skua.statusline.PushSuccess(text)
 }
 
-func (aerc *Aerc) focus(item ui.Interactive) {
-	if aerc.focused == item {
+func (skua *Skua) focus(item ui.Interactive) {
+	if skua.focused == item {
 		return
 	}
-	if aerc.focused != nil {
-		aerc.focused.Focus(false)
+	if skua.focused != nil {
+		skua.focused.Focus(false)
 	}
-	aerc.focused = item
-	interactive, ok := aerc.SelectedTabContent().(ui.Interactive)
+	skua.focused = item
+	interactive, ok := skua.SelectedTabContent().(ui.Interactive)
 	if item != nil {
 		item.Focus(true)
 		if ok {
@@ -741,53 +741,53 @@ func (aerc *Aerc) focus(item ui.Interactive) {
 	}
 }
 
-func (aerc *Aerc) BeginExCommand(cmd string) {
-	previous := aerc.focused
+func (skua *Skua) BeginExCommand(cmd string) {
+	previous := skua.focused
 	var tabComplete func(context.Context, string) ([]opt.Completion, string)
-	if aerc.simulating != 0 {
+	if skua.simulating != 0 {
 		// Don't try to draw completions for simulated events
 		tabComplete = nil
 	} else {
-		tabComplete = aerc.complete
+		tabComplete = skua.complete
 	}
 	exline := NewExLine(cmd, func(cmd string) {
-		err := aerc.cmd(cmd, nil, nil)
+		err := skua.cmd(cmd, nil, nil)
 		if err != nil {
-			aerc.PushError(err.Error())
+			skua.PushError(err.Error())
 		}
 		// only add to history if this is an unsimulated command,
 		// ie one not executed from a keybinding
-		if aerc.simulating == 0 {
-			aerc.cmdHistory.Add(cmd)
+		if skua.simulating == 0 {
+			skua.cmdHistory.Add(cmd)
 		}
 	}, func() {
-		aerc.statusbar.Pop()
-		aerc.focus(previous)
-	}, tabComplete, aerc.cmdHistory)
-	aerc.statusbar.Push(exline)
-	aerc.focus(exline)
+		skua.statusbar.Pop()
+		skua.focus(previous)
+	}, tabComplete, skua.cmdHistory)
+	skua.statusbar.Push(exline)
+	skua.focus(exline)
 }
 
-func (aerc *Aerc) PushPrompt(prompt *ExLine) {
-	aerc.prompts.Push(prompt)
+func (skua *Skua) PushPrompt(prompt *ExLine) {
+	skua.prompts.Push(prompt)
 }
 
-func (aerc *Aerc) RegisterPrompt(prompt string, cmd string) {
+func (skua *Skua) RegisterPrompt(prompt string, cmd string) {
 	p := NewPrompt(prompt, func(text string) {
 		if text != "" {
 			cmd += " " + opt.QuoteArg(text)
 		}
-		err := aerc.cmd(cmd, nil, nil)
+		err := skua.cmd(cmd, nil, nil)
 		if err != nil {
-			aerc.PushError(err.Error())
+			skua.PushError(err.Error())
 		}
 	}, func(ctx context.Context, cmd string) ([]opt.Completion, string) {
 		return nil, "" // TODO: completions
 	})
-	aerc.prompts.Push(p)
+	skua.prompts.Push(p)
 }
 
-func (aerc *Aerc) RegisterChoices(choices []Choice) {
+func (skua *Skua) RegisterChoices(choices []Choice) {
 	cmds := make(map[string]string)
 	texts := []string{}
 	for _, c := range choices {
@@ -804,17 +804,17 @@ func (aerc *Aerc) RegisterChoices(choices []Choice) {
 		if !ok {
 			return
 		}
-		err := aerc.cmd(cmd, nil, nil)
+		err := skua.cmd(cmd, nil, nil)
 		if err != nil {
-			aerc.PushError(err.Error())
+			skua.PushError(err.Error())
 		}
 	}, func(ctx context.Context, cmd string) ([]opt.Completion, string) {
 		return nil, "" // TODO: completions
 	})
-	aerc.prompts.Push(p)
+	skua.prompts.Push(p)
 }
 
-func (aerc *Aerc) Command(args []string) error {
+func (skua *Skua) Command(args []string) error {
 	switch {
 	case len(args) == 0:
 		return nil // noop success, i.e. ping
@@ -823,39 +823,39 @@ func (aerc *Aerc) Command(args []string) error {
 		if err != nil {
 			return err
 		}
-		return aerc.mailto(mailto)
+		return skua.mailto(mailto)
 	case strings.HasPrefix(args[0], "mbox:"):
-		return aerc.mbox(args[0])
+		return skua.mbox(args[0])
 	case strings.HasPrefix(args[0], ":"):
 		cmdline := args[0]
 		if len(args) > 1 {
 			cmdline = opt.QuoteArgs(args...).String()
 		}
 		defer ui.Invalidate()
-		return aerc.cmd(cmdline, nil, nil)
+		return skua.cmd(cmdline, nil, nil)
 	default:
 		return errors.New("command not understood")
 	}
 }
 
-func (aerc *Aerc) DirectCommand(cmdline string) error {
+func (skua *Skua) DirectCommand(cmdline string) error {
 	defer ui.Invalidate()
-	return aerc.cmd(cmdline, nil, nil)
+	return skua.cmd(cmdline, nil, nil)
 }
 
 // Schedule implements ipc.Handler: IPC commands run on the main loop like
 // key bindings do.
-func (aerc *Aerc) Schedule(fn func()) {
+func (skua *Skua) Schedule(fn func()) {
 	ui.QueueFunc(fn)
 }
 
 // ReportError implements ipc.Handler for commands whose IPC client did not
 // wait for the result. The IPC server has already logged the error.
-func (aerc *Aerc) ReportError(err error) {
-	aerc.PushError(err.Error())
+func (skua *Skua) ReportError(err error) {
+	skua.PushError(err.Error())
 }
 
-func (aerc *Aerc) mailto(addr *url.URL) error {
+func (skua *Skua) mailto(addr *url.URL) error {
 	var subject string
 	var body string
 	var acctName string
@@ -910,9 +910,9 @@ func (aerc *Aerc) mailto(addr *url.URL) error {
 		}
 	}
 
-	acct := aerc.SelectedAccount()
+	acct := skua.SelectedAccount()
 	if acctName != "" {
-		if a, ok := aerc.accounts[acctName]; ok && a != nil {
+		if a, ok := skua.accounts[acctName]; ok && a != nil {
 			acct = a
 		}
 	}
@@ -939,7 +939,7 @@ func (aerc *Aerc) mailto(addr *url.URL) error {
 	if to == nil {
 		composer.FocusEditor("to")
 	}
-	composer.Tab = aerc.NewTab(composer, title, false)
+	composer.Tab = skua.NewTab(composer, title, false)
 
 	for _, file := range attachments {
 		composer.AddAttachment(file)
@@ -947,12 +947,12 @@ func (aerc *Aerc) mailto(addr *url.URL) error {
 	return nil
 }
 
-func (aerc *Aerc) mbox(source string) error {
+func (skua *Skua) mbox(source string) error {
 	acctConf := config.AccountConfig{}
-	if selectedAcct := aerc.SelectedAccount(); selectedAcct != nil {
+	if selectedAcct := skua.SelectedAccount(); selectedAcct != nil {
 		acctConf = *selectedAcct.acct
 		info := fmt.Sprintf("Loading outgoing mbox mail settings from account [%s]", selectedAcct.Name())
-		aerc.PushStatus(info, 10*time.Second)
+		skua.PushStatus(info, 10*time.Second)
 		log.Debugf(info)
 	} else {
 		acctConf.From = &mail.Address{Address: "user@localhost"}
@@ -968,17 +968,17 @@ func (aerc *Aerc) mbox(source string) error {
 
 	mboxView, err := NewAccountView(&acctConf, nil)
 	if err != nil {
-		aerc.NewTab(errorScreen(err.Error()), acctConf.Name, false)
+		skua.NewTab(errorScreen(err.Error()), acctConf.Name, false)
 	} else {
-		aerc.accounts[acctConf.Name] = mboxView
-		aerc.NewTab(mboxView, acctConf.Name, false)
+		skua.accounts[acctConf.Name] = mboxView
+		skua.NewTab(mboxView, acctConf.Name, false)
 	}
 	return nil
 }
 
-func (aerc *Aerc) CloseBackends() error {
+func (skua *Skua) CloseBackends() error {
 	var returnErr error
-	for _, acct := range aerc.accounts {
+	for _, acct := range skua.accounts {
 		var raw any = acct.worker.Backend
 		c, ok := raw.(io.Closer)
 		if !ok {
@@ -993,24 +993,24 @@ func (aerc *Aerc) CloseBackends() error {
 	return returnErr
 }
 
-func (aerc *Aerc) AddDialog(d ui.DrawableInteractive) {
-	aerc.dialog = d
-	aerc.Invalidate()
+func (skua *Skua) AddDialog(d ui.DrawableInteractive) {
+	skua.dialog = d
+	skua.Invalidate()
 }
 
-func (aerc *Aerc) CloseDialog() {
-	aerc.dialog = nil
-	aerc.Invalidate()
+func (skua *Skua) CloseDialog() {
+	skua.dialog = nil
+	skua.Invalidate()
 }
 
-func (aerc *Aerc) GetPassword(title string, prompt string) (chText chan string, chErr chan error) {
+func (skua *Skua) GetPassword(title string, prompt string) (chText chan string, chErr chan error) {
 	chText = make(chan string, 1)
 	chErr = make(chan error, 1)
 	getPasswd := NewGetPasswd(title, prompt, func(pw string, err error) {
 		defer func() {
 			close(chErr)
 			close(chText)
-			aerc.CloseDialog()
+			skua.CloseDialog()
 		}()
 		if err != nil {
 			chErr <- err
@@ -1019,15 +1019,15 @@ func (aerc *Aerc) GetPassword(title string, prompt string) (chText chan string, 
 		chErr <- nil
 		chText <- pw
 	})
-	aerc.AddDialog(getPasswd)
+	skua.AddDialog(getPasswd)
 
 	return
 }
 
-func (aerc *Aerc) DecryptKeys(keys []openpgp.Key, symmetric bool) (b []byte, err error) {
+func (skua *Skua) DecryptKeys(keys []openpgp.Key, symmetric bool) (b []byte, err error) {
 	for _, key := range keys {
 		ident := key.Entity.PrimaryIdentity()
-		chPass, chErr := aerc.GetPassword("Decrypt PGP private key",
+		chPass, chErr := skua.GetPassword("Decrypt PGP private key",
 			fmt.Sprintf("Enter password for %s (%8X)\nPress <ESC> to cancel",
 				ident.Name, key.PublicKey.KeyId))
 
@@ -1060,7 +1060,7 @@ func errorScreen(s string) ui.Drawable {
 	return grid
 }
 
-func (aerc *Aerc) isExKey(key vaxis.Key, exKey config.KeyStroke) bool {
+func (skua *Skua) isExKey(key vaxis.Key, exKey config.KeyStroke) bool {
 	return key.Matches(exKey.Key, exKey.Modifiers)
 }
 
@@ -1087,7 +1087,7 @@ func CmdFallbackSearch(cmds []string, silent bool) (string, error) {
 	return "", fmt.Errorf("no command found in PATH: %s", tried)
 }
 
-func (aerc *Aerc) keyHintPosition(uiConf *config.UIConfig) string {
+func (skua *Skua) keyHintPosition(uiConf *config.UIConfig) string {
 	if uiConf.KeyHintPosition != "" {
 		return uiConf.KeyHintPosition
 	}

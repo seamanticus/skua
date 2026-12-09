@@ -1,6 +1,6 @@
 # vim: ft=dosini
 #
-# aerc monochrome styleset
+# skua monochrome styleset
 #
 
 *.default = true

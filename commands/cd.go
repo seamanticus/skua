@@ -19,7 +19,7 @@ func init() {
 }
 
 func (ChangeDirectory) Description() string {
-	return "Change aerc's current working directory."
+	return "Change skua's current working directory."
 }
 
 func (ChangeDirectory) Context() CommandContext {

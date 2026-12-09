@@ -70,7 +70,7 @@ type AccountWizard struct {
 }
 
 func showPasswordWarning() {
-	accountConfig := xdg.TildeHome(xdg.ConfigPath("aerc", "accounts.conf"))
+	accountConfig := xdg.TildeHome(xdg.ConfigPath("skua", "accounts.conf"))
 	title := "ATTENTION"
 	text := `
 The Wizard will store your passwords as clear text in:
@@ -275,14 +275,14 @@ func NewAccountWizard() *AccountWizard {
 	// CONFIGURE_BASICS
 	basics := NewConfigStep(
 		`
-Welcome to aerc! Let's configure your account.
+Welcome to skua! Let's configure your account.
 
 Key bindings:
 
   <Tab>, <Down> or <Ctrl+j>       Next field
   <Shift+Tab>, <Up> or <Ctrl+k>   Previous field
   <Ctrl+x>                        Ex command
-  <Ctrl+q>                        Exit aerc
+  <Ctrl+q>                        Exit skua
 `,
 		&wizard.basics,
 	)
@@ -357,10 +357,10 @@ You can go back and double check your settings, or choose [Finish] to
 save your settings to %s/accounts.conf.
 
 Make sure to review the contents of this file and read the
-aerc-accounts(5) man page for guidance and further tweaking.
+skua-accounts(5) man page for guidance and further tweaking.
 
 To add another account in the future, run ':new-account'.
-`, xdg.TildeHome(xdg.ConfigPath("aerc"))),
+`, xdg.TildeHome(xdg.ConfigPath("skua"))),
 		&wizard.complete,
 	)
 	complete.AddField(
@@ -417,7 +417,7 @@ func (wizard *AccountWizard) errorFor(d ui.Interactive, err error) {
 }
 
 func (wizard *AccountWizard) finish(tutorial bool) {
-	accountsConf := xdg.ConfigPath("aerc", "accounts.conf")
+	accountsConf := xdg.ConfigPath("skua", "accounts.conf")
 
 	// Validation
 	if wizard.accountName.String() == "" {
@@ -534,14 +534,14 @@ func (wizard *AccountWizard) finish(tutorial bool) {
 		NewTab(errorScreen(err.Error()), account.Name)
 		return
 	}
-	aerc.accounts[account.Name] = view
+	skua.accounts[account.Name] = view
 	NewTab(view, account.Name)
 
 	if tutorial {
-		name := "aerc-tutorial"
-		if _, err := os.Stat("./aerc-tutorial.7"); !os.IsNotExist(err) {
+		name := "skua-tutorial"
+		if _, err := os.Stat("./skua-tutorial.7"); !os.IsNotExist(err) {
 			// For development
-			name = "./aerc-tutorial.7"
+			name = "./skua-tutorial.7"
 		}
 		term, err := NewTerminal(exec.Command("man", name))
 		if err != nil {

@@ -67,7 +67,7 @@ func (r Rebase) Execute(args []string) error {
 	}
 
 	rebase := newRebase(commits)
-	f, err := os.CreateTemp(config.General().TempDir, "aerc-patch-rebase-*")
+	f, err := os.CreateTemp(config.General().TempDir, "skua-patch-rebase-*")
 	if err != nil {
 		return err
 	}
@@ -150,21 +150,21 @@ func newRebase(commits []models.Commit) *rebase {
 const (
 	header string = ""
 	footer string = `
-# Rebase aerc's patch data. This will not affect the underlying repository in
+# Rebase skua's patch data. This will not affect the underlying repository in
 # any way.
 #
 # Change the name in the first column to assign a new tag to a commit. To group
 # multiple commits, use the same tag name.
 #
-# An 'untracked' tag indicates that aerc lost track of that commit, either due
-# to a commit-hash change or because that commit was applied outside of aerc.
+# An 'untracked' tag indicates that skua lost track of that commit, either due
+# to a commit-hash change or because that commit was applied outside of skua.
 #
 # Do not change anything else besides the tag names (first column).
 #
 # Do not reorder the lines. The ordering should remain as in the repository.
 #
 # If you remove a line or keep an 'untracked' tag, those commits will be removed
-# from aerc's patch tracking.
+# from skua's patch tracking.
 #
 `
 )

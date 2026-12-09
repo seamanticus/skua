@@ -200,7 +200,7 @@ func generateFilename(part *models.BodyStructure) string {
 	switch filename {
 	case "", ".", "..":
 		timestamp := time.Now().Format("2006-01-02-150405")
-		filename = fmt.Sprintf("aerc_%v", timestamp)
+		filename = fmt.Sprintf("skua_%v", timestamp)
 	default:
 		// already have a valid name
 	}

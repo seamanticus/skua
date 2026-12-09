@@ -42,9 +42,9 @@ func (Recover) Options() string {
 
 func (*Recover) CompleteFile(arg string) []string {
 	// file name of temp file is hard-coded in the NewComposer() function
-	composePath := xdg.StatePath("aerc", "compose")
+	composePath := xdg.StatePath("skua", "compose")
 	files, err := filepath.Glob(
-		filepath.Join(composePath, "aerc-compose-*.eml"),
+		filepath.Join(composePath, "skua-compose-*.eml"),
 	)
 	if err != nil {
 		return nil

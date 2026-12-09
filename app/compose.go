@@ -104,10 +104,10 @@ func NewComposer(
 		h = new(mail.Header)
 	}
 
-	composePath := xdg.StatePath("aerc", "compose")
+	composePath := xdg.StatePath("skua", "compose")
 	_ = os.MkdirAll(composePath, 0o700)
 
-	email, err := os.CreateTemp(composePath, "aerc-compose-*.eml")
+	email, err := os.CreateTemp(composePath, "skua-compose-*.eml")
 	if err != nil {
 		// TODO: handle this better
 		return nil, err
@@ -649,7 +649,7 @@ func (c *Composer) setUpFields(
 	if err != nil {
 		log.Warnf("failed to parse rendered template '%s' as email: %v",
 			template, err)
-		// For backward compatibility with old aerc which supported
+		// For backward compatibility with old skua which supported
 		// templates that don't parse as an email.
 
 		return c.setContents(bytes.NewReader(buf))
@@ -1356,8 +1356,8 @@ func (c *Composer) showTerminal() error {
 	}
 	editor := exec.Command("/bin/sh", "-c", editorName+" "+c.email.Name())
 	env := os.Environ()
-	env = append(env, fmt.Sprintf("AERC_ACCOUNT=%s", c.Account().Name()))
-	env = append(env, fmt.Sprintf("AERC_ADDRESS_BOOK_CMD=%s", c.Account().AccountConfig().AddressBookCmd))
+	env = append(env, fmt.Sprintf("SKUA_ACCOUNT=%s", c.Account().Name()))
+	env = append(env, fmt.Sprintf("SKUA_ADDRESS_BOOK_CMD=%s", c.Account().AccountConfig().AddressBookCmd))
 	editor.Env = env
 
 	c.editor, err = NewTerminal(editor)
@@ -1961,7 +1961,7 @@ func (c *Composer) checkEncryptionKeys(_ string) bool {
 		// explicitly call c.SetEncrypt(false) when encryption is not possible
 		c.SetEncrypt(false)
 		st := fmt.Sprintf("Cannot encrypt: %v", err)
-		aerc.statusline.PushError(st)
+		skua.statusline.PushError(st)
 		return false
 	}
 	var mk []string
@@ -1980,7 +1980,7 @@ func (c *Composer) checkEncryptionKeys(_ string) bool {
 		if c.Config().PgpOpportunisticEncrypt {
 			switch c.Config().PgpErrorLevel {
 			case config.PgpErrorLevelWarn:
-				aerc.statusline.PushWarning(st)
+				skua.statusline.PushWarning(st)
 				return false
 			case config.PgpErrorLevelNone:
 				return false

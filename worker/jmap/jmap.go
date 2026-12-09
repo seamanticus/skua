@@ -108,9 +108,9 @@ func (w *JMAPWorker) MailboxPath(mbox *mailbox.Mailbox) string {
 	return w.MailboxPath(parent) + "/" + mbox.Name
 }
 
-// jmapRole2aerc returns the aerc role of a JMAP mailbox role, "" when aerc
+// jmapRole2skua returns the skua role of a JMAP mailbox role, "" when skua
 // has none.
-func jmapRole2aerc(r mailbox.Role) models.Role {
+func jmapRole2skua(r mailbox.Role) models.Role {
 	switch r {
 	case mailbox.RoleAll:
 		return models.AllRole

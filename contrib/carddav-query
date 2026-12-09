@@ -161,10 +161,10 @@ def parse_args():
         "-c",
         "--config-file",
         metavar="FILE",
-        default=os.path.expanduser("~/.config/aerc/accounts.conf"),
+        default=os.path.expanduser("~/.config/skua/accounts.conf"),
         help="""
         INI configuration file from which to read the CardDAV URL endpoint
-        (default: ~/.config/aerc/accounts.conf).
+        (default: ~/.config/skua/accounts.conf).
         """,
     )
     parser.add_argument(

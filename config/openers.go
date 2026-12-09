@@ -32,6 +32,6 @@ func parseOpeners(file *ini.File) ([]Opener, error) {
 	}
 
 out:
-	log.Debugf("aerc.conf: [openers] %#v", conf)
+	log.Debugf("skua.conf: [openers] %#v", conf)
 	return conf, nil
 }

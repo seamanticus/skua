@@ -73,7 +73,7 @@ func (m Menu) Execute([]string) error {
 		return m.fallback(title, lines)
 	}
 
-	pick, err := os.CreateTemp(config.General().TempDir, "aerc-menu-*")
+	pick, err := os.CreateTemp(config.General().TempDir, "skua-menu-*")
 	if err != nil {
 		return err
 	}
@@ -142,7 +142,7 @@ func (m Menu) useFallback() bool {
 	_, err := exec.LookPath(cmd)
 	if err != nil {
 		warnMsg := "command '" + cmd + "' not found in PATH, " +
-			"falling back on aerc's picker."
+			"falling back on skua's picker."
 		log.Warnf(warnMsg)
 		app.PushWarning(warnMsg)
 		return true

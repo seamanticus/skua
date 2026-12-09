@@ -9,7 +9,7 @@ import (
 )
 
 var missingGPGTTYmsg = `
-You need to set GPG_TTY manually before starting aerc. Add the following to your
+You need to set GPG_TTY manually before starting skua. Add the following to your
 .bashrc or whatever initialization file is used for shell invocations:
 
 	GPG_TTY=$(tty)

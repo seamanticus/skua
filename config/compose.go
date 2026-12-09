@@ -33,7 +33,7 @@ func parseCompose(file *ini.File) (*ComposeConfig, error) {
 	if err := MapToStruct(file.Section("compose"), conf, true); err != nil {
 		return nil, err
 	}
-	log.Debugf("aerc.conf: [compose] %#v", conf)
+	log.Debugf("skua.conf: [compose] %#v", conf)
 	return conf, nil
 }
 
