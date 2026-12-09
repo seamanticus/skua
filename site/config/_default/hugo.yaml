@@ -1,0 +1,34 @@
+baseURL: https://seamanticus.github.io/skua/
+locale: en
+title: skua
+enableRobotsTXT: true
+
+# Pages are the Markdown files in docs/ at the repository root.
+contentDir: ../docs
+
+# Headings and code are plain Markdown; ids drive the page contents.
+markup:
+  goldmark:
+    renderer:
+      unsafe: false
+  highlight:
+    noClasses: false
+    codeFences: true
+    guessSyntax: false
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
+
+# docs/ also holds project notes; only the documentation sections are pages.
+ignoreFiles: ['\.scd$']
+
+outputs:
+  home: [html]
+  section: [html]
+  page: [html]
+
+disableKinds: [taxonomy, term, rss]
+
+params:
+  description: skua, an email client for your terminal.
+  repo: https://github.com/seamanticus/skua

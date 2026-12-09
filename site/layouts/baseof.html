@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . | plainify }}{{ else }}{{ site.Params.description }}{{ end }}">
+  {{- /* Runs before first paint so a saved theme, texture or font never flashes the default. */}}
+  <script>
+    (function () {
+      var d = document.documentElement, t, x, f;
+      try { t = localStorage.getItem("theme"); x = localStorage.getItem("texture"); f = localStorage.getItem("font"); } catch (e) {}
+      if (!t || t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "catppuccin-mocha" : "flexoki-light";
+      d.dataset.theme = t;
+      if (x) d.dataset.texture = x;
+      if (f) d.dataset.font = f;
+    })();
+  </script>
+  {{ $schemes := resources.Get "css/schemes.css" | resources.ExecuteAsTemplate "css/schemes.css" . }}
+  {{ with slice $schemes (resources.Get "css/main.css") | resources.Concat "css/site.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{ end }}
+</head>
+<body>
+  <header class="site">
+    <a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    {{ partial "appearance.html" . }}
+  </header>
+  <div class="layout">
+    <nav class="docs-nav" aria-label="Documentation">{{ partial "nav.html" . }}</nav>
+    <main>
+      {{ block "main" . }}{{ end }}
+    </main>
+  </div>
+  <footer class="site">
+    skua is MIT licensed, a fork of aerc. <a href="{{ site.Params.repo }}">Source</a>
+  </footer>
+  {{ with resources.Get "js/appearance.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{ end }}
+  {{ with resources.Get "js/toc.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
+</body>
+</html>

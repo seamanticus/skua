@@ -1,0 +1,26 @@
+{{- /* The whole documentation: one group per section (docs/<section>/), pages by weight. The current page also lists its own headings, which toc.js highlights while scrolling. */ -}}
+{{- $current := . }}
+<ul class="nav">
+  {{- range site.Sections.ByWeight }}
+  <li class="nav-section">
+    <a href="{{ .RelPermalink }}"{{ if eq . $current }} aria-current="page"{{ end }}>{{ .Title }}</a>
+    <ul>
+      {{- range .RegularPages.ByWeight }}
+      {{- $here := eq . $current }}
+      <li>
+        <a href="{{ .RelPermalink }}"{{ if $here }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>
+        {{- if $here }}
+        {{- with .Fragments.Headings }}
+        <ul class="toc">
+          {{- range . }}{{ range .Headings }}
+          <li><a href="#{{ .ID }}">{{ .Title | plainify }}</a></li>
+          {{- end }}{{ end }}
+        </ul>
+        {{- end }}
+        {{- end }}
+      </li>
+      {{- end }}
+    </ul>
+  </li>
+  {{- end }}
+</ul>

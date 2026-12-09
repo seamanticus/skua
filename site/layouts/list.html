@@ -1,0 +1,11 @@
+{{ define "main" }}
+<article class="doc">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <ul class="pages">
+    {{- range .RegularPages.ByWeight }}
+    <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ with .Description }} <span class="meta">{{ . | $.RenderString }}</span>{{ end }}</li>
+    {{- end }}
+  </ul>
+</article>
+{{ end }}

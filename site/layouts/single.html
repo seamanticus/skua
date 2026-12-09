@@ -1,0 +1,10 @@
+{{ define "main" }}
+<article class="doc">
+  <header>
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="meta">{{ . | $.RenderString }}</p>{{ end }}
+  </header>
+  {{ .Content }}
+  <p class="edit"><a href="{{ site.Params.repo }}/blob/master/docs/{{ .File.Path }}">Edit this page</a></p>
+</article>
+{{ end }}

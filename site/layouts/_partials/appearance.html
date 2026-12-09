@@ -1,0 +1,31 @@
+{{- /* Theme, texture and font menus. Choices are saved in localStorage and applied before paint by the script in baseof.html. */ -}}
+<div class="appearance">
+  <button type="button" class="pick-button" data-picker="theme" aria-haspopup="listbox" aria-expanded="false" title="Colour theme (t)">theme</button>
+  <div class="picker" id="picker-theme" role="listbox" aria-label="Colour theme" hidden>
+    <button type="button" role="option" data-value="system">System <span class="hint">Catppuccin Mocha or Flexoki Light, follows your OS</span></button>
+    {{- range $dark := slice true false }}
+    <p class="picker-group">{{ cond $dark "Dark" "Light" }}</p>
+    {{- range sort (where hugo.Data.themes "dark" $dark) "name" }}
+    <button type="button" role="option" data-value="{{ .id }}"><span class="swatch" data-swatch="{{ .id }}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{ .name }}</button>
+    {{- end }}
+    {{- end }}
+  </div>
+
+  {{- /* Menus are alphabetical; the default is still the first entry of each data file. */}}
+  {{- $texture := index hugo.Data.textures 0 }}
+  <button type="button" class="pick-button" data-picker="texture" aria-haspopup="listbox" aria-expanded="false" title="Background texture (x)">texture</button>
+  <div class="picker" id="picker-texture" role="listbox" aria-label="Background texture" data-default="{{ $texture.id }}" hidden>
+    {{- $none := where hugo.Data.textures "id" "none" }}
+    {{- range sort (where hugo.Data.textures "id" "ne" "none") "name" | append $none }}
+    <button type="button" role="option" data-value="{{ .id }}">{{ .name }}{{ if eq .id $texture.id }} <span class="hint">default</span>{{ end }}</button>
+    {{- end }}
+  </div>
+
+  {{- $font := index hugo.Data.fonts 0 }}
+  <button type="button" class="pick-button" data-picker="font" aria-haspopup="listbox" aria-expanded="false" title="Font (f)">font</button>
+  <div class="picker" id="picker-font" role="listbox" aria-label="Font" data-default="{{ $font.id }}" hidden>
+    {{- range sort hugo.Data.fonts "name" }}
+    <button type="button" role="option" data-value="{{ .id }}" style="font-family: {{ .family | safeCSS }}">{{ .name }}{{ if eq .id $font.id }} <span class="hint">default</span>{{ end }}</button>
+    {{- end }}
+  </div>
+</div>
