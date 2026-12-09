@@ -5,9 +5,14 @@
   var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
   var current = null;
 
+  // Links are not in page order (commands are alphabetical): pick the heading nearest above the line.
   function update() {
-    var line = innerHeight / 5, active = 0;
-    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) active = i; });
+    var line = innerHeight / 5, active = 0, best = -Infinity;
+    targets.forEach(function (t, i) {
+      if (!t) return;
+      var top = t.getBoundingClientRect().top;
+      if (top <= line && top > best) { best = top; active = i; }
+    });
     if (links[active] === current) return;
     if (current) current.removeAttribute("aria-current");
     current = links[active];

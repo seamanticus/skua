@@ -103,7 +103,8 @@ footer.site a { color: inherit; }
 .meta { color: var(--muted); font-size: 0.9em; }
 .doc > h2 { font-size: 1.35em; margin: 2em 0 0.6em; padding-bottom: 0.2em; border-bottom: 1px solid var(--border); }
 .doc > h3 { font-size: 1.1em; margin: 1.6em 0 0.5em; }
-.doc > h2 > a, .doc > h3 > a { color: inherit; text-decoration: none; }
+.doc > h4 { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.95em; margin: 1.8em 0 0.4em; color: var(--muted); }
+.doc > h2 > a, .doc > h3 > a, .doc > h4 > a { color: inherit; text-decoration: none; }
 .doc p > strong:first-child:only-child, .doc p > strong:first-child { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.92em; }
 .doc li > p { margin-bottom: 0.4em; }
 .pages { padding-left: 1.2em; }
@@ -122,6 +123,7 @@ footer.site a { color: inherit; }
 .nav a[aria-current] { font-weight: 700; }
 .nav .toc { margin: 0.3em 0 0.5em 0.8em; padding-left: 0.6em; border-left: 1px solid var(--border); }
 .nav .toc li { margin: 0.2em 0; }
+.nav .toc .toc { margin-top: 0.2em; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.95em; }
 .docs-nav { margin: 0 auto 2rem; max-width: calc(var(--measure) * 1.1875rem); }
 .docs-nav .toc { display: none; }
 @media (min-width: 70rem) {

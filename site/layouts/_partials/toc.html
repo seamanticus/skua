@@ -1,0 +1,22 @@
+{{- /* The page's h2 headings, highlighted by toc.js while scrolling. Under an h2, its h4 headings (the commands of skua.md, grouped by context in h3) are listed alphabetically, once each: the first occurrence wins. */ -}}
+{{- with .Fragments.Headings }}
+<ul class="toc">
+  {{- range . }}{{ range .Headings }}
+  <li>
+    <a href="#{{ .ID }}">{{ .Title | plainify | htmlUnescape }}</a>
+    {{- $children := dict }}
+    {{- range .Headings }}{{ range .Headings }}
+    {{- $title := .Title | plainify | htmlUnescape }}
+    {{- if not (isset $children $title) }}{{ $children = merge $children (dict $title .ID) }}{{ end }}
+    {{- end }}{{ end }}
+    {{- with $children }}
+    <ul class="toc">
+      {{- range $title, $id := . }}
+      <li><a href="#{{ $id }}">{{ $title }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </li>
+  {{- end }}{{ end }}
+</ul>
+{{- end }}
