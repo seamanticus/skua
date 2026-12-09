@@ -5,7 +5,9 @@ trap "rm -f $tmp" EXIT
 
 global_fail=0
 
-cmd_scd_sed='s/^\*:([a-z][a-z0-9 -]*)\*.*/\1/p'
+# a command entry: **:cmd** ...
+cmd_md_sed='s/^\*\*:([a-z][a-z0-9 -]*)\*\*.*/\1/p'
+md=$(find docs -name '*.md' ! -name '_index.md')
 cmd_go_sed='/^func ([[:alnum:]][[:alnum:]]*) Aliases() \[\]string {$/{n;
         s/", "/ /g;
         s/.*return \[\]string{"\(.*\)"}/\1/p
@@ -17,7 +19,7 @@ if echo . | grep --color . >/dev/null 2>&1; then
 fi
 
 fail=0
-sed -nE "$cmd_scd_sed" docs/*.scd | tr ' ' '\n' > "$tmp"
+sed -nE "$cmd_md_sed" $md | tr ' ' '\n' > "$tmp"
 for f in $(find commands -type f -name '*.go'); do
 	for cmd in $(sed -n "$cmd_go_sed" "$f"); do
 		if ! grep -qFx "$cmd" "$tmp"; then
@@ -28,28 +30,28 @@ for f in $(find commands -type f -name '*.go'); do
 done
 
 if [ "$fail" -gt 0 ]; then
-	echo "error: $fail command(s) not documented in man pages" >&2
+	echo "error: $fail command(s) not documented in docs/" >&2
 	global_fail=1
 fi
 
 fail=0
 sed -n "$cmd_go_sed" $(find commands -type f -name '*.go') | tr ' ' '\n' > "$tmp"
-for f in docs/*.scd; do
-	for cmd in $(sed -nE "$cmd_scd_sed" "$f" | tr ' ' '\n' | sed '/^-/d;/^$/d'); do
+for f in $md; do
+	for cmd in $(sed -nE "$cmd_md_sed" "$f" | tr ' ' '\n' | sed '/^-/d;/^$/d'); do
 		if ! grep -qFx "$cmd" "$tmp"; then
-			grep -Hn $grep_color "^\\*:$cmd\\*" "$f"
+			grep -Hn $grep_color "^\\*\\*:$cmd\\*\\*" "$f"
 			fail=$((fail+1))
 		fi
 	done
 done
 
 if [ "$fail" -gt 0 ]; then
-	echo "error: $fail non-existent command(s) documented in man pages" >&2
+	echo "error: $fail non-existent command(s) documented in docs/" >&2
 	global_fail=1
 fi
 
 fail=0
-sed -nE 's/^\*([a-z][a-z0-9-]*)\* = .*/\1/p' docs/*.scd > "$tmp"
+sed -nE 's/^\*\*([a-z][a-z0-9-]*)\*\* = .*/\1/p' $md > "$tmp"
 for f in $(find config -type f -name '*.go'); do
 	for opt in $(sed -nE 's/.*`ini:"([a-z][a-z0-9-]*)".*/\1/p' $f); do
 		if ! grep -qFx "$opt" "$tmp"; then
@@ -60,7 +62,7 @@ for f in $(find config -type f -name '*.go'); do
 done
 
 if [ "$fail" -gt 0 ]; then
-	echo "error: $fail option(s) not documented in man pages" >&2
+	echo "error: $fail option(s) not documented in docs/" >&2
 	global_fail=1
 fi
 

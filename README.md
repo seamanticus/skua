@@ -28,24 +28,10 @@ along with optional `unshare` (from `util-linux`) or `socksify` (from
 
 ### Documentation
 
-Also available as man pages:
-
-- [skua(1)](docs/skua.1.scd)
-- [skua-accounts(5)](docs/skua-accounts.5.scd)
-- [skua-binds(5)](docs/skua-binds.5.scd)
-- [skua-config(5)](docs/skua-config.5.scd)
-- [skua-imap(5)](docs/skua-imap.5.scd)
-- [skua-jmap(5)](docs/skua-jmap.5.scd)
-- [skua-maildir(5)](docs/skua-maildir.5.scd)
-- [skua-mbox(5)](docs/skua-mbox.5.scd)
-- [skua-patch(7)](docs/skua-patch.7.scd)
-- [skua-search(1)](docs/skua-search.1.scd)
-- [skua-sendmail(5)](docs/skua-sendmail.5.scd)
-- [skua-smtp(5)](docs/skua-smtp.5.scd)
-- [skua-stylesets(7)](docs/skua-stylesets.7.scd)
-- [skua-templates(7)](docs/skua-templates.7.scd)
-- [skua-tutorial(7)](docs/skua-tutorial.7.scd)
-- [carddav-query(1)](docs/carddav-query.1.scd)
+Read it at <https://seamanticus.github.io/skua/>, or in skua with
+`:help <topic>` (`:help tutorial` to start). The pages are the Markdown
+files in [docs/](docs/); `gmake site` builds the website into `build/site`
+with [Hugo](https://gohugo.io/), and `gmake site-serve` previews it.
 
 Integration recipes for external tools (written for upstream aerc, most apply):
 
@@ -60,7 +46,6 @@ There are no distribution packages yet; build it from source.
 Install the dependencies:
 
 - go (>=1.27)
-- [scdoc](https://git.sr.ht/~sircmpwn/scdoc)
 - GNU make
 - a C compiler, for the `colorize` and `wrap` filters
 
@@ -87,10 +72,9 @@ that location as the default install location for config files by setting the
 
     # gmake PREFIX=/custom/location
     # gmake install PREFIX=/custom/location
-    # mandb -q /custom/location/share/man
 
-This will install templates and other config files to `/custom/location/share/skua`,
-and man pages to `/custom/location/share/man`. This extra location will have lower
+This will install templates, other config files and the documentation read by
+`:help` to `/custom/location/share/skua`. This extra location will have lower
 priority than the XDG locations but higher than the fixed paths.
 
 ## Issues

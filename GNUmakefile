@@ -13,7 +13,7 @@ PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 SHAREDIR ?= $(PREFIX)/share/skua
 LIBEXECDIR ?= $(PREFIX)/libexec/skua
-MANDIR ?= $(PREFIX)/share/man
+HUGO ?= hugo
 GO ?= go
 INSTALL ?= install
 CP ?= cp
@@ -27,21 +27,19 @@ GO_LDFLAGS += $(GO_EXTRA_LDFLAGS)
 CC ?= cc
 CFLAGS ?= -O2 -g
 
-# Every build output goes to $(BUILD): the binary, filters and man pages.
+# Every build output goes to $(BUILD): the binary, the filters, the site.
 BUILD ?= build
 
 # internal variables used for automatic rules generation with macros
 gosrc = $(shell find * -path $(BUILD) -prune -o -type f -name '*.go' -print) go.mod go.sum
-man1 = $(subst .scd,,$(notdir $(wildcard docs/*.1.scd)))
-man5 = $(subst .scd,,$(notdir $(wildcard docs/*.5.scd)))
-man7 = $(subst .scd,,$(notdir $(wildcard docs/*.7.scd)))
-docs = $(man1) $(man5) $(man7)
+# The documentation pages, installed for :help (docs/<section>/<page>.md).
+docs = $(wildcard docs/*/*.md)
 cfilters = $(subst .c,,$(notdir $(wildcard filters/*.c)))
 filters = $(filter-out filters/vectors filters/test.sh filters/%.c,$(wildcard filters/*))
 golangci_lint = $(GO) run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 # Dependencies are added dynamically to the "all" rule with macros
-# The default release: skua, the C filters and the man pages, in $(BUILD).
+# The default release: skua and the C filters, in $(BUILD).
 .PHONY: all
 all: $(BUILD)/skua
 	@:
@@ -61,7 +59,7 @@ fmt:
 
 .PHONY: lint
 lint:
-	@contrib/check-whitespace `git ls-files ':!:filters/vectors' ':!:lib/jwz/testdata'` && \
+	@contrib/check-whitespace `git ls-files ':!:filters/vectors' ':!:lib/jwz/testdata' ':!:site/static/fonts' ':!:docs/images'` && \
 		echo white space ok.
 	@contrib/check-docs && echo docs ok.
 	$(golangci_lint) run \
@@ -85,9 +83,14 @@ debug: $(BUILD)/skua.debug
 $(BUILD)/skua.debug: $(gosrc) | $(BUILD)
 	$(GO) build $(subst -trimpath,,$(GOFLAGS)) -gcflags=all="-N -l" -ldflags="$(GO_LDFLAGS)" -o $@ ./cmd/skua
 
-.PHONY: doc
-doc: $(addprefix $(BUILD)/man/,$(docs))
-	@:
+# The website (GitHub Pages), from docs/ with the Hugo files in site/.
+.PHONY: site
+site:
+	$(HUGO) --source site --destination ../$(BUILD)/site --minify --cleanDestinationDir
+
+.PHONY: site-serve
+site-serve:
+	$(HUGO) server --source site
 
 .PHONY: clean
 clean:
@@ -101,9 +104,7 @@ install:
 .PHONY: checkinstall
 checkinstall:
 	$(DESTDIR)$(BINDIR)/skua -v
-	for m in $(man1); do test -e $(DESTDIR)$(MANDIR)/man1/$$m || exit; done
-	for m in $(man5); do test -e $(DESTDIR)$(MANDIR)/man5/$$m || exit; done
-	for m in $(man7); do test -e $(DESTDIR)$(MANDIR)/man7/$$m || exit; done
+	for d in $(docs); do test -e $(DESTDIR)$(SHAREDIR)/$$d || exit; done
 
 .PHONY: uninstall
 uninstall:
@@ -115,26 +116,6 @@ uninstall:
 			echo rmdir $$d && rmdir $$d || exit; \
 		fi; \
 	done
-
-# Generate build and install rules for one man page
-#
-# $1: man page name (e.g: skua.1)
-#
-define install_man
-$(BUILD)/man/$1: docs/$1.scd | $(BUILD)/man
-	scdoc < $$< > $$@
-
-$1_section = $$(subst .,,$$(suffix $1))
-$1_install_dir = $$(DESTDIR)$$(MANDIR)/man$$($1_section)
-dirs += $$($1_install_dir)
-installed += $$($1_install_dir)/$1
-
-$$($1_install_dir)/$1: $(BUILD)/man/$1 | $$($1_install_dir)
-	$$(INSTALL) -m644 $$< $$@
-
-all: $(BUILD)/man/$1
-install: $$($1_install_dir)/$1
-endef
 
 # Generate build and install rules for one filter
 #
@@ -178,8 +159,8 @@ install: $3/$$(notdir $1)
 endef
 
 # Call macros to generate build and install rules
-$(foreach m,$(docs),\
-	$(eval $(call install_man,$m)))
+$(foreach d,$(docs),\
+	$(eval $(call install_file,$d,644,$(DESTDIR)$(SHAREDIR)/$(patsubst %/,%,$(dir $d)))))
 $(foreach f,$(filters) $(cfilters),\
 	$(eval $(call install_filter,$f)))
 $(foreach f,$(wildcard config/*.conf),\
@@ -193,7 +174,7 @@ $(eval $(call install_file,contrib/skua.svg,644,$(DESTDIR)$(PREFIX)/share/icons/
 $(eval $(call install_file,$(BUILD)/skua,755,$(DESTDIR)$(BINDIR)))
 $(eval $(call install_file,contrib/carddav-query,755,$(DESTDIR)$(BINDIR)))
 
-$(BUILD) $(BUILD)/filters $(BUILD)/man:
+$(BUILD) $(BUILD)/filters:
 	mkdir -p $@
 
 $(sort $(dirs)):

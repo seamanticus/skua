@@ -2,12 +2,10 @@ package commands
 
 import (
 	"fmt"
-	"os/exec"
-	"regexp"
-	"slices"
-	"strings"
 
 	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/docs"
 )
 
 type Help struct {
@@ -19,7 +17,7 @@ func init() {
 }
 
 func (Help) Description() string {
-	return "Display one of skua's man pages in the embedded terminal."
+	return "Display a documentation page in the embedded terminal."
 }
 
 func (Help) Context() CommandContext {
@@ -30,63 +28,21 @@ func (Help) Aliases() []string {
 	return []string{"help", "man"}
 }
 
-var aproposRe = regexp.MustCompile(`(?m)^skua(?:-([a-z]+))?\s+\([0-9]\)\s+-\s+(.+)$`)
-
-func getTopics() map[string]string {
-	topics := map[string]string{"keys": "Display contextual key bindings."}
-	cmd := exec.Command("man", "-k", "skua")
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		// mandb not up to date, return "something"
-		topics["skua"] = ""
-		topics["accounts"] = ""
-		topics["binds"] = ""
-		topics["config"] = ""
-		topics["imap"] = ""
-		topics["jmap"] = ""
-		topics["maildir"] = ""
-		topics["patch"] = ""
-		topics["search"] = ""
-		topics["sendmail"] = ""
-		topics["smtp"] = ""
-		topics["stylesets"] = ""
-		topics["templates"] = ""
-		topics["tutorial"] = ""
-		return topics
-	}
-	for _, match := range aproposRe.FindAllSubmatch(out, -1) {
-		name := string(match[1])
-		if name == "" {
-			name = "skua"
-		}
-		desc := strings.ReplaceAll(string(match[2]), " for skua(1)", "")
-		if !strings.HasSuffix(desc, ".") {
-			desc += "."
-		}
-		desc = strings.ToUpper(desc[0:1]) + desc[1:]
-		topics[name] = desc
-	}
-	return topics
-}
-
 func (*Help) CompleteTopic(arg string) []string {
-	var pages []string
-	for name, desc := range getTopics() {
-		if desc != "" {
-			name += "\n" + desc
+	var topics []string
+	for _, p := range docs.Pages(config.SearchDirs) {
+		topic := p.Topic
+		if p.Description != "" {
+			topic += "\n" + p.Description
 		}
-		pages = append(pages, name)
+		topics = append(topics, topic)
 	}
-	slices.Sort(pages)
-	return FilterList(pages, arg, nil)
+	topics = append(topics, "keys\nDisplay contextual key bindings.")
+	return FilterList(topics, arg, nil)
 }
 
 func (h *Help) ParseTopic(arg string) error {
-	topics := getTopics()
-	if _, ok := topics[arg]; ok {
-		if arg != "skua" {
-			arg = "skua-" + arg
-		}
+	if _, ok := docs.Pages(config.SearchDirs)[arg]; ok || arg == "keys" {
 		h.Topic = arg
 		return nil
 	}
@@ -94,7 +50,7 @@ func (h *Help) ParseTopic(arg string) error {
 }
 
 func (h Help) Execute(args []string) error {
-	if h.Topic == "skua-keys" {
+	if h.Topic == "keys" {
 		app.AddDialog(app.DefaultDialog(
 			app.NewListBox(
 				"Bindings: Press <Esc> or <Enter> to close. "+
@@ -108,6 +64,15 @@ func (h Help) Execute(args []string) error {
 		))
 		return nil
 	}
-	term := Term{Cmd: []string{"man", h.Topic}}
+	cmd, err := HelpCommand(h.Topic)
+	if err != nil {
+		return err
+	}
+	term := Term{Cmd: cmd}
 	return term.Execute(args)
+}
+
+// HelpCommand is the command showing the documentation of topic.
+func HelpCommand(topic string) ([]string, error) {
+	return docs.Command(config.SearchDirs, topic, config.General().TempDir, config.Viewer().Pager)
 }

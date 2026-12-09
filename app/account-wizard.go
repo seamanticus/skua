@@ -17,6 +17,7 @@ import (
 
 	"github.com/seamanticus/skua/config"
 	"github.com/seamanticus/skua/lib/autoconfig"
+	"github.com/seamanticus/skua/lib/docs"
 	"github.com/seamanticus/skua/lib/format"
 	"github.com/seamanticus/skua/lib/log"
 	"github.com/seamanticus/skua/lib/ui"
@@ -356,8 +357,8 @@ Configuration complete!
 You can go back and double check your settings, or choose [Finish] to
 save your settings to %s/accounts.conf.
 
-Make sure to review the contents of this file and read the
-skua-accounts(5) man page for guidance and further tweaking.
+Make sure to review the contents of this file and read its
+documentation (:help accounts) for guidance and further tweaking.
 
 To add another account in the future, run ':new-account'.
 `, xdg.TildeHome(xdg.ConfigPath("skua"))),
@@ -538,12 +539,13 @@ func (wizard *AccountWizard) finish(tutorial bool) {
 	NewTab(view, account.Name)
 
 	if tutorial {
-		name := "skua-tutorial"
-		if _, err := os.Stat("./skua-tutorial.7"); !os.IsNotExist(err) {
-			// For development
-			name = "./skua-tutorial.7"
+		cmd, err := docs.Command(config.SearchDirs, "tutorial",
+			config.General().TempDir, config.Viewer().Pager)
+		if err != nil {
+			wizard.errorFor(nil, err)
+			return
 		}
-		term, err := NewTerminal(exec.Command("man", name))
+		term, err := NewTerminal(exec.Command(cmd[0], cmd[1:]...))
 		if err != nil {
 			wizard.errorFor(nil, err)
 			return
