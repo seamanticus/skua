@@ -415,7 +415,7 @@ Formats a list of mail.Address into a list of strings containing the human reada
 Attaches a file to the message being composed.
 
 ```
-{{.Attach '/usr/libexec/skua/filters/html'}}
+{{.Attach '/usr/local/lib/skua/filters/html'}}
 ```
 
 **exec**
@@ -602,7 +602,7 @@ Example: Automatic HTML parsing for text/html mime type messages
 
 ```
 {{if eq .OriginalMIMEType "text/html"}}
-{{exec `/usr/libexec/skua/filters/html` .OriginalText | wrap 72 | quote}}
+{{exec `/usr/local/lib/skua/filters/html` .OriginalText | wrap 72 | quote}}
 {{else}}
 {{wrap 72 .OriginalText | trimSignature | quote}}
 {{end}}

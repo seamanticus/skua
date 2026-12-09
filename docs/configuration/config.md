@@ -1072,17 +1072,19 @@ Note that skua will pipe the content into the configured filter program, so filt
 
 Some filter commands may require interactive user input. If a filter command starts with an exclamation mark _!_, the configured **pager** will **not** be used. Instead, the filter command will be executed as the main process in the embedded terminal of the part viewer. The filter command standard input, output and error will be set to the terminal TTY. The filter is expected to implement its own paging.
 
-skua ships with some default filters installed in the libexec directory (usually _/usr/libexec/skua/filters_). Note that these may have additional dependencies that skua does not have alone.
+skua ships with some default filters, installed in _$PREFIX/lib/skua/filters_ (_/usr/local/lib/skua/filters_ by default). Note that these may have additional dependencies that skua does not have alone.
 
 The filter commands are invoked with _sh -c command_. The following folders are prepended to the system **$PATH** to allow referencing filters from their name only.
 
 ```
 ${XDG_CONFIG_HOME:-~/.config}/skua/filters
-~/.local/libexec/skua/filters
+~/.local/lib/skua/filters
 ${XDG_DATA_HOME:-~/.local/share}/skua/filters
-$PREFIX/libexec/skua/filters
+$PREFIX/lib/skua/filters
 $PREFIX/share/skua/filters
-/usr/libexec/skua/filters
+/usr/local/lib/skua/filters
+/usr/local/share/skua/filters
+/usr/lib/skua/filters
 /usr/share/skua/filters
 ```
 
@@ -1283,11 +1285,13 @@ Hooks are triggered whenever the associated event occurs. The commands are invok
 
 ```
 ${XDG_CONFIG_HOME:-~/.config}/skua/hooks
-~/.local/libexec/skua/hooks
+~/.local/lib/skua/hooks
 ${XDG_DATA_HOME:-~/.local/share}/skua/hooks
-$PREFIX/libexec/skua/hooks
+$PREFIX/lib/skua/hooks
 $PREFIX/share/skua/hooks
-/usr/libexec/skua/hooks
+/usr/local/lib/skua/hooks
+/usr/local/share/skua/hooks
+/usr/lib/skua/hooks
 /usr/share/skua/hooks
 ```
 

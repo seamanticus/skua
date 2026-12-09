@@ -17,7 +17,7 @@ PREFIX := $(if $(or $(is_root),$(DESTDIR),$(if $(HOME),,nohome)),/usr/local,$(HO
 endif
 BINDIR ?= $(PREFIX)/bin
 SHAREDIR ?= $(PREFIX)/share/skua
-LIBEXECDIR ?= $(PREFIX)/libexec/skua
+LIBDIR ?= $(PREFIX)/lib/skua
 HUGO ?= hugo
 GO ?= go
 INSTALL ?= install
@@ -27,7 +27,7 @@ GO_LDFLAGS :=
 GO_LDFLAGS += -X main.Version=$(VERSION)
 GO_LDFLAGS += -X main.Date=$(DATE)
 GO_LDFLAGS += -X github.com/seamanticus/skua/config.shareDir=$(SHAREDIR)
-GO_LDFLAGS += -X github.com/seamanticus/skua/config.libexecDir=$(LIBEXECDIR)
+GO_LDFLAGS += -X github.com/seamanticus/skua/config.libDir=$(LIBDIR)
 GO_LDFLAGS += $(GO_EXTRA_LDFLAGS)
 CC ?= cc
 CFLAGS ?= -O2 -g
@@ -42,7 +42,7 @@ q = '$(subst ','\'',$1)'
 status = printf ' [ %s ] %s\n' $(call q,$1) $(call q,$(patsubst $(DESTDIR)$(PREFIX)/%,%,$2))
 heading = printf '\n --> %s\n\n' $(call q,$1)
 # The data paths stamped into $(BUILD)/skua, kept beside it to compare at install.
-stamped_paths = $(SHAREDIR) $(LIBEXECDIR)
+stamped_paths = $(SHAREDIR) $(LIBDIR)
 # What to repeat after "make <target>" to reach this install again: as root, or with
 # DESTDIR or PREFIX given, the default prefix of another user would differ.
 install_args = $(if $(DESTDIR), DESTDIR=$(DESTDIR))$(if $(or $(is_root),$(filter command line,$(origin PREFIX))), PREFIX=$(PREFIX))
@@ -119,7 +119,7 @@ install:
 	if [ -n "$$stamped" ] && [ "$$stamped" != $(call q,$(stamped_paths)) ]; then \
 		printf '\n [ ! ] %s\n       %s\n       %s\n' \
 			"$(BUILD)/skua was built to look for its files in $$stamped," \
-			$(call q,not in $(SHAREDIR) $(LIBEXECDIR).) \
+			$(call q,not in $(SHAREDIR) $(LIBDIR).) \
 			$(call q,Rebuild with the same PREFIX: make clean && make PREFIX=$(PREFIX)); \
 	fi
 	@$(call heading,done; verify with: make checkinstall$(install_args))
@@ -153,8 +153,8 @@ uninstall:
 		printf ' [ - ] %s\n' "$${f#"$$p"}"; \
 	done
 	@p=$(call q,$(DESTDIR)$(PREFIX)/); \
-	echo $(filter $(DESTDIR)$(SHAREDIR)/% $(DESTDIR)$(LIBEXECDIR)/%,$(dirs)) \
-		$(DESTDIR)$(SHAREDIR)/docs $(DESTDIR)$(SHAREDIR) $(DESTDIR)$(LIBEXECDIR) | \
+	echo $(filter $(DESTDIR)$(SHAREDIR)/% $(DESTDIR)$(LIBDIR)/%,$(dirs)) \
+		$(DESTDIR)$(SHAREDIR)/docs $(DESTDIR)$(SHAREDIR) $(DESTDIR)$(LIBDIR) | \
 	tr ' ' '\n' | sort -ru | while read -r d; do \
 		if [ -d "$$d" ] && ! ls -Aq1 "$$d" | grep -q .; then \
 			rmdir "$$d" || exit; \
@@ -178,7 +178,7 @@ else
 $1_src = $1
 endif
 
-$1_install_dir = $$(DESTDIR)$$(LIBEXECDIR)/filters
+$1_install_dir = $$(DESTDIR)$$(LIBDIR)/filters
 dirs += $$($1_install_dir)
 installed += $$($1_install_dir)/$$(notdir $1)
 

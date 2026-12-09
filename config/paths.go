@@ -9,8 +9,8 @@ import (
 
 // Set at build time
 var (
-	shareDir   string
-	libexecDir string
+	shareDir string
+	libDir   string
 )
 
 func buildDefaultDirs() []string {
@@ -18,7 +18,7 @@ func buildDefaultDirs() []string {
 
 	prefixes := []string{
 		xdg.ConfigPath(),
-		"~/.local/libexec",
+		"~/.local/lib",
 		xdg.DataPath(),
 	}
 
@@ -31,20 +31,20 @@ func buildDefaultDirs() []string {
 
 	// Trim null chars inserted post-build by systems like Conda
 	shareDir := strings.TrimRight(shareDir, "\x00")
-	libexecDir := strings.TrimRight(libexecDir, "\x00")
+	libDir := strings.TrimRight(libDir, "\x00")
 
 	// Add custom buildtime dirs
-	if libexecDir != "" && libexecDir != "/usr/local/libexec/skua" {
-		defaultDirs = append(defaultDirs, xdg.ExpandHome(libexecDir))
+	if libDir != "" && libDir != "/usr/local/lib/skua" {
+		defaultDirs = append(defaultDirs, xdg.ExpandHome(libDir))
 	}
 	if shareDir != "" && shareDir != "/usr/local/share/skua" {
 		defaultDirs = append(defaultDirs, xdg.ExpandHome(shareDir))
 	}
 
 	// Add fixed fallback locations
-	defaultDirs = append(defaultDirs, "/usr/local/libexec/skua")
+	defaultDirs = append(defaultDirs, "/usr/local/lib/skua")
 	defaultDirs = append(defaultDirs, "/usr/local/share/skua")
-	defaultDirs = append(defaultDirs, "/usr/libexec/skua")
+	defaultDirs = append(defaultDirs, "/usr/lib/skua")
 	defaultDirs = append(defaultDirs, "/usr/share/skua")
 
 	return defaultDirs

@@ -108,7 +108,7 @@ Under `/usr/local` (or `~/.local` for a user install):
 | `/usr/local/bin/carddav-query` | contact lookup, see [carddav-query]({{< relref "/tools/carddav-query" >}}) |
 | `/usr/local/share/skua/` | default configuration, themes, templates |
 | `/usr/local/share/skua/docs/` | this manual, read by `:help` |
-| `/usr/local/libexec/skua/filters/` | message filters |
+| `/usr/local/lib/skua/filters/` | message filters |
 | `/usr/local/share/applications/skua.desktop` | desktop entry, for `mailto:` links |
 
 ## First start
@@ -138,11 +138,11 @@ Themes, templates, filters and help pages are looked up in this order, the
 first match winning:
 
 1. `$XDG_CONFIG_HOME/skua` (`~/.config/skua`)
-2. `~/.local/libexec/skua`
+2. `~/.local/lib/skua`
 3. `$XDG_DATA_HOME/skua` (`~/.local/share/skua`)
-4. the install prefix, when it is not `/usr/local` (`$PREFIX/share/skua`, `$PREFIX/libexec/skua`)
-5. `/usr/local/libexec/skua`, `/usr/local/share/skua`
-6. `/usr/libexec/skua`, `/usr/share/skua`
+4. the install prefix, when it is not `/usr/local` (`$PREFIX/lib/skua`, `$PREFIX/share/skua`)
+5. `/usr/local/lib/skua`, `/usr/local/share/skua`
+6. `/usr/lib/skua`, `/usr/share/skua`
 
 To override a theme or template, copy it to `~/.config/skua/themes/` or
 `~/.config/skua/templates/` and edit the copy.
