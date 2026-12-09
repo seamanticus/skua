@@ -103,4 +103,4 @@ Report security vulnerabilities privately through
 [GitHub security advisories](https://github.com/seamanticus/aerc/security/advisories/new),
 not in public issues.
 
-[License](LICENSE).
+[License](LICENSE.md).

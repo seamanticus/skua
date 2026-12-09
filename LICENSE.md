@@ -1,6 +1,11 @@
+# The MIT License
+
+Copyright (c) 2018-2019 Drew DeVault
+Copyright (c) 2021-2022 Robin Jarry
 Copyright (c) 2026 seamanticus
 
-The MIT License
+skua is a fork of aerc (https://git.sr.ht/~rjarry/aerc); the notices above
+are kept as the license requires.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in
