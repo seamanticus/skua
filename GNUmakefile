@@ -9,9 +9,11 @@ DATE ?= $(shell date -u -d "@$(SOURCE_DATE_EPOCH)" "$(DATE_FMT)" 2>/dev/null || 
 else
 DATE ?= $(shell date "$(DATE_FMT)")
 endif
+is_root := $(filter 0,$(shell id -u))
 # root installs system-wide, any other user under their home; PREFIX=... overrides both.
+# A DESTDIR (staging for a package) is never a user install.
 ifeq ($(origin PREFIX),undefined)
-PREFIX := $(if $(filter 0,$(shell id -u)),/usr/local,$(HOME)/.local)
+PREFIX := $(if $(or $(is_root),$(DESTDIR),$(if $(HOME),,nohome)),/usr/local,$(HOME)/.local)
 endif
 BINDIR ?= $(PREFIX)/bin
 SHAREDIR ?= $(PREFIX)/share/skua
@@ -34,9 +36,16 @@ CFLAGS ?= -O2 -g
 BUILD ?= build
 
 # internal variables used for automatic rules generation with macros
+# $1 as one shell word, whatever quotes it holds.
+q = '$(subst ','\'',$1)'
 # One status line per file: $1 is the mark, $2 the path, shown relative to the prefix.
-status = printf ' [ %s ] %s\n' '$1' '$(patsubst $(DESTDIR)$(PREFIX)/%,%,$2)'
-heading = printf '\n --> %s\n\n' '$1'
+status = printf ' [ %s ] %s\n' $(call q,$1) $(call q,$(patsubst $(DESTDIR)$(PREFIX)/%,%,$2))
+heading = printf '\n --> %s\n\n' $(call q,$1)
+# The data paths stamped into $(BUILD)/skua, kept beside it to compare at install.
+stamped_paths = $(SHAREDIR) $(LIBEXECDIR)
+# What to repeat after "make <target>" to reach this install again: as root, or with
+# DESTDIR or PREFIX given, the default prefix of another user would differ.
+install_args = $(if $(DESTDIR), DESTDIR=$(DESTDIR))$(if $(or $(is_root),$(filter command line,$(origin PREFIX))), PREFIX=$(PREFIX))
 gosrc = $(shell find * -path $(BUILD) -prune -o -type f -name '*.go' -print) go.mod go.sum
 # The documentation pages, installed for :help (docs/<section>/<page>.md).
 docs = $(wildcard docs/*/*.md)
@@ -52,6 +61,7 @@ all: $(BUILD)/skua
 
 $(BUILD)/skua: $(gosrc) | $(BUILD)
 	$(GO) build $(BUILD_OPTS) $(GOFLAGS) -ldflags "$(GO_LDFLAGS)" -o $@ ./cmd/skua
+	@printf '%s\n' $(call q,$(stamped_paths)) > $@.paths
 
 .PHONY: dev
 dev:
@@ -105,7 +115,14 @@ clean:
 # Dependencies are added dynamically to the "install" rule with macros
 .PHONY: install
 install:
-	@$(call heading,done; verify with: make checkinstall)
+	@stamped=$$(cat $(BUILD)/skua.paths 2>/dev/null); \
+	if [ -n "$$stamped" ] && [ "$$stamped" != $(call q,$(stamped_paths)) ]; then \
+		printf '\n [ ! ] %s\n       %s\n       %s\n' \
+			"$(BUILD)/skua was built to look for its files in $$stamped," \
+			$(call q,not in $(SHAREDIR) $(LIBEXECDIR).) \
+			$(call q,Rebuild with the same PREFIX: make clean && make PREFIX=$(PREFIX)); \
+	fi
+	@$(call heading,done; verify with: make checkinstall$(install_args))
 
 # Prints the heading before any file is installed (an order-only prerequisite of each).
 .PHONY: install-start
@@ -118,7 +135,7 @@ checkinstall:
 	@$(DESTDIR)$(BINDIR)/skua -v
 	@$(call heading,checking docs in $(DESTDIR)$(SHAREDIR))
 	@fail=0; for d in $(docs); do \
-		if [ -e $(DESTDIR)$(SHAREDIR)/$$d ]; then \
+		if [ -e $(call q,$(DESTDIR)$(SHAREDIR))/"$$d" ]; then \
 			printf ' [ v ] %s\n' $$d; \
 		else \
 			printf ' [ x ] %s\n' $$d; fail=1; \
@@ -126,17 +143,22 @@ checkinstall:
 	done; echo; exit $$fail
 
 .PHONY: uninstall
+# Removes only skua's own directories: bin/ and the shared XDG ones belong to everyone.
 uninstall:
 	@$(call heading,uninstalling from $(DESTDIR)$(PREFIX))
-	@echo $(installed) | tr ' ' '\n' | sort -ru | while read -r f; do \
-		[ -e "$$f" ] || continue; \
+	@p=$(call q,$(DESTDIR)$(PREFIX)/); \
+	echo $(installed) | tr ' ' '\n' | sort -ru | while read -r f; do \
+		[ -e "$$f" ] || [ -L "$$f" ] || continue; \
 		rm -f "$$f" || exit; \
-		printf ' [ - ] %s\n' "$${f#$(DESTDIR)$(PREFIX)/}"; \
+		printf ' [ - ] %s\n' "$${f#"$$p"}"; \
 	done
-	@echo $(dirs) $(DESTDIR)$(SHAREDIR)/docs $(DESTDIR)$(SHAREDIR) $(DESTDIR)$(LIBEXECDIR) | tr ' ' '\n' | sort -ru | while read -r d; do \
-		if [ -d $$d ] && ! ls -Aq1 $$d | grep -q .; then \
-			rmdir $$d || exit; \
-			printf ' [ - ] %s/\n' "$${d#$(DESTDIR)$(PREFIX)/}"; \
+	@p=$(call q,$(DESTDIR)$(PREFIX)/); \
+	echo $(filter $(DESTDIR)$(SHAREDIR)/% $(DESTDIR)$(LIBEXECDIR)/%,$(dirs)) \
+		$(DESTDIR)$(SHAREDIR)/docs $(DESTDIR)$(SHAREDIR) $(DESTDIR)$(LIBEXECDIR) | \
+	tr ' ' '\n' | sort -ru | while read -r d; do \
+		if [ -d "$$d" ] && ! ls -Aq1 "$$d" | grep -q .; then \
+			rmdir "$$d" || exit; \
+			printf ' [ - ] %s/\n' "$${d#"$$p"}"; \
 		fi; \
 	done
 	@$(call heading,done)

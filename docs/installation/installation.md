@@ -73,25 +73,28 @@ make install
 
 ---
 
-For every user, under `/usr/local`:
+For every user, under `/usr/local`. The build above, run as a user, recorded `~/.local`: rebuild for `/usr/local` first.
 
 ```sh
+make PREFIX=/usr/local
 sudo make install
 ```
 
 ---
 
-For any other location, set `PREFIX`. `make` records it in the program, so build and install with the same value:
+For any other location, set `PREFIX`. `make` records it in the program, so build and install with the same value (`make install` warns when they differ):
 
 ```sh
 make PREFIX=/opt/skua
 sudo make install PREFIX=/opt/skua
 ```
 
+When packaging, set `PREFIX` for both steps; with `DESTDIR` set, the default is `/usr/local` for every user.
+
 ---
 
 - `make checkinstall` verifies an installation.
-- `make uninstall` removes it.
+- `make uninstall` removes it, leaving `bin/` and other shared directories in place.
 
 Both take the same `PREFIX` as the install, and run as the same user.
 
