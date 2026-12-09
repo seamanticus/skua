@@ -7,7 +7,7 @@ import (
 	"github.com/go-ini/ini"
 )
 
-const multiHeaderStyleset string = `
+const multiHeaderTheme string = `
 msglist_*.fg = salmon
 msglist_*.From,~^"Bob Foo".fg = khaki
 msglist_*.From,~^"Bob Foo".selected.fg = palegreen
@@ -18,15 +18,15 @@ msglist_*.From,~^"Bob Foo".List-ID,~/lists\.sr\.ht/.fg = pink
 `
 
 func TestStyleMultiHeaderPattern(t *testing.T) {
-	ini, err := ini.Load([]byte(multiHeaderStyleset))
+	ini, err := ini.Load([]byte(multiHeaderTheme))
 	if err != nil {
-		t.Errorf("failed to load styleset: %v", err)
+		t.Errorf("failed to load theme: %v", err)
 	}
 
-	ss := NewStyleSet()
-	err = ss.ParseStyleSet(ini)
+	ss := NewTheme()
+	err = ss.ParseTheme(ini)
 	if err != nil {
-		t.Errorf("failed to parse styleset: %v", err)
+		t.Errorf("failed to parse theme: %v", err)
 	}
 
 	t.Run("default color", func(t *testing.T) {

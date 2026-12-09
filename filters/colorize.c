@@ -25,7 +25,7 @@ static void usage(void)
 	puts("options:");
 	puts("  -h       show this help message");
 	puts("  -8       emit OSC 8 hyperlink sequences (default $SKUA_OSC8_URLS)");
-	puts("  -s FILE  use styleset file (default $SKUA_STYLESET)");
+	puts("  -s FILE  use theme file (default $SKUA_THEME)");
 	puts("  -f FILE  read from filename (default stdin)");
 }
 
@@ -183,7 +183,7 @@ struct styles {
 static FILE *in_file;
 static bool osc8_urls;
 static size_t current_column;
-static const char *styleset;
+static const char *theme;
 static struct styles styles = {
 	.url = { .underline = true, .fg = { .type = PALETTE, .index = 3 } },
 	.header = { .bold = true, .fg = { .type = PALETTE, .index = 4 } },
@@ -369,28 +369,28 @@ static struct {const char *n; struct style *s;} ini_objects[] = {
 /*                         object            attribute           value */
 #define STYLE_LINE_FORMAT "%127[0-9A-Za-z*?_-].%127[0-9a-zA-Z_-] = %127[#a-zA-Z0-9]"
 
-static int parse_styleset(void)
+static int parse_theme(void)
 {
 	char buf[BUFSIZ];
 	FILE *f = NULL;
 	int err = 0;
 
-	if (!styleset)
+	if (!theme)
 		return 0;
 
-	char *styleset_copy = strdup(styleset);
-	if (!styleset_copy) {
-		perror("fatal: can't allocate styleset path buffer");
+	char *theme_copy = strdup(theme);
+	if (!theme_copy) {
+		perror("fatal: can't allocate theme path buffer");
 		abort();
 	}
 
-	const char *next = strtok(styleset_copy, ",");
+	const char *next = strtok(theme_copy, ",");
 	while (next) {
 		bool in_section = false;
 
 		f = fopen(next, "r");
 		if (!f) {
-			perror("error: failed to open styleset");
+			perror("error: failed to open theme");
 			err = 1;
 			goto end;
 		}
@@ -441,7 +441,7 @@ end:
 	if (f) {
 		fclose(f);
 	}
-	free(styleset_copy);
+	free(theme_copy);
 	return err;
 }
 
@@ -933,7 +933,7 @@ static int parse_args(int argc, char **argv)
 	const char *filename = NULL, *osc8 = NULL;
 	int c;
 
-	styleset = getenv("SKUA_STYLESET");
+	theme = getenv("SKUA_THEME");
 	osc8 = getenv("SKUA_OSC8_URLS");
 
 	while ((c = getopt(argc, argv, "h8s:f:")) != -1) {
@@ -942,7 +942,7 @@ static int parse_args(int argc, char **argv)
 			osc8 = "1";
 			break;
 		case 's':
-			styleset = optarg;
+			theme = optarg;
 			break;
 		case 'f':
 			filename = optarg;
@@ -1004,7 +1004,7 @@ int main(int argc, char **argv)
 	if (err) {
 		goto end;
 	}
-	err = parse_styleset();
+	err = parse_theme();
 	if (err) {
 		goto end;
 	}

@@ -560,8 +560,8 @@ func NewPartViewer(
 			fmt.Sprintf("SKUA_SUBJECT=%s", info.Envelope.Subject))
 		filter.Env = append(filter.Env, fmt.Sprintf("SKUA_FROM=%s",
 			format.FormatAddresses(info.Envelope.From)))
-		filter.Env = append(filter.Env, fmt.Sprintf("SKUA_STYLESET=%s",
-			acct.UiConfig().StyleSetPath()))
+		filter.Env = append(filter.Env, fmt.Sprintf("SKUA_THEME=%s",
+			acct.UiConfig().ThemePath()))
 		if ui.Vaxis().CanHyperlink() {
 			filter.Env = append(filter.Env, "SKUA_OSC8_URLS=1")
 		}

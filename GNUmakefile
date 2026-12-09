@@ -191,8 +191,8 @@ $(foreach f,$(filters) $(cfilters),\
 	$(eval $(call install_filter,$f)))
 $(foreach f,$(wildcard config/*.conf),\
 	$(eval $(call install_file,$f,644,$(DESTDIR)$(SHAREDIR))))
-$(foreach s,$(wildcard stylesets/*),\
-	$(eval $(call install_file,$s,644,$(DESTDIR)$(SHAREDIR)/stylesets)))
+$(foreach s,$(wildcard themes/*),\
+	$(eval $(call install_file,$s,644,$(DESTDIR)$(SHAREDIR)/themes)))
 $(foreach t,$(wildcard templates/*),\
 	$(eval $(call install_file,$t,644,$(DESTDIR)$(SHAREDIR)/templates)))
 $(eval $(call install_file,contrib/skua.desktop,644,$(DESTDIR)$(PREFIX)/share/applications))

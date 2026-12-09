@@ -79,8 +79,8 @@ type UIConfig struct {
 	DialogPosition                string        `ini:"dialog-position" default:"center" parse:"ParseDialogPosition"`
 	DialogWidth                   int           `ini:"dialog-width" default:"50" parse:"ParseDialogDimensions"`
 	DialogHeight                  int           `ini:"dialog-height" default:"50" parse:"ParseDialogDimensions"`
-	StyleSetDirs                  []string      `ini:"stylesets-dirs" delim:":"`
-	StyleSetName                  string        `ini:"styleset-name" default:"default"`
+	ThemeDirs                     []string      `ini:"theme-dirs" delim:":"`
+	ThemeName                     string        `ini:"theme" default:"default"`
 	CenteredLayoutWidth           int           `ini:"centered-layout-width" default:"0"`
 	KeyHint                       bool          `ini:"keyhint" default:"false"`
 	KeyHintDelay                  time.Duration `ini:"keyhint-delay" default:"200ms"`
@@ -119,7 +119,7 @@ type UIConfig struct {
 	TabTitleViewer   *template.Template `ini:"tab-title-viewer" default:"{{.Subject}}"`
 
 	// private
-	style            atomic.Pointer[StyleSet]
+	style            atomic.Pointer[Theme]
 	contextualUis    []*UiConfigContext
 	contextualCounts map[uiContextType]int
 	contextualCache  map[uiContextKey]*UIConfig
@@ -196,8 +196,8 @@ func parseUi(file *ini.File) (*UIConfig, error) {
 		conf.contextualCounts[contextualUi.ContextType]++
 	}
 
-	// append default paths to styleset-dirs
-	conf.StyleSetDirs = append(conf.StyleSetDirs, ResourceDirs("stylesets")...)
+	// append default paths to theme-dirs
+	conf.ThemeDirs = append(conf.ThemeDirs, ResourceDirs("themes")...)
 
 	if err := conf.LoadStyle(); err != nil {
 		return nil, err
@@ -321,24 +321,24 @@ func (ui *UIConfig) ClearCache() {
 }
 
 func (ui *UIConfig) LoadStyle() error {
-	if err := ui.loadStyleSet(ui.StyleSetDirs); err != nil {
+	if err := ui.loadTheme(ui.ThemeDirs); err != nil {
 		return err
 	}
 
 	for _, contextualUi := range ui.contextualUis {
-		if contextualUi.UiConfig.StyleSetName == "" &&
-			len(contextualUi.UiConfig.StyleSetDirs) == 0 {
+		if contextualUi.UiConfig.ThemeName == "" &&
+			len(contextualUi.UiConfig.ThemeDirs) == 0 {
 			continue // no need to do anything if nothing is overridden
 		}
 		// fill in the missing part from the base
-		if contextualUi.UiConfig.StyleSetName == "" {
-			contextualUi.UiConfig.StyleSetName = ui.StyleSetName
-		} else if len(contextualUi.UiConfig.StyleSetDirs) == 0 {
-			contextualUi.UiConfig.StyleSetDirs = ui.StyleSetDirs
+		if contextualUi.UiConfig.ThemeName == "" {
+			contextualUi.UiConfig.ThemeName = ui.ThemeName
+		} else if len(contextualUi.UiConfig.ThemeDirs) == 0 {
+			contextualUi.UiConfig.ThemeDirs = ui.ThemeDirs
 		}
-		// since at least one of them has changed, load the styleset
-		if err := contextualUi.UiConfig.loadStyleSet(
-			contextualUi.UiConfig.StyleSetDirs); err != nil {
+		// since at least one of them has changed, load the theme
+		if err := contextualUi.UiConfig.loadTheme(
+			contextualUi.UiConfig.ThemeDirs); err != nil {
 			return err
 		}
 	}
@@ -346,12 +346,12 @@ func (ui *UIConfig) LoadStyle() error {
 	return nil
 }
 
-func (ui *UIConfig) loadStyleSet(styleSetDirs []string) error {
-	style := NewStyleSet()
-	err := style.LoadStyleSet(ui.StyleSetName, styleSetDirs)
+func (ui *UIConfig) loadTheme(themeDirs []string) error {
+	style := NewTheme()
+	err := style.LoadTheme(ui.ThemeName, themeDirs)
 	if err != nil {
 		if len(style.paths) == 0 {
-			style.paths = append(style.paths, ui.StyleSetName)
+			style.paths = append(style.paths, ui.ThemeName)
 		}
 		return fmt.Errorf("%v: %w", style.paths, err)
 	}
@@ -391,7 +391,7 @@ func (base *UIConfig) mergeContextual(
 		ui.contextualCache = make(map[uiContextKey]*UIConfig)
 		ui.contextualCounts = base.contextualCounts
 		ui.contextualUis = base.contextualUis
-		if contextualUi.UiConfig.StyleSetName != "" {
+		if contextualUi.UiConfig.ThemeName != "" {
 			ui.style.Store(contextualUi.UiConfig.style.Load())
 		} else {
 			ui.style.Store(base.style.Load())
@@ -437,7 +437,7 @@ func (uiConfig *UIConfig) MsgComposedStyleSelected(
 	return uiConfig.style.Load().ComposeSelected(base, styles, h)
 }
 
-func (uiConfig *UIConfig) StyleSetPath() string {
+func (uiConfig *UIConfig) ThemePath() string {
 	return strings.Join(uiConfig.style.Load().paths, ",")
 }
 

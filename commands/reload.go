@@ -14,7 +14,7 @@ import (
 type Reload struct {
 	Binds bool   `opt:"-B" desc:"Reload keybindings.conf."`
 	Conf  bool   `opt:"-C" desc:"Reload skua.conf."`
-	Style string `opt:"-s" complete:"CompleteStyle" desc:"Reload the specified styleset."`
+	Style string `opt:"-s" complete:"CompleteStyle" desc:"Reload the specified theme."`
 }
 
 func init() {
@@ -39,7 +39,7 @@ func (Reload) Description() string {
 
 func (r *Reload) CompleteStyle(s string) []string {
 	var files []string
-	for _, dir := range config.Ui().StyleSetDirs {
+	for _, dir := range config.Ui().ThemeDirs {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			log.Debugf("could not read directory '%s': %v", dir,
@@ -68,7 +68,7 @@ func (r Reload) Execute(args []string) error {
 	if !r.Binds && !r.Conf && r.Style == "" {
 		r.Binds = true
 		r.Conf = true
-		r.Style = config.Ui().StyleSetName
+		r.Style = config.Ui().ThemeName
 	}
 
 	reconfigure := false
@@ -92,12 +92,12 @@ func (r Reload) Execute(args []string) error {
 
 	if r.Style != "" {
 		config.Ui().ClearCache()
-		config.Ui().StyleSetName = r.Style
+		config.Ui().ThemeName = r.Style
 		err := config.Ui().LoadStyle()
 		if err != nil {
 			return err
 		}
-		app.PushSuccess("Styleset: " + r.Style)
+		app.PushSuccess("Theme: " + r.Style)
 		reconfigure = true
 	}
 

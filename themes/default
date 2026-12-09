@@ -1,11 +1,11 @@
 # vim: ft=dosini
 #
-# skua default styleset
+# skua default theme
 #
-# This styleset uses the terminal defaults as its base.
-# More information on how to configure the styleset can be found in
-# the skua-stylesets(7) manpage. Please read the manual before
-# modifying or creating a styleset.
+# This theme uses the terminal defaults as its base.
+# More information on how to configure the theme can be found in
+# the themes documentation (:help themes). Please read the manual before
+# modifying or creating a theme.
 
 # Uncomment these two lines to reset all attributes (except in the [viewer]
 # section) and start from scratch.

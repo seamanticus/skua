@@ -329,14 +329,14 @@ type StyleConf struct {
 	dynamic []Style
 }
 
-type StyleSet struct {
+type Theme struct {
 	objects  map[StyleObject]*StyleConf
 	selected map[StyleObject]*StyleConf
 	user     map[string]*Style
 	paths    []string
 }
 
-const defaultStyleset string = `
+const defaultTheme string = `
 *.selected.bg = 12
 *.selected.fg = 15
 *.selected.bold = true
@@ -375,8 +375,8 @@ completion_description.fg = 15
 completion_description.dim = true
 `
 
-func NewStyleSet() *StyleSet {
-	ss := &StyleSet{
+func NewTheme() *Theme {
+	ss := &Theme{
 		objects:  make(map[StyleObject]*StyleConf),
 		selected: make(map[StyleObject]*StyleConf),
 		user:     make(map[string]*Style),
@@ -385,9 +385,9 @@ func NewStyleSet() *StyleSet {
 		ss.objects[so] = new(StyleConf)
 		ss.selected[so] = new(StyleConf)
 	}
-	f, err := ini.Load([]byte(defaultStyleset))
+	f, err := ini.Load([]byte(defaultTheme))
 	if err == nil {
-		err = ss.ParseStyleSet(f)
+		err = ss.ParseTheme(f)
 	}
 	if err != nil {
 		panic(err)
@@ -418,22 +418,22 @@ func (c *StyleConf) getStyle(h *mail.Header) *Style {
 	return style
 }
 
-func (ss StyleSet) Get(so StyleObject, h *mail.Header) vaxis.Style {
+func (ss Theme) Get(so StyleObject, h *mail.Header) vaxis.Style {
 	return ss.objects[so].getStyle(h).Get()
 }
 
-func (ss StyleSet) Selected(so StyleObject, h *mail.Header) vaxis.Style {
+func (ss Theme) Selected(so StyleObject, h *mail.Header) vaxis.Style {
 	return ss.selected[so].getStyle(h).Get()
 }
 
-func (ss StyleSet) UserStyle(name string) vaxis.Style {
+func (ss Theme) UserStyle(name string) vaxis.Style {
 	if style, found := ss.user[name]; found {
 		return style.Get()
 	}
 	return vaxis.Style{}
 }
 
-func (ss StyleSet) Compose(
+func (ss Theme) Compose(
 	so StyleObject, sos []StyleObject, h *mail.Header,
 ) vaxis.Style {
 	base := *ss.objects[so].getStyle(h)
@@ -445,7 +445,7 @@ func (ss StyleSet) Compose(
 	return base.composeWith(styles).Get()
 }
 
-func (ss StyleSet) ComposeSelected(
+func (ss Theme) ComposeSelected(
 	so StyleObject, sos []StyleObject, h *mail.Header,
 ) vaxis.Style {
 	base := *ss.selected[so].getStyle(h)
@@ -457,21 +457,21 @@ func (ss StyleSet) ComposeSelected(
 	return base.composeWith(styles).Get()
 }
 
-func findStyleSet(stylesetName string, stylesetsDir []string) (string, error) {
-	for _, dir := range stylesetsDir {
-		stylesetPath := xdg.ExpandHome(dir, stylesetName)
-		if _, err := os.Stat(stylesetPath); os.IsNotExist(err) {
+func findTheme(themeName string, themeDirs []string) (string, error) {
+	for _, dir := range themeDirs {
+		themePath := xdg.ExpandHome(dir, themeName)
+		if _, err := os.Stat(themePath); os.IsNotExist(err) {
 			continue
 		}
 
-		return stylesetPath, nil
+		return themePath, nil
 	}
 
 	return "", fmt.Errorf(
-		"can't find styleset %q in any of %v", stylesetName, stylesetsDir)
+		"can't find theme %q in any of %v", themeName, themeDirs)
 }
 
-func (ss *StyleSet) ParseStyleSet(file *ini.File) error {
+func (ss *Theme) ParseTheme(file *ini.File) error {
 	defaultSection, err := file.GetSection(ini.DefaultSection)
 	if err != nil {
 		return err
@@ -526,7 +526,7 @@ var (
 	styleHeaderPatternsRe = regexp.MustCompile(`([\w-]+),(~/(?:.+?)/|(?:.+?))\.`)
 )
 
-func (ss *StyleSet) parseKey(key *ini.Key, selected bool) error {
+func (ss *Theme) parseKey(key *ini.Key, selected bool) error {
 	groups := styleObjRe.FindStringSubmatch(key.Name())
 	if groups == nil {
 		return errors.New("invalid style syntax: " + key.Name())
@@ -615,11 +615,11 @@ func (c *StyleConf) update(headerPatterns map[string]*StyleHeaderPattern, attr, 
 	return nil
 }
 
-func (ss *StyleSet) LoadStyleSet(stylesetName string, stylesetDirs []string) error {
-	parts := strings.Split(stylesetName, ",")
+func (ss *Theme) LoadTheme(themeName string, themeDirs []string) error {
+	parts := strings.Split(themeName, ",")
 	filepaths := []string{}
 	for _, name := range parts {
-		filepath, err := findStyleSet(strings.TrimSpace(name), stylesetDirs)
+		filepath, err := findTheme(strings.TrimSpace(name), themeDirs)
 		if err != nil {
 			return err
 		}
@@ -640,7 +640,7 @@ func (ss *StyleSet) LoadStyleSet(stylesetName string, stylesetDirs []string) err
 
 	ss.paths = filepaths
 
-	return ss.ParseStyleSet(file)
+	return ss.ParseTheme(file)
 }
 
 func fnmatchToRegex(pattern string) (*regexp.Regexp, error) {

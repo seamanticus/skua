@@ -31,7 +31,7 @@ code.fg=5
 [user]
 foo = bar
 EOF
-export SKUA_STYLESET=$style
+export SKUA_THEME=$style
 export SKUA_OSC8_URLS=1
 
 do_test() {

@@ -1,12 +1,11 @@
 # vim: ft=dosini
 #
-# skua solarized styleset
-#
+# skua solarized theme
+# based on the solarized theme in this directory
 
 *.default=true
 *.normal=true
 *error.bold=true
-border.reverse=true
 completion_pill.reverse=true
 completion_description.dim=true
 error.fg=#dc322f # red
@@ -16,24 +15,26 @@ statusline*.default=true
 success.fg=#859900 # green
 warning.fg=#b58900 # yellow
 
-*.selected.bg=#b58900
-*.selected.fg=#3b4252
+*.selected.bg=#073642
+*.selected.fg=#839496
 dirlist_recent.fg=#b58900
 dirlist_unread.fg=#b58900
 msglist_flagged.bold=true
-msglist_flagged.fg=#a3be8c
-msglist_marked.bg=#81a1c1
+msglist_flagged.fg=#cb4b16
+msglist_flagged.selected.bg=#cb4b16
+msglist_flagged.selected.fg=#002b36
+msglist_marked.bg=#073642
 msglist_unread.fg=#b58900
 msglist_unread.selected.bg=#b58900
 msglist_unread.selected.fg=#002b36
 msglist_pill.reverse=true
-statusline_*.bg=#859900
-statusline_*.fg=#002b36
-statusline_error.bg=#d33682
+statusline_*.bg=#073642
+statusline_*.fg=#839496
+statusline_error.bg=#dc322f
 statusline_error.fg=#002b36
-tab.bg=#eee8d5
+tab.bg=#073642
 tab.fg=#586e75
-tab.selected.bg=#b58900
+tab.selected.bg=#586e75
 tab.selected.fg=#002b36
 part_mimetype.fg=#b58900
 part_filename.selected.bold=true
@@ -61,4 +62,4 @@ signature.dim=true
 signature.fg=#d33682 # magenta
 url.fg=#b58900 # yellow
 url.underline=true
-code.fg=#002b36
+code.fg=#586e75

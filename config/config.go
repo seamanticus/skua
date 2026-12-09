@@ -111,7 +111,7 @@ func init() {
 	openersConfig.Store(nil)
 	hooksConfig.Store(&HooksConfig{})
 	ui := &UIConfig{}
-	ui.style.Store(&StyleSet{})
+	ui.style.Store(&Theme{})
 	uiConfig.Store(ui)
 	templatesConfig.Store(&TemplateConfig{})
 }
