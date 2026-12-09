@@ -367,13 +367,13 @@ To add another account in the future, run ':new-account'.
 	complete.AddField(
 		"", NewSelector([]string{
 			"Previous",
-			"Finish & open tutorial",
+			"Finish & open shortcuts",
 			"Finish",
 		}, 1, config.Ui()).OnChoose(func(option string) {
 			switch option {
 			case "Previous":
 				wizard.advance("Previous")
-			case "Finish & open tutorial":
+			case "Finish & open shortcuts":
 				wizard.finish(true)
 			case "Finish":
 				wizard.finish(false)
@@ -417,7 +417,7 @@ func (wizard *AccountWizard) errorFor(d ui.Interactive, err error) {
 	}
 }
 
-func (wizard *AccountWizard) finish(tutorial bool) {
+func (wizard *AccountWizard) finish(shortcuts bool) {
 	accountsConf := xdg.ConfigPath("skua", "accounts.conf")
 
 	// Validation
@@ -538,8 +538,8 @@ func (wizard *AccountWizard) finish(tutorial bool) {
 	skua.accounts[account.Name] = view
 	NewTab(view, account.Name)
 
-	if tutorial {
-		cmd, err := docs.Command(config.SearchDirs, "tutorial",
+	if shortcuts {
+		cmd, err := docs.Command(config.SearchDirs, "shortcuts",
 			config.General().TempDir, config.Viewer().Pager)
 		if err != nil {
 			wizard.errorFor(nil, err)

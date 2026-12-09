@@ -3,7 +3,6 @@ package commands
 import (
 	"fmt"
 
-	"github.com/seamanticus/skua/app"
 	"github.com/seamanticus/skua/config"
 	"github.com/seamanticus/skua/lib/docs"
 )
@@ -37,32 +36,24 @@ func (*Help) CompleteTopic(arg string) []string {
 		}
 		topics = append(topics, topic)
 	}
-	topics = append(topics, "keys\nDisplay contextual key bindings.")
+	topics = append(topics, "keys\nSame as shortcuts.")
 	return FilterList(topics, arg, nil)
 }
 
 func (h *Help) ParseTopic(arg string) error {
-	if _, ok := docs.Pages(config.SearchDirs)[arg]; ok || arg == "keys" {
+	if _, ok := docs.Pages(config.SearchDirs)[arg]; ok || arg == keysTopic {
 		h.Topic = arg
 		return nil
 	}
 	return fmt.Errorf("unknown topic %q", arg)
 }
 
+// keysTopic is the short name of the shortcuts page, bound to ? by default.
+const keysTopic = "keys"
+
 func (h Help) Execute(args []string) error {
-	if h.Topic == "keys" {
-		app.AddDialog(app.DefaultDialog(
-			app.NewListBox(
-				"Bindings: Press <Esc> or <Enter> to close. "+
-					"Start typing to filter bindings.",
-				app.HumanReadableBindings(),
-				app.SelectedAccountUiConfig(),
-				func(_ string) {
-					app.CloseDialog()
-				},
-			),
-		))
-		return nil
+	if h.Topic == keysTopic {
+		h.Topic = "shortcuts"
 	}
 	cmd, err := HelpCommand(h.Topic)
 	if err != nil {
