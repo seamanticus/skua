@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type Dialog interface {

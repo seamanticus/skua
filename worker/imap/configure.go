@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/lib/xdg"
-	"github.com/seamanticus/aerc/worker/lib"
-	"github.com/seamanticus/aerc/worker/middleware"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/worker/lib"
+	"github.com/seamanticus/skua/worker/middleware"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (w *IMAPWorker) handleConfigure(msg *types.Configure) error {

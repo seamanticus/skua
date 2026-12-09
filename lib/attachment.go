@@ -12,8 +12,8 @@ import (
 	"strings"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 type Part struct {

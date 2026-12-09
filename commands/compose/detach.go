@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 type Detach struct {

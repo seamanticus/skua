@@ -9,7 +9,7 @@ import (
 	"text/template"
 
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/aerc/lib/templates"
+	"github.com/seamanticus/skua/lib/templates"
 )
 
 type ColumnFlags uint32

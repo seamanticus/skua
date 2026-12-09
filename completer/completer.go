@@ -13,8 +13,8 @@ import (
 	"syscall"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/lib/format"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/format"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 // A Completer is used to autocomplete text inputs based on the configured

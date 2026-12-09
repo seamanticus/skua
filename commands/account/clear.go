@@ -3,9 +3,9 @@ package account
 import (
 	"errors"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/state"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/state"
 )
 
 type Clear struct {

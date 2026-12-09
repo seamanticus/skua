@@ -3,7 +3,7 @@ package pama
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 // RebaseCommits fetches the commits between baseID and HEAD. The tags from the

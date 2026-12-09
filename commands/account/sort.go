@@ -3,11 +3,11 @@ package account
 import (
 	"errors"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/sort"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/sort"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type Sort struct {

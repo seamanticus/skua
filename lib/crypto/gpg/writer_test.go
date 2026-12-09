@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/emersion/go-message/textproto"
-	"github.com/seamanticus/aerc/lib/crypto/gpg/gpgbin"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/crypto/gpg/gpgbin"
+	"github.com/seamanticus/skua/models"
 )
 
 func init() {

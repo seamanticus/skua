@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 
 	"github.com/emersion/go-imap"
 	"github.com/stretchr/testify/assert"

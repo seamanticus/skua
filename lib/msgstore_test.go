@@ -3,10 +3,10 @@ package lib_test
 import (
 	"testing"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type mockWorker struct {

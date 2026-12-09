@@ -9,9 +9,9 @@ import (
 	"git.sr.ht/~rockorager/go-jmap"
 	"git.sr.ht/~rockorager/go-jmap/mail/email"
 	"git.sr.ht/~rockorager/go-jmap/mail/mailbox"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/jmap/cache"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/jmap/cache"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (w *JMAPWorker) handleListDirectories(msg *types.ListDirectories) error {

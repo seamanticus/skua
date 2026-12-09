@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
 	"golang.org/x/net/html"
 )
 

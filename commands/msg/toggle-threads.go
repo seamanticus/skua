@@ -1,9 +1,9 @@
 package msg
 
 import (
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type ToggleThreads struct{}

@@ -9,7 +9,7 @@ import (
 
 	"github.com/emersion/go-maildir"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 func addTestMessage(t *testing.T, d maildir.Dir, flags ...maildir.Flag) models.UID {

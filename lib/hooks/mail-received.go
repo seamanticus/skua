@@ -3,8 +3,8 @@ package hooks
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/models"
 )
 
 type MailReceived struct {

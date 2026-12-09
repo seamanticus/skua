@@ -1,7 +1,7 @@
 package commands
 
 import (
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type Echo struct {

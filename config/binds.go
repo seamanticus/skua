@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 	"go.rockorager.dev/vaxis"
 )
 

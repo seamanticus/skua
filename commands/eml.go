@@ -6,9 +6,9 @@ import (
 	"io"
 	"os"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 type Eml struct {

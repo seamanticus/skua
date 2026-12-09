@@ -3,7 +3,7 @@ package commands
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type Choose struct {

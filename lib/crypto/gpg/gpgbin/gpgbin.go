@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pinentry"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pinentry"
+	"github.com/seamanticus/skua/models"
 )
 
 // gpg represents a gpg command with buffers attached to stdout and stderr

@@ -4,7 +4,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type PrintWorkDir struct{}

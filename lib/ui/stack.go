@@ -3,7 +3,7 @@ package ui
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 	"go.rockorager.dev/vaxis"
 )
 

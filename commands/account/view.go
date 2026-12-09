@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"errors"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/lib/templates"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/lib/templates"
+	"github.com/seamanticus/skua/models"
 )
 
 type ViewMessage struct {

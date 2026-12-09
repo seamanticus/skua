@@ -7,15 +7,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/parse"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/imap/extensions/xgmext"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/parse"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/imap/extensions/xgmext"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type SearchFilter struct {

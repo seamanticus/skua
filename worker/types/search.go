@@ -5,7 +5,7 @@ import (
 	"net/textproto"
 	"time"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 type SearchCriteria struct {

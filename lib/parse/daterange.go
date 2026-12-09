@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 const dateFmt = "2006-01-02"

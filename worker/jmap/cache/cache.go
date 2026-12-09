@@ -6,8 +6,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
 	"github.com/syndtr/goleveldb/leveldb"
 	"github.com/syndtr/goleveldb/leveldb/util"
 )

@@ -11,8 +11,8 @@ DATE ?= $(shell date "$(DATE_FMT)")
 endif
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
-SHAREDIR ?= $(PREFIX)/share/aerc
-LIBEXECDIR ?= $(PREFIX)/libexec/aerc
+SHAREDIR ?= $(PREFIX)/share/skua
+LIBEXECDIR ?= $(PREFIX)/libexec/skua
 MANDIR ?= $(PREFIX)/share/man
 GO ?= go
 INSTALL ?= install
@@ -21,14 +21,17 @@ BUILD_OPTS ?= -trimpath
 GO_LDFLAGS :=
 GO_LDFLAGS += -X main.Version=$(VERSION)
 GO_LDFLAGS += -X main.Date=$(DATE)
-GO_LDFLAGS += -X github.com/seamanticus/aerc/config.shareDir=$(SHAREDIR)
-GO_LDFLAGS += -X github.com/seamanticus/aerc/config.libexecDir=$(LIBEXECDIR)
+GO_LDFLAGS += -X github.com/seamanticus/skua/config.shareDir=$(SHAREDIR)
+GO_LDFLAGS += -X github.com/seamanticus/skua/config.libexecDir=$(LIBEXECDIR)
 GO_LDFLAGS += $(GO_EXTRA_LDFLAGS)
 CC ?= cc
 CFLAGS ?= -O2 -g
 
+# Every build output goes to $(BUILD): the binary, filters and man pages.
+BUILD ?= build
+
 # internal variables used for automatic rules generation with macros
-gosrc = $(shell find * -type f -name '*.go') go.mod go.sum
+gosrc = $(shell find * -path $(BUILD) -prune -o -type f -name '*.go' -print) go.mod go.sum
 man1 = $(subst .scd,,$(notdir $(wildcard docs/*.1.scd)))
 man5 = $(subst .scd,,$(notdir $(wildcard docs/*.5.scd)))
 man7 = $(subst .scd,,$(notdir $(wildcard docs/*.7.scd)))
@@ -38,18 +41,19 @@ filters = $(filter-out filters/vectors filters/test.sh filters/%.c,$(wildcard fi
 golangci_lint = $(GO) run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 # Dependencies are added dynamically to the "all" rule with macros
+# The default release: skua, the C filters and the man pages, in $(BUILD).
 .PHONY: all
-all: aerc
+all: $(BUILD)/skua
 	@:
 
-aerc: $(gosrc)
-	$(GO) build $(BUILD_OPTS) $(GOFLAGS) -ldflags "$(GO_LDFLAGS)" -o aerc
+$(BUILD)/skua: $(gosrc) | $(BUILD)
+	$(GO) build $(BUILD_OPTS) $(GOFLAGS) -ldflags "$(GO_LDFLAGS)" -o $@ ./cmd/skua
 
 .PHONY: dev
 dev:
-	$(RM) aerc
-	$(MAKE) --no-print-directory aerc BUILD_OPTS="-trimpath -race"
-	GORACE="log_path=race.log strip_path_prefix=github.com/seamanticus/aerc/" GOTRACEBACK=crash ./aerc
+	$(RM) $(BUILD)/skua
+	$(MAKE) --no-print-directory $(BUILD)/skua BUILD_OPTS="-trimpath -race"
+	GORACE="log_path=race.log strip_path_prefix=github.com/seamanticus/skua/" GOTRACEBACK=crash $(BUILD)/skua
 
 .PHONY: fmt
 fmt:
@@ -69,25 +73,25 @@ vulncheck:
 	$(GO) run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
 .PHONY: tests
-tests: $(cfilters)
+tests: $(addprefix $(BUILD)/filters/,$(cfilters))
 	$(GO) test $(GOFLAGS) ./...
-	filters/test.sh
+	FILTERS_BIN=$(BUILD)/filters filters/test.sh
 
 .PHONY: debug
-debug: aerc.debug
-	@echo 'Run `./aerc.debug` and use this command in another terminal to attach a debugger:'
-	@echo '    dlv attach $$(pidof aerc.debug)'
+debug: $(BUILD)/skua.debug
+	@echo 'Run `$(BUILD)/skua.debug` and use this command in another terminal to attach a debugger:'
+	@echo '    dlv attach $$(pidof skua.debug)'
 
-aerc.debug: $(gosrc)
-	$(GO) build $(subst -trimpath,,$(GOFLAGS)) -gcflags=all="-N -l" -ldflags="$(GO_LDFLAGS)" -o aerc.debug
+$(BUILD)/skua.debug: $(gosrc) | $(BUILD)
+	$(GO) build $(subst -trimpath,,$(GOFLAGS)) -gcflags=all="-N -l" -ldflags="$(GO_LDFLAGS)" -o $@ ./cmd/skua
 
 .PHONY: doc
-doc: $(docs)
+doc: $(addprefix $(BUILD)/man/,$(docs))
 	@:
 
 .PHONY: clean
 clean:
-	$(RM) $(docs) aerc $(cfilters)
+	$(RM) -r $(BUILD)
 
 # Dependencies are added dynamically to the "install" rule with macros
 .PHONY: install
@@ -96,7 +100,7 @@ install:
 
 .PHONY: checkinstall
 checkinstall:
-	$(DESTDIR)$(BINDIR)/aerc -v
+	$(DESTDIR)$(BINDIR)/skua -v
 	for m in $(man1); do test -e $(DESTDIR)$(MANDIR)/man1/$$m || exit; done
 	for m in $(man5); do test -e $(DESTDIR)$(MANDIR)/man5/$$m || exit; done
 	for m in $(man7); do test -e $(DESTDIR)$(MANDIR)/man7/$$m || exit; done
@@ -117,7 +121,7 @@ uninstall:
 # $1: man page name (e.g: aerc.1)
 #
 define install_man
-$1: docs/$1.scd
+$(BUILD)/man/$1: docs/$1.scd | $(BUILD)/man
 	scdoc < $$< > $$@
 
 $1_section = $$(subst .,,$$(suffix $1))
@@ -125,10 +129,10 @@ $1_install_dir = $$(DESTDIR)$$(MANDIR)/man$$($1_section)
 dirs += $$($1_install_dir)
 installed += $$($1_install_dir)/$1
 
-$$($1_install_dir)/$1: $1 | $$($1_install_dir)
+$$($1_install_dir)/$1: $(BUILD)/man/$1 | $$($1_install_dir)
 	$$(INSTALL) -m644 $$< $$@
 
-all: $1
+all: $(BUILD)/man/$1
 install: $$($1_install_dir)/$1
 endef
 
@@ -138,17 +142,20 @@ endef
 #
 define install_filter
 ifneq ($(wildcard filters/$1.c),)
-$1: filters/$1.c
+$1_src = $(BUILD)/filters/$1
+$(BUILD)/filters/$1: filters/$1.c | $(BUILD)/filters
 	$$(CC) $$(CFLAGS) $$(CPPFLAGS) $$(LDFLAGS) -o $$@ $$<
 
-all: $1
+all: $(BUILD)/filters/$1
+else
+$1_src = $1
 endif
 
 $1_install_dir = $$(DESTDIR)$$(LIBEXECDIR)/filters
 dirs += $$($1_install_dir)
 installed += $$($1_install_dir)/$$(notdir $1)
 
-$$($1_install_dir)/$$(notdir $1): $1 | $$($1_install_dir)
+$$($1_install_dir)/$$(notdir $1): $$($1_src) | $$($1_install_dir)
 	$$(CP) -af $$< $$@
 
 install: $$($1_install_dir)/$$(notdir $1)
@@ -181,10 +188,13 @@ $(foreach s,$(wildcard stylesets/*),\
 	$(eval $(call install_file,$s,644,$(DESTDIR)$(SHAREDIR)/stylesets)))
 $(foreach t,$(wildcard templates/*),\
 	$(eval $(call install_file,$t,644,$(DESTDIR)$(SHAREDIR)/templates)))
-$(eval $(call install_file,contrib/aerc.desktop,644,$(DESTDIR)$(PREFIX)/share/applications))
-$(eval $(call install_file,contrib/aerc.svg,644,$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps))
-$(eval $(call install_file,aerc,755,$(DESTDIR)$(BINDIR)))
+$(eval $(call install_file,contrib/skua.desktop,644,$(DESTDIR)$(PREFIX)/share/applications))
+$(eval $(call install_file,contrib/skua.svg,644,$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps))
+$(eval $(call install_file,$(BUILD)/skua,755,$(DESTDIR)$(BINDIR)))
 $(eval $(call install_file,contrib/carddav-query,755,$(DESTDIR)$(BINDIR)))
+
+$(BUILD) $(BUILD)/filters $(BUILD)/man:
+	mkdir -p $@
 
 $(sort $(dirs)):
 	mkdir -p $@

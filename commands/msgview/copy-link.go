@@ -3,9 +3,9 @@ package msgview
 import (
 	"net/url"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type CopyLink struct {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/seamanticus/aerc/commands"
+	"github.com/seamanticus/skua/commands"
 )
 
 func TestCommands_Operand(t *testing.T) {

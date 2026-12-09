@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 )
 
 type AercStartup struct {

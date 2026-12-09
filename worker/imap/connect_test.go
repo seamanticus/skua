@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/worker/types"
 	"golang.org/x/oauth2"
 )
 

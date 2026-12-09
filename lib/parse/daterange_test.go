@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/parse"
+	"github.com/seamanticus/skua/lib/parse"
 )
 
 func TestParseDateRange(t *testing.T) {

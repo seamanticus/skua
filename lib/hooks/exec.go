@@ -7,8 +7,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 func RunHook(h HookType) error {

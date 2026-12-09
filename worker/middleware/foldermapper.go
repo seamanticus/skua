@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type folderMapper struct {

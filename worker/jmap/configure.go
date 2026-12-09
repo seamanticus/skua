@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/worker/jmap/cache"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/jmap/cache"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (w *JMAPWorker) handleConfigure(msg *types.Configure) error {

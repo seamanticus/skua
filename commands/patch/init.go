@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/pama"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/pama"
 )
 
 type Init struct {

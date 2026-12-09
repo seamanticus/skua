@@ -7,7 +7,7 @@ import (
 
 	"github.com/emersion/go-message/mail"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func newJmapSender(

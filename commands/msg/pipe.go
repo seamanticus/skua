@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	cryptoutil "github.com/seamanticus/aerc/lib/crypto/util"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	mboxer "github.com/seamanticus/aerc/worker/mbox"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	cryptoutil "github.com/seamanticus/skua/lib/crypto/util"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	mboxer "github.com/seamanticus/skua/worker/mbox"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type Pipe struct {

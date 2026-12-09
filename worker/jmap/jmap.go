@@ -11,7 +11,7 @@ import (
 	"git.sr.ht/~rockorager/go-jmap/mail/email"
 	"git.sr.ht/~rockorager/go-jmap/mail/mailbox"
 	msgmail "github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 func (w *JMAPWorker) translateMsgInfo(m *email.Email, dir string) *models.MessageInfo {

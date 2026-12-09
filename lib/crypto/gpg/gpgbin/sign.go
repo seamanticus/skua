@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // Sign creates a detached signature based on the contents of r

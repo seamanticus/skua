@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type ChangeFolder struct {

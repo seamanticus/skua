@@ -1,9 +1,9 @@
 package msgview
 
 import (
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/config"
 )
 
 type ToggleKeyPassthrough struct{}

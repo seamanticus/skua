@@ -10,8 +10,8 @@ import (
 	"git.sr.ht/~rockorager/go-jmap"
 	"git.sr.ht/~rockorager/go-jmap/mail/email"
 	"github.com/emersion/go-message/charset"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 var bodyProperties = []string{

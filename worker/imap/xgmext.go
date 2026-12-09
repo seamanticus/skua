@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func searchString(criteria *types.SearchCriteria) string {

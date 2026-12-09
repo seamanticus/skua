@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 func TestRebase_reorder(t *testing.T) {

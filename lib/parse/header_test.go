@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/parse"
+	"github.com/seamanticus/skua/lib/parse"
 	"github.com/stretchr/testify/assert"
 )
 

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 func (m PatchManager) SwitchProject(name string) error {

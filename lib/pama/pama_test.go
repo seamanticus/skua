@@ -4,8 +4,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/seamanticus/aerc/lib/pama"
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 var errNotFound = errors.New("not found")

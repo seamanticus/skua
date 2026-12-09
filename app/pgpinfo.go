@@ -5,9 +5,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/models"
 	"go.rockorager.dev/vaxis"
 )
 

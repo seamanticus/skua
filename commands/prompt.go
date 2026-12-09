@@ -3,7 +3,7 @@ package commands
 import (
 	"git.sr.ht/~rjarry/go-opt/v2"
 
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type Prompt struct {

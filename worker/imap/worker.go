@@ -12,13 +12,13 @@ import (
 	"github.com/emersion/go-imap/client"
 	"github.com/syndtr/goleveldb/leveldb"
 
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/handlers"
-	"github.com/seamanticus/aerc/worker/imap/extensions"
-	"github.com/seamanticus/aerc/worker/imap/extensions/xgmext"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/handlers"
+	"github.com/seamanticus/skua/worker/imap/extensions"
+	"github.com/seamanticus/skua/worker/imap/extensions/xgmext"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func init() {

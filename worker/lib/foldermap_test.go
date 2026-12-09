@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/seamanticus/aerc/worker/lib"
+	"github.com/seamanticus/skua/worker/lib"
 )
 
 func TestFolderMap(t *testing.T) {

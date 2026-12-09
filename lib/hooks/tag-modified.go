@@ -3,7 +3,7 @@ package hooks
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 )
 
 type TagModified struct {

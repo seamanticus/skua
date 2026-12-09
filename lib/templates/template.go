@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"text/template"
 
-	"github.com/seamanticus/aerc/lib/xdg"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/models"
 )
 
 func findTemplate(templateName string, templateDirs []string) (string, error) {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 // getFromProviderDNS retrieves the config from the provider using SRV DNS records (RFC2782)

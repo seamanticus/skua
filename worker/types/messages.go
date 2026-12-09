@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/models"
 )
 
 type WorkerMessage interface {

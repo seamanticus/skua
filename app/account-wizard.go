@@ -15,12 +15,12 @@ import (
 	"github.com/go-ini/ini"
 	"golang.org/x/sys/unix"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/autoconfig"
-	"github.com/seamanticus/aerc/lib/format"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/autoconfig"
+	"github.com/seamanticus/skua/lib/format"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/lib/xdg"
 	"go.rockorager.dev/vaxis"
 )
 

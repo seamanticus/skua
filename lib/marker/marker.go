@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // Marker provides the interface for the marking behavior of messages

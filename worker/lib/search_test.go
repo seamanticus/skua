@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 const testMessage = "From: Alice <alice@example.com>\r\n" +

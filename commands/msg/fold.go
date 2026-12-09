@@ -3,8 +3,8 @@ package msg
 import (
 	"errors"
 
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type Fold struct {

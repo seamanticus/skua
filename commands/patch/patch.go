@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/commands"
+	"github.com/seamanticus/skua/commands"
 )
 
 var subCommands map[string]commands.Command

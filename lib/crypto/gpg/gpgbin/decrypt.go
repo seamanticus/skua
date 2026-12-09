@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // Decrypt runs gpg --decrypt on the contents of r. If the packet is signed,

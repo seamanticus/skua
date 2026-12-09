@@ -3,7 +3,7 @@ package imap
 import (
 	"io"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (imapw *IMAPWorker) handleCopyMessages(msg *types.CopyMessages) error {

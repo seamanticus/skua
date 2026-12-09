@@ -3,7 +3,7 @@ package pama
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 // Unlink removes provided project

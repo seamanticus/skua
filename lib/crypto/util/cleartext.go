@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/lib/rfc822"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/lib/rfc822"
 )
 
 func Cleartext(r io.Reader, header mail.Header) ([]byte, error) {

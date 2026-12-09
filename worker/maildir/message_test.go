@@ -6,7 +6,7 @@ import (
 
 	"github.com/emersion/go-maildir"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // TestMessageConcurrentAccess mimics the worker goroutine changing flags

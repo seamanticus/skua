@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/lib/pop3"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/lib/pop3"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 // serverRetention says when fetched messages are deleted from the POP3

@@ -11,8 +11,8 @@ import (
 	"git.sr.ht/~rockorager/go-jmap/mail/emailsubmission"
 	"git.sr.ht/~rockorager/go-jmap/mail/mailbox"
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (w *JMAPWorker) handleStartSend(msg *types.StartSendingMessage) error {

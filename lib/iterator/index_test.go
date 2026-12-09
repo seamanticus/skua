@@ -3,7 +3,7 @@ package iterator_test
 import (
 	"testing"
 
-	"github.com/seamanticus/aerc/lib/iterator"
+	"github.com/seamanticus/skua/lib/iterator"
 )
 
 type indexer struct {

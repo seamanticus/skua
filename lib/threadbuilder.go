@@ -7,11 +7,11 @@ import (
 	"time"
 
 	sortthread "github.com/emersion/go-imap-sortthread"
-	"github.com/seamanticus/aerc/lib/iterator"
-	"github.com/seamanticus/aerc/lib/jwz"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/iterator"
+	"github.com/seamanticus/skua/lib/jwz"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type ThreadBuilder struct {

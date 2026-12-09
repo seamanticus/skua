@@ -1,6 +1,6 @@
 package commands
 
-import "github.com/seamanticus/aerc/lib/ui"
+import "github.com/seamanticus/skua/lib/ui"
 
 type Suspend struct{}
 

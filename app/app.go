@@ -6,15 +6,15 @@ import (
 
 	"git.sr.ht/~rjarry/go-opt/v2"
 	"github.com/ProtonMail/go-crypto/openpgp"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/crypto"
-	"github.com/seamanticus/aerc/lib/ipc"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/crypto"
+	"github.com/seamanticus/skua/lib/ipc"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 var aerc Aerc

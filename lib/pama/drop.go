@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 func (m PatchManager) DropPatch(patch string) error {

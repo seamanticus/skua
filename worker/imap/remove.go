@@ -1,7 +1,7 @@
 package imap
 
 import (
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (imapw *IMAPWorker) handleRemoveDirectory(msg *types.RemoveDirectory) error {

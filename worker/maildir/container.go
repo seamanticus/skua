@@ -9,9 +9,9 @@ import (
 
 	"github.com/emersion/go-maildir"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/lib"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/lib"
 )
 
 // A Container is a directory which contains other directories which adhere to

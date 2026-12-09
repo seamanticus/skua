@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/models"
 )
 
 func TestDirStore_List(t *testing.T) {

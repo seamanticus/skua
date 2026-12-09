@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 )
 
 type MailSent struct {

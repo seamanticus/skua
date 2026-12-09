@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/emersion/go-maildir"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 type MaildirStore struct {

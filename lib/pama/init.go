@@ -1,7 +1,7 @@
 package pama
 
 import (
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 // Init creates a new revision control project

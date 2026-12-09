@@ -3,7 +3,7 @@ package commands
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/commands/mode"
+	"github.com/seamanticus/skua/commands/mode"
 )
 
 type Quit struct {

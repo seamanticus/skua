@@ -17,7 +17,7 @@ import (
 
 	"github.com/emersion/go-message/mail"
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 var (

@@ -10,12 +10,12 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/rfc822"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/handlers"
-	"github.com/seamanticus/aerc/worker/lib"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/rfc822"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/handlers"
+	"github.com/seamanticus/skua/worker/lib"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func init() {

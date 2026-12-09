@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/marker"
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/marker"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type Move struct {

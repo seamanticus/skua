@@ -6,7 +6,7 @@ import (
 
 	sortthread "github.com/emersion/go-imap-sortthread"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (imapw *IMAPWorker) handleOpenDirectory(msg *types.OpenDirectory) error {

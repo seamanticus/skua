@@ -11,12 +11,12 @@ import (
 
 	"git.sr.ht/~rjarry/go-opt/v2"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/state"
-	"github.com/seamanticus/aerc/lib/templates"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/state"
+	"github.com/seamanticus/skua/lib/templates"
+	"github.com/seamanticus/skua/models"
 )
 
 type CommandContext uint32

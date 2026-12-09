@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 func init() {

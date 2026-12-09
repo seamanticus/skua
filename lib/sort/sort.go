@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func GetSortCriteria(args []string) ([]*types.SortCriterion, error) {

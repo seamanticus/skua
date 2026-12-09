@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/format"
-	"github.com/seamanticus/aerc/lib/parse"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/format"
+	"github.com/seamanticus/skua/lib/parse"
+	"github.com/seamanticus/skua/models"
 )
 
 var version string

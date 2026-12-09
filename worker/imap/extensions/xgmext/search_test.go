@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/emersion/go-imap"
-	"github.com/seamanticus/aerc/worker/imap/extensions/xgmext"
+	"github.com/seamanticus/skua/worker/imap/extensions/xgmext"
 )
 
 func TestXGMEXT_ThreadIDSearch(t *testing.T) {

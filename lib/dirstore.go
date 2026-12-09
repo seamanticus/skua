@@ -1,8 +1,8 @@
 package lib
 
 import (
-	"github.com/seamanticus/aerc/lib/sort"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/sort"
+	"github.com/seamanticus/skua/models"
 )
 
 type DirStore struct {

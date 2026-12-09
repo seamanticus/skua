@@ -2,7 +2,7 @@
 
 ![logo](contrib/logo.svg)
 
-[![CI](https://github.com/seamanticus/aerc/actions/workflows/ci.yml/badge.svg)](https://github.com/seamanticus/aerc/actions/workflows/ci.yml)
+[![CI](https://github.com/seamanticus/skua/actions/workflows/ci.yml/badge.svg)](https://github.com/seamanticus/skua/actions/workflows/ci.yml)
 
 aerc is an email client for your terminal.
 
@@ -97,10 +97,10 @@ priority than the XDG locations but higher than the fixed paths.
 ## Issues
 
 Report bugs and feature requests at
-[github.com/seamanticus/aerc/issues](https://github.com/seamanticus/aerc/issues).
+[github.com/seamanticus/skua/issues](https://github.com/seamanticus/skua/issues).
 
 Report security vulnerabilities privately through
-[GitHub security advisories](https://github.com/seamanticus/aerc/security/advisories/new),
+[GitHub security advisories](https://github.com/seamanticus/skua/security/advisories/new),
 not in public issues.
 
 [License](LICENSE.md).

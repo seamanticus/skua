@@ -3,7 +3,7 @@ package lib
 import (
 	"strings"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // FindMIMEPart finds the first message part with the provided MIME type.

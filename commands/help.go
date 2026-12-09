@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type Help struct {

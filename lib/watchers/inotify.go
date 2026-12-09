@@ -4,7 +4,7 @@ package watchers
 
 import (
 	"github.com/fsnotify/fsnotify"
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 func init() {

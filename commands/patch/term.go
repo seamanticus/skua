@@ -1,8 +1,8 @@
 package patch
 
 import (
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/pama"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/pama"
 )
 
 type Term struct {

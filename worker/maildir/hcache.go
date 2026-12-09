@@ -15,10 +15,10 @@ import (
 
 	"github.com/syndtr/goleveldb/leveldb"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/models"
 )
 
 // Bump when hcRecord or the value layout changes: old values are then

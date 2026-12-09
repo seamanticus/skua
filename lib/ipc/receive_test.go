@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 // fakeHandler stands in for the aerc main loop: functions passed to

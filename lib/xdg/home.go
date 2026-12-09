@@ -6,7 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 // assign to a local var to allow mocking in unit tests

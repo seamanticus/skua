@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/seamanticus/aerc/lib/ui"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/ui"
+	"github.com/seamanticus/skua/models"
 )
 
 type HeaderLayout [][]string

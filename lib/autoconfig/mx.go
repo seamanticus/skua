@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 func guessMX(ctx context.Context, localpart, domain string, result chan *Config) {

@@ -11,14 +11,14 @@ import (
 
 	"github.com/emersion/go-message/mail"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/commands/mode"
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/parse"
-	"github.com/seamanticus/aerc/lib/send"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/commands/mode"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/parse"
+	"github.com/seamanticus/skua/lib/send"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type Bounce struct {

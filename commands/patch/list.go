@@ -8,12 +8,12 @@ import (
 	"time"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/pama"
-	"github.com/seamanticus/aerc/lib/pama/models"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/pama"
+	"github.com/seamanticus/skua/lib/pama/models"
+	"github.com/seamanticus/skua/lib/ui"
 	"go.rockorager.dev/vaxis"
 )
 

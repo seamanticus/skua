@@ -3,7 +3,7 @@ package handlers
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type FactoryFunc func(*types.Worker) (types.Backend, error)

@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 func installTemplate(root, name string) error {

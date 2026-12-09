@@ -39,4 +39,4 @@ The following mbox-specific options are available:
 
 Originally created by Drew DeVault and maintained by Robin Jarry who is assisted
 by other open source contributors. This hard fork is maintained at
-_https://github.com/seamanticus/aerc_.
+_https://github.com/seamanticus/skua_.

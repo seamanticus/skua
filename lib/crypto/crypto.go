@@ -7,11 +7,11 @@ import (
 
 	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/crypto/gpg"
-	"github.com/seamanticus/aerc/lib/crypto/pgp"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/crypto/gpg"
+	"github.com/seamanticus/skua/lib/crypto/pgp"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
 )
 
 type Provider interface {

@@ -21,8 +21,8 @@ import (
 	"github.com/emersion/go-maildir"
 	"github.com/emersion/go-sasl"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pop3"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pop3"
 )
 
 // After this many consecutive rejected logins the fetcher stops trying until

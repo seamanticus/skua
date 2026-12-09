@@ -11,13 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pama"
-	"github.com/seamanticus/aerc/lib/pama/models"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pama"
+	"github.com/seamanticus/skua/lib/pama/models"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type Rebase struct {

@@ -11,9 +11,9 @@ import (
 	"mime"
 
 	"github.com/emersion/go-message/textproto"
-	"github.com/seamanticus/aerc/lib/crypto/gpg/gpgbin"
-	"github.com/seamanticus/aerc/lib/pinentry"
-	"github.com/seamanticus/aerc/lib/rfc822"
+	"github.com/seamanticus/skua/lib/crypto/gpg/gpgbin"
+	"github.com/seamanticus/skua/lib/pinentry"
+	"github.com/seamanticus/skua/lib/rfc822"
 )
 
 type EncrypterSigner struct {

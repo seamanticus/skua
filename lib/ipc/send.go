@@ -7,7 +7,7 @@ import (
 	"net"
 	"os"
 
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 // NoWaitEnv is set in the environment of every process started by aerc. An

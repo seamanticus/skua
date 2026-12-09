@@ -12,11 +12,11 @@ import (
 	"github.com/emersion/go-message"
 	"github.com/emersion/go-message/mail"
 	"github.com/emersion/go-message/textproto"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/rfc822"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/rfc822"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func Search(messages []rfc822.RawMessage, criteria *types.SearchCriteria) ([]models.UID, error) {

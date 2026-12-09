@@ -7,8 +7,8 @@ import (
 
 	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/crypto/gpg/gpgbin"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/crypto/gpg/gpgbin"
+	"github.com/seamanticus/skua/models"
 )
 
 // Mail satisfies the PGPProvider interface in aerc

@@ -6,7 +6,7 @@ import (
 
 	"github.com/riywo/loginshell"
 
-	"github.com/seamanticus/aerc/app"
+	"github.com/seamanticus/skua/app"
 )
 
 type Term struct {

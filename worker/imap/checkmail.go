@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/emersion/go-imap"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (w *IMAPWorker) handleCheckMailMessage(msg *types.CheckMail) error {

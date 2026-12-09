@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/emersion/go-imap"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 var errIdleTimeout = fmt.Errorf("idle timeout")

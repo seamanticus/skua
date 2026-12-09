@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func Sort(messageInfos []*models.MessageInfo,

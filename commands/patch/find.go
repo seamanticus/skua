@@ -7,12 +7,12 @@ import (
 	"strings"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/commands/account"
-	"github.com/seamanticus/aerc/lib/pama"
-	"github.com/seamanticus/aerc/lib/pama/models"
-	"github.com/seamanticus/aerc/lib/parse"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/commands/account"
+	"github.com/seamanticus/skua/lib/pama"
+	"github.com/seamanticus/skua/lib/pama/models"
+	"github.com/seamanticus/skua/lib/parse"
 )
 
 type Find struct {

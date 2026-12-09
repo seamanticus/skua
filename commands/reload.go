@@ -5,10 +5,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/ui"
 )
 
 type Reload struct {

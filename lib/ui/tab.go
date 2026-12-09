@@ -5,7 +5,7 @@ import (
 
 	"github.com/mattn/go-runewidth"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 	"go.rockorager.dev/vaxis"
 )
 

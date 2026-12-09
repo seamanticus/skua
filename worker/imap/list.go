@@ -6,9 +6,9 @@ import (
 
 	"github.com/emersion/go-imap"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func (imapw *IMAPWorker) handleListDirectories(msg *types.ListDirectories) error {

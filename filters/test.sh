@@ -64,7 +64,7 @@ do_test() {
 for vec in $here/vectors/*.in; do
 	expected=${vec%%.in}.expected
 	tool=$(basename $vec | sed 's/-.*//')
-	tool_bin=$here/../$tool
+	tool_bin=${FILTERS_BIN:-$here/../build/filters}/$tool
 	prefix="$FILTERS_TEST_PREFIX $FILTERS_TEST_BIN_PREFIX"
 	# execute source directly (and omit $...BIN_PREFIX) for interpreted filters
 	if ! [ -f "$tool_bin" ]; then

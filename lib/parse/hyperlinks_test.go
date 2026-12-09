@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/seamanticus/aerc/lib/parse"
+	"github.com/seamanticus/skua/lib/parse"
 )
 
 func TestHyperlinks(t *testing.T) {

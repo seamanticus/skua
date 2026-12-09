@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 func initGPGtest(t *testing.T) {

@@ -12,11 +12,11 @@ import (
 	"github.com/emersion/go-maildir"
 	"github.com/emersion/go-message/mail"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/parse"
-	"github.com/seamanticus/aerc/lib/rfc822"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/lib"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/parse"
+	"github.com/seamanticus/skua/lib/rfc822"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/lib"
 )
 
 var _ lib.CachedHeaderer = (*Message)(nil)

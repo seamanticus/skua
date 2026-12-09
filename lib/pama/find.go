@@ -3,7 +3,7 @@ package pama
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 func (m PatchManager) Find(hash string, p models.Project) (models.Commit, error) {

@@ -3,9 +3,9 @@ package pama
 import (
 	"fmt"
 
-	"github.com/seamanticus/aerc/lib/pama/models"
-	"github.com/seamanticus/aerc/lib/pama/revctrl"
-	"github.com/seamanticus/aerc/lib/pama/store"
+	"github.com/seamanticus/skua/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama/revctrl"
+	"github.com/seamanticus/skua/lib/pama/store"
 )
 
 type (

@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
 	"golang.org/x/oauth2"
 )
 

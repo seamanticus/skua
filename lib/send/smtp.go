@@ -9,7 +9,7 @@ import (
 
 	"github.com/emersion/go-message/mail"
 	"github.com/emersion/go-smtp"
-	"github.com/seamanticus/aerc/lib/auth"
+	"github.com/seamanticus/skua/lib/auth"
 )
 
 func connectSmtp(starttls bool, host string, domain string) (*smtp.Client, error) {

@@ -9,7 +9,7 @@ import (
 	"github.com/emersion/go-imap/commands"
 	"github.com/emersion/go-imap/responses"
 
-	"github.com/seamanticus/aerc/lib/log"
+	"github.com/seamanticus/skua/lib/log"
 )
 
 // XGMExtClient is a client for the X-GM-EXT-1 Gmail extension.

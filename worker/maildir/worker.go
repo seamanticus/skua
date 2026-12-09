@@ -20,17 +20,17 @@ import (
 
 	"github.com/emersion/go-maildir"
 
-	"github.com/seamanticus/aerc/config"
-	aercLib "github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/iterator"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/watchers"
-	"github.com/seamanticus/aerc/lib/xdg"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/handlers"
-	"github.com/seamanticus/aerc/worker/lib"
-	"github.com/seamanticus/aerc/worker/middleware"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/config"
+	aercLib "github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/iterator"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/watchers"
+	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/handlers"
+	"github.com/seamanticus/skua/worker/lib"
+	"github.com/seamanticus/skua/worker/middleware"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func init() {

@@ -8,13 +8,13 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib"
-	cryptoutil "github.com/seamanticus/aerc/lib/crypto/util"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib"
+	cryptoutil "github.com/seamanticus/skua/lib/crypto/util"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 type Copy struct {

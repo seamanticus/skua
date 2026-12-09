@@ -9,12 +9,12 @@ import (
 	"git.sr.ht/~rockorager/go-jmap"
 	"git.sr.ht/~rockorager/go-jmap/mail/identity"
 	"git.sr.ht/~rockorager/go-jmap/mail/mailbox"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/handlers"
-	"github.com/seamanticus/aerc/worker/jmap/cache"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/handlers"
+	"github.com/seamanticus/skua/worker/jmap/cache"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func init() {

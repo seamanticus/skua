@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/config"
 	"go.rockorager.dev/vaxis"
 )
 

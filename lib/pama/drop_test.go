@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/seamanticus/aerc/lib/pama"
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/pama"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 func TestPatchmgmt_Drop(t *testing.T) {

@@ -3,8 +3,8 @@ package compose
 import (
 	"errors"
 
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
 )
 
 type AccountSwitcher interface {

@@ -13,12 +13,12 @@ import (
 	"github.com/lithammer/fuzzysearch/fuzzy"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 	"go.rockorager.dev/vaxis"
 )
 

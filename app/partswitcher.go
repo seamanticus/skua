@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/mattn/go-runewidth"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/ui"
 	"go.rockorager.dev/vaxis"
 )
 

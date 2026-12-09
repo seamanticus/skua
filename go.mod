@@ -1,4 +1,4 @@
-module github.com/seamanticus/aerc
+module github.com/seamanticus/skua
 
 go 1.27.0
 

@@ -6,8 +6,8 @@ import (
 
 	"github.com/emersion/go-message/mail"
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
 )
 
 type ViewerConfig struct {

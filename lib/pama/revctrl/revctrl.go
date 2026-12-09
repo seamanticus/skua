@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/pama/models"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/pama/models"
 )
 
 var ErrUnsupported = errors.New("unsupported")

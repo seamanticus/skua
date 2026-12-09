@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"git.sr.ht/~rjarry/go-opt/v2"
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib"
-	"github.com/seamanticus/aerc/lib/ui"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib"
+	"github.com/seamanticus/skua/lib/ui"
 	"go.rockorager.dev/vaxis"
 )
 

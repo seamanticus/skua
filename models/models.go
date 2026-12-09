@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/lib/parse"
+	"github.com/seamanticus/skua/lib/parse"
 )
 
 // Flags is an abstraction around the different flags which can be present in

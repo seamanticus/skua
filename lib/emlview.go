@@ -7,10 +7,10 @@ import (
 	"github.com/ProtonMail/go-crypto/openpgp"
 	_ "github.com/emersion/go-message/charset"
 
-	"github.com/seamanticus/aerc/lib/crypto"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/rfc822"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/crypto"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/rfc822"
+	"github.com/seamanticus/skua/models"
 )
 
 // EmlMessage implements the RawMessage interface

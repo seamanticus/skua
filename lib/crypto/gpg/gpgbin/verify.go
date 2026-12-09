@@ -5,8 +5,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/models"
 )
 
 // Verify runs gpg --verify. If s is not nil, then gpg interprets the

@@ -10,8 +10,8 @@ import (
 
 	"github.com/go-ini/ini"
 	"github.com/mattn/go-isatty"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 type GeneralConfig struct {

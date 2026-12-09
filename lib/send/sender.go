@@ -9,8 +9,8 @@ import (
 
 	"github.com/emersion/go-message/mail"
 
-	"github.com/seamanticus/aerc/lib/auth"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/lib/auth"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 // NewSender returns an io.WriterCloser into which the caller can write

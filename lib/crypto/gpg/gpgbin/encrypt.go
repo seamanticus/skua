@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 )
 
 // Encrypt runs gpg --encrypt [--sign] -r [recipient]

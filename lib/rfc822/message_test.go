@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

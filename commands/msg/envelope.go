@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"github.com/emersion/go-message/mail"
-	"github.com/seamanticus/aerc/app"
-	"github.com/seamanticus/aerc/commands"
-	"github.com/seamanticus/aerc/lib/format"
-	"github.com/seamanticus/aerc/lib/log"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/app"
+	"github.com/seamanticus/skua/commands"
+	"github.com/seamanticus/skua/lib/format"
+	"github.com/seamanticus/skua/lib/log"
+	"github.com/seamanticus/skua/models"
 )
 
 type Envelope struct {

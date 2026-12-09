@@ -3,7 +3,7 @@ package pama_test
 import (
 	"testing"
 
-	"github.com/seamanticus/aerc/lib/pama"
+	"github.com/seamanticus/skua/lib/pama"
 )
 
 func TestFromSubject(t *testing.T) {

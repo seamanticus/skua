@@ -4,8 +4,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/seamanticus/aerc/worker/handlers"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/handlers"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 // Guesses the appropriate worker type based on the given source string

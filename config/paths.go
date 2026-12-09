@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/seamanticus/aerc/lib/xdg"
+	"github.com/seamanticus/skua/lib/xdg"
 )
 
 // Set at build time

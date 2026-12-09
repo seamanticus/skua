@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 )
 
 type AercShutdown struct {

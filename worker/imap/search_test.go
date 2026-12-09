@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func Test_translateSearch_ByDate(t *testing.T) {

@@ -54,7 +54,7 @@ func PanicHandler() {
 const panicMessage = `
 aerc has encountered a critical error and has terminated. Please help us fix
 this by reporting this log and the steps to reproduce the crash at:
-https://github.com/seamanticus/aerc/issues
+https://github.com/seamanticus/skua/issues
 
 Thank you
 `

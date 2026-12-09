@@ -24,12 +24,12 @@ import (
 	"github.com/emersion/go-maildir"
 	"github.com/syndtr/goleveldb/leveldb"
 
-	"github.com/seamanticus/aerc/config"
-	"github.com/seamanticus/aerc/lib/pop3"
-	"github.com/seamanticus/aerc/lib/rfc822"
-	"github.com/seamanticus/aerc/lib/watchers"
-	"github.com/seamanticus/aerc/models"
-	"github.com/seamanticus/aerc/worker/types"
+	"github.com/seamanticus/skua/config"
+	"github.com/seamanticus/skua/lib/pop3"
+	"github.com/seamanticus/skua/lib/rfc822"
+	"github.com/seamanticus/skua/lib/watchers"
+	"github.com/seamanticus/skua/models"
+	"github.com/seamanticus/skua/worker/types"
 )
 
 func TestNewWorkerFSEvents(t *testing.T) {

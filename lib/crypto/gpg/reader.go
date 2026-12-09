@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/emersion/go-message/textproto"
-	"github.com/seamanticus/aerc/lib/crypto/gpg/gpgbin"
-	"github.com/seamanticus/aerc/lib/pinentry"
-	"github.com/seamanticus/aerc/models"
+	"github.com/seamanticus/skua/lib/crypto/gpg/gpgbin"
+	"github.com/seamanticus/skua/lib/pinentry"
+	"github.com/seamanticus/skua/models"
 )
 
 type Reader struct {

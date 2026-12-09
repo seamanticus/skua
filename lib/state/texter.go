@@ -3,7 +3,7 @@ package state
 import (
 	"strings"
 
-	"github.com/seamanticus/aerc/config"
+	"github.com/seamanticus/skua/config"
 )
 
 type texterInterface interface {
