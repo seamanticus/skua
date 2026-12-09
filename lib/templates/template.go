@@ -4,36 +4,39 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"reflect"
 	"text/template"
 
+	"github.com/seamanticus/skua"
 	"github.com/seamanticus/skua/lib/xdg"
 	"github.com/seamanticus/skua/models"
 )
 
-func findTemplate(templateName string, templateDirs []string) (string, error) {
+// findTemplate reads templateName from the first of templateDirs that has
+// it, then from the built-in templates.
+func findTemplate(templateName string, templateDirs []string) ([]byte, error) {
 	for _, dir := range templateDirs {
-		templateFile := xdg.ExpandHome(dir, templateName)
-		if _, err := os.Stat(templateFile); os.IsNotExist(err) {
-			continue
+		if b, err := os.ReadFile(xdg.ExpandHome(dir, templateName)); err == nil {
+			return b, nil
 		}
-		return templateFile, nil
 	}
-
-	return "", fmt.Errorf(
-		"can't find template %q in any of %v", templateName, templateDirs)
+	if b, err := fs.ReadFile(skua.Templates(), templateName); err == nil {
+		return b, nil
+	}
+	return nil, fmt.Errorf(
+		"can't find template %q in any of %v or the built-in templates", templateName, templateDirs)
 }
 
 func ParseTemplateFromFile(
 	name string, dirs []string, data models.TemplateData,
 ) (io.Reader, error) {
-	templateFile, err := findTemplate(name, dirs)
+	text, err := findTemplate(name, dirs)
 	if err != nil {
 		return nil, err
 	}
-	emailTemplate, err := template.New(name).
-		Funcs(templateFuncs).ParseFiles(templateFile)
+	emailTemplate, err := template.New(name).Funcs(templateFuncs).Parse(string(text))
 	if err != nil {
 		return nil, err
 	}

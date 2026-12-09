@@ -68,7 +68,7 @@ editor writes the mail, your filters render it, your scripts react to it.
 - An embedded terminal (`:term`), with `:cd` and zoxide (`:z`) to move around.
 - Hooks on new, sent, deleted and flagged mail, and on start and exit.
 - Local patch management for mailing-list development (`:patch`).
-- Themes for every element of the interface, nine included.
+- 48 themes, from Tokyo Night to Solarized, previewed live with `:theme`.
 - One instance per user, remote-controlled over IPC (`skua :command`).
 
 ## Documentation and Getting Started

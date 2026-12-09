@@ -375,8 +375,9 @@ func (dirlist *DirectoryList) renderDir(
 }
 
 func (dirlist *DirectoryList) drawScrollbar(ctx *ui.Context) {
-	gutterStyle := vaxis.Style{}
-	pillStyle := vaxis.Style{Attribute: vaxis.AttrReverse}
+	gutterStyle := dirlist.UiConfig("").GetStyle(config.STYLE_DIRLIST_DEFAULT)
+	pillStyle := gutterStyle
+	pillStyle.Attribute |= vaxis.AttrReverse
 
 	// gutter
 	ctx.Fill(0, 0, 1, ctx.Height(), ' ', gutterStyle)

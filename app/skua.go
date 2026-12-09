@@ -1012,9 +1012,10 @@ func errorScreen(s string) ui.Drawable {
 	}).Columns([]ui.GridSpec{
 		{Strategy: ui.SIZE_WEIGHT, Size: ui.Const(1)},
 	})
-	grid.AddChild(ui.NewFill(' ', vaxis.Style{})).At(0, 0)
+	fill := ui.NewFill(' ', config.Ui().GetStyle(config.STYLE_DEFAULT))
+	grid.AddChild(fill).At(0, 0)
 	grid.AddChild(text).At(1, 0)
-	grid.AddChild(ui.NewFill(' ', vaxis.Style{})).At(2, 0)
+	grid.AddChild(fill).At(2, 0)
 	return grid
 }
 

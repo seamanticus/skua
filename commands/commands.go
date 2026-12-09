@@ -3,6 +3,7 @@ package commands
 import (
 	"bytes"
 	"errors"
+	"io/fs"
 	"path"
 	"reflect"
 	"slices"
@@ -11,6 +12,7 @@ import (
 
 	"git.sr.ht/~rjarry/go-opt/v2"
 
+	"github.com/seamanticus/skua"
 	"github.com/seamanticus/skua/app"
 	"github.com/seamanticus/skua/config"
 	"github.com/seamanticus/skua/lib/log"
@@ -315,6 +317,11 @@ func GetTemplates(arg string) []string {
 			if !isDir(path.Join(dir, f)) {
 				templates[f] = true
 			}
+		}
+	}
+	if entries, err := fs.ReadDir(skua.Templates(), "."); err == nil {
+		for _, e := range entries {
+			templates[e.Name()] = true
 		}
 	}
 	names := make([]string, 0, len(templates))

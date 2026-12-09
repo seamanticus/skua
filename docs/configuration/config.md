@@ -403,7 +403,7 @@ Default: _"─"_
 
 **theme-dirs** = _\<path1:path2:path3...>_
 
-The directories where the themes are stored. The config takes a colon-separated list of dirs. If this is unset or if a theme cannot be found, the following paths will be used as a fallback in that order:
+The directories where the themes are stored. The config takes a colon-separated list of dirs. If this is unset or if a theme cannot be found, the following paths will be used as a fallback in that order, then the themes built into skua:
 
 ```
 ${XDG_CONFIG_HOME:-~/.config}/skua/themes
@@ -414,11 +414,11 @@ ${XDG_DATA_HOME:-~/.local/share}/skua/themes
 
 **theme** = _\<string>_
 
-The name of the theme to be used to style the ui elements. The themes are stored in the _themes_ directory in the config directory.
+The name of the theme to be used to style the ui elements: a file name in one of the **theme-dirs**, or one of the themes built into skua. **:theme** (see [skua]({{< relref "/usage/skua" >}})) lists them, previews each and writes the chosen one here.
 
 Use comma-separated list of file names to load multiple themes applied one after another in the order they are provided. This is useful if you want to alter the main theme just a bit for a specific account, say to provide a specific messages highlighting pattern.
 
-Default: _default_
+Default: _tokyo-night_
 
 Have a look at [themes]({{< relref "/configuration/themes" >}}) as to how a theme looks like.
 
@@ -1435,7 +1435,7 @@ These options are configured in the **[templates]** section of _skua.conf_.
 
 **template-dirs** = _\<path1:path2:path3...>_
 
-The directory where the templates are stored. The config takes a colon-separated list of dirs. If this is unset or if a template cannot be found, the following paths will be used as a fallback in that order:
+The directory where the templates are stored. The config takes a colon-separated list of dirs. If this is unset or if a template cannot be found, the following paths will be used as a fallback in that order, then the templates built into skua:
 
 ```
 ${XDG_CONFIG_HOME:-~/.config}/skua/templates

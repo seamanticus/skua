@@ -8,6 +8,80 @@ weight: 4
 
 skua uses a simple configuration syntax to configure the theme for its ui.
 
+## Built-in themes
+
+skua comes with 48 themes, compiled into the program. **:theme** lists and previews them, see [skua]({{< relref "/usage/skua" >}}). The default is _tokyo-night_. Each theme paints its own background, so skua looks the same whatever the terminal's colours.
+
+A file in one of the **theme-dirs** (see [skua.conf]({{< relref "/configuration/config" >}})) replaces the built-in theme of the same name. To change a theme, copy it from the _themes_ directory of the source tree to _~/.config/skua/themes_ under a new name, and edit it.
+
+Dark (36):
+
+| Theme | Name | Origin and licence |
+|---|---|---|
+| Andromeda | `andromeda` | [MIT](https://github.com/EliverLara/Andromeda) |
+| Atom One Dark | `atom-one-dark` | [MIT](https://github.com/atom/atom) |
+| Ayu Dark | `ayu-dark` | [MIT](https://github.com/ayu-theme/ayu-colors) |
+| Ayu Mirage | `ayu-mirage` | [MIT](https://github.com/ayu-theme/ayu-colors) |
+| Bluloco Dark | `bluloco-dark` | [LGPL-3.0](https://github.com/uloco/theme-bluloco-dark) |
+| Catppuccin Macchiato | `catppuccin-macchiato` | [MIT](https://github.com/catppuccin/catppuccin) |
+| Catppuccin Mocha | `catppuccin-mocha` | [MIT](https://github.com/catppuccin/catppuccin) |
+| Cobalt2 | `cobalt2` | [MIT](https://github.com/wesbos/cobalt2-vscode) |
+| Darcula | `darcula` | [Apache-2.0](https://github.com/JetBrains/intellij-community) |
+| Dracula | `dracula` | [MIT](https://github.com/dracula/dracula-theme) |
+| Everforest Dark | `everforest-dark` | [MIT](https://github.com/sainnhe/everforest) |
+| Flexoki Dark | `flexoki-dark` | [MIT](https://github.com/kepano/flexoki) |
+| GitHub Dark Default | `github-dark` | [MIT](https://github.com/primer/github-vscode-theme) |
+| GitHub Dark Dimmed | `github-dark-dimmed` | [MIT](https://github.com/primer/github-vscode-theme) |
+| Gruvbox Dark | `gruvbox-dark` | [MIT](https://github.com/morhetz/gruvbox) |
+| Gruvbox Material Dark | `gruvbox-material-dark` | [MIT](https://github.com/sainnhe/gruvbox-material) |
+| Horizon | `horizon` | [MIT](https://github.com/jolaleye/horizon-theme-vscode) |
+| Kanagawa Wave | `kanagawa-wave` | [MIT](https://github.com/rebelot/kanagawa.nvim) |
+| Material Darker | `material-darker` | [MIT](https://github.com/mbadolato/iTerm2-Color-Schemes) |
+| Material Ocean | `material-ocean` | [MIT](https://github.com/kaicataldo/material.vim) |
+| Night Owl | `night-owl` | [MIT](https://github.com/sdras/night-owl-vscode-theme) |
+| Noctis | `noctis` | [MIT](https://github.com/liviuschera/noctis) |
+| Nord | `nord` | [MIT](https://github.com/arcticicestudio/nord) |
+| Oceanic Next | `oceanic-next` | [Apache-2.0](https://github.com/mhartington/oceanic-next) |
+| One Dark Pro | `one-dark-pro` | [MIT](https://github.com/Binaryify/OneDark-Pro) |
+| One Monokai | `one-monokai` | [MIT](https://github.com/azemoh/vscode-one-monokai) |
+| Palenight | `palenight` | [MIT](https://github.com/whizkydee/vscode-palenight-theme) |
+| Panda | `panda` | [unknown](https://github.com/tinkertrain/panda-syntax-vscode) |
+| Rosé Pine | `rose-pine` | [MIT](https://github.com/rose-pine/rose-pine-theme) |
+| Shades of Purple | `shades-of-purple` | [MIT](https://github.com/ahmadawais/shades-of-purple-vscode) |
+| Solarized Dark | `solarized-dark` | [MIT](https://github.com/altercation/solarized) |
+| SynthWave '84 | `synthwave-84` | [MIT](https://github.com/robb0wen/synthwave-vscode) |
+| Tokyo Night | `tokyo-night` | [Apache-2.0](https://github.com/folke/tokyonight.nvim) |
+| Tokyo Night Moon | `tokyo-night-moon` | [Apache-2.0](https://github.com/folke/tokyonight.nvim) |
+| Tokyo Night Storm | `tokyo-night-storm` | [Apache-2.0](https://github.com/folke/tokyonight.nvim) |
+| Winter is Coming (Dark Blue) | `winter-is-coming` | [MIT](https://github.com/johnpapa/vscode-winteriscoming) |
+
+Light (12):
+
+| Theme | Name | Origin and licence |
+|---|---|---|
+| Atom One Light | `atom-one-light` | [MIT](https://github.com/atom/atom) |
+| Ayu Light | `ayu-light` | [MIT](https://github.com/ayu-theme/ayu-colors) |
+| Bluloco Light | `bluloco-light` | [LGPL-3.0](https://github.com/uloco/theme-bluloco-light) |
+| Catppuccin Latte | `catppuccin-latte` | [MIT](https://github.com/catppuccin/catppuccin) |
+| Everforest Light | `everforest-light` | [MIT](https://github.com/sainnhe/everforest) |
+| Flexoki Light | `flexoki-light` | [MIT](https://github.com/kepano/flexoki) |
+| GitHub Light | `github-light` | [MIT](https://github.com/primer/github-vscode-theme) |
+| Gruvbox Light | `gruvbox-light` | [MIT](https://github.com/morhetz/gruvbox) |
+| Light Owl | `light-owl` | [MIT](https://github.com/sdras/night-owl-vscode-theme) |
+| Rosé Pine Dawn | `rose-pine-dawn` | [MIT](https://github.com/rose-pine/rose-pine-theme) |
+| Solarized Light | `solarized-light` | [MIT](https://github.com/altercation/solarized) |
+| Tokyo Night Day | `tokyo-night-day` | [Apache-2.0](https://github.com/folke/tokyonight.nvim) |
+
+The built-in themes are generated: _contrib/themegen/palettes.json_ holds each theme's colours, taken from the theme itself or its terminal port, and _contrib/themegen_ turns every palette into a theme file with the same mapping. Interface colours a palette lacks (surface, border, muted text) are blended from its background and text, and an accent too faint to read on the background is lifted until it is.
+
+A theme file may end with a **[meta]** section, which only **:theme** reads:
+
+```
+[meta]
+name=Tokyo Night
+dark=true
+```
+
 ## Theme configuration
 
 The theme is described as **\<object>**.**\<attribute>** = _\<value>_ pairs.

@@ -80,7 +80,7 @@ type UIConfig struct {
 	DialogWidth                   int           `ini:"dialog-width" default:"50" parse:"ParseDialogDimensions"`
 	DialogHeight                  int           `ini:"dialog-height" default:"50" parse:"ParseDialogDimensions"`
 	ThemeDirs                     []string      `ini:"theme-dirs" delim:":"`
-	ThemeName                     string        `ini:"theme" default:"default"`
+	ThemeName                     string        `ini:"theme" default:"tokyo-night"`
 	CenteredLayoutWidth           int           `ini:"centered-layout-width" default:"0"`
 	KeyHint                       bool          `ini:"keyhint" default:"false"`
 	KeyHintDelay                  time.Duration `ini:"keyhint-delay" default:"200ms"`

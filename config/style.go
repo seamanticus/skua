@@ -4,14 +4,13 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/emersion/go-message/mail"
 	"github.com/go-ini/ini"
-	"github.com/seamanticus/skua/lib/xdg"
+	"github.com/seamanticus/skua/lib/log"
 	"go.rockorager.dev/vaxis"
 )
 
@@ -457,20 +456,6 @@ func (ss Theme) ComposeSelected(
 	return base.composeWith(styles).Get()
 }
 
-func findTheme(themeName string, themeDirs []string) (string, error) {
-	for _, dir := range themeDirs {
-		themePath := xdg.ExpandHome(dir, themeName)
-		if _, err := os.Stat(themePath); os.IsNotExist(err) {
-			continue
-		}
-
-		return themePath, nil
-	}
-
-	return "", fmt.Errorf(
-		"can't find theme %q in any of %v", themeName, themeDirs)
-}
-
 func (ss *Theme) ParseTheme(file *ini.File) error {
 	defaultSection, err := file.GetSection(ini.DefaultSection)
 	if err != nil {
@@ -617,28 +602,32 @@ func (c *StyleConf) update(headerPatterns map[string]*StyleHeaderPattern, attr, 
 
 func (ss *Theme) LoadTheme(themeName string, themeDirs []string) error {
 	parts := strings.Split(themeName, ",")
-	filepaths := []string{}
+	sources := make([]any, 0, len(parts))
+	var paths []string
 	for _, name := range parts {
-		filepath, err := findTheme(strings.TrimSpace(name), themeDirs)
+		src, err := findTheme(strings.TrimSpace(name), themeDirs)
 		if err != nil {
 			return err
 		}
-		filepaths = append(filepaths, filepath)
+		sources = append(sources, src.data)
+		// The colorize filter reads the same files; without one it uses
+		// its own defaults, which is no reason to refuse the theme.
+		if p, err := src.filterPath(); err == nil {
+			paths = append(paths, p)
+		} else {
+			log.Warnf("theme %s: no file for the filters: %v", src.name, err)
+		}
 	}
 
 	var options ini.LoadOptions
 	options.SpaceBeforeInlineComment = true
 
-	ifilepaths := make([]any, len(filepaths))
-	for i, v := range filepaths {
-		ifilepaths[i] = v
-	}
-	file, err := ini.LoadSources(options, ifilepaths[0], ifilepaths[1:]...)
+	file, err := ini.LoadSources(options, sources[0], sources[1:]...)
 	if err != nil {
 		return err
 	}
 
-	ss.paths = filepaths
+	ss.paths = paths
 
 	return ss.ParseTheme(file)
 }

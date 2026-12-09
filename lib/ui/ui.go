@@ -160,6 +160,12 @@ func PushClipboard(text string) {
 func Render() {
 	if state.dirty.Swap(0) != 0 {
 		state.vx.Window().Clear()
+		// Paint the theme's background everywhere, so no gap between
+		// widgets shows the terminal's own.
+		state.vx.Window().Fill(vaxis.Cell{
+			Grapheme: " ", Width: 1,
+			Style: config.Ui().GetStyle(config.STYLE_DEFAULT),
+		})
 		// reset popover for the next Draw
 		state.popover = nil
 		state.vx.HideCursor()

@@ -47,6 +47,8 @@ stamped_paths = $(SHAREDIR) $(LIBDIR)
 # DESTDIR or PREFIX given, the default prefix of another user would differ.
 install_args = $(if $(DESTDIR), DESTDIR=$(DESTDIR))$(if $(or $(is_root),$(filter command line,$(origin PREFIX))), PREFIX=$(PREFIX))
 gosrc = $(shell find * -path $(BUILD) -prune -o -type f -name '*.go' -print) go.mod go.sum
+# Compiled into the binary by embed.go.
+embedded = $(wildcard themes/* templates/*)
 # The documentation pages, installed for :help (docs/<section>/<page>.md).
 docs = $(wildcard docs/*/*.md)
 cfilters = $(subst .c,,$(notdir $(wildcard filters/*.c)))
@@ -59,7 +61,7 @@ golangci_lint = $(GO) run github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 all: $(BUILD)/skua
 	@:
 
-$(BUILD)/skua: $(gosrc) | $(BUILD)
+$(BUILD)/skua: $(gosrc) $(embedded) | $(BUILD)
 	$(GO) build $(BUILD_OPTS) $(GOFLAGS) -ldflags "$(GO_LDFLAGS)" -o $@ ./cmd/skua
 	@printf '%s\n' $(call q,$(stamped_paths)) > $@.paths
 
@@ -81,6 +83,12 @@ lint:
 	$(golangci_lint) run \
 		$$(echo $(GOFLAGS) | sed s/-tags=/--build-tags=/)
 	$(GO) run $(GOFLAGS) contrib/linters.go ./...
+	@$(GO) run $(GOFLAGS) ./contrib/themegen -check && echo themes ok.
+
+# The built-in themes are generated from contrib/themegen/palettes.json.
+.PHONY: themes
+themes:
+	$(GO) run $(GOFLAGS) ./contrib/themegen
 
 .PHONY: vulncheck
 vulncheck:
@@ -96,7 +104,7 @@ debug: $(BUILD)/skua.debug
 	@echo 'Run `$(BUILD)/skua.debug` and use this command in another terminal to attach a debugger:'
 	@echo '    dlv attach $$(pidof skua.debug)'
 
-$(BUILD)/skua.debug: $(gosrc) | $(BUILD)
+$(BUILD)/skua.debug: $(gosrc) $(embedded) | $(BUILD)
 	$(GO) build $(subst -trimpath,,$(GOFLAGS)) -gcflags=all="-N -l" -ldflags="$(GO_LDFLAGS)" -o $@ ./cmd/skua
 
 # The website (GitHub Pages), from docs/ with the Hugo files in site/.
@@ -227,10 +235,6 @@ $(foreach f,$(filters) $(cfilters),\
 	$(eval $(call install_filter,$f)))
 $(foreach f,$(wildcard config/*.conf),\
 	$(eval $(call install_file,$f,644,$(DESTDIR)$(SHAREDIR))))
-$(foreach s,$(wildcard themes/*),\
-	$(eval $(call install_file,$s,644,$(DESTDIR)$(SHAREDIR)/themes)))
-$(foreach t,$(wildcard templates/*),\
-	$(eval $(call install_file,$t,644,$(DESTDIR)$(SHAREDIR)/templates)))
 $(eval $(call install_file,contrib/skua.desktop,644,$(DESTDIR)$(PREFIX)/share/applications))
 $(eval $(call install_file,contrib/skua.svg,644,$(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps))
 $(eval $(call install_file,$(BUILD)/skua,755,$(DESTDIR)$(BINDIR)))
