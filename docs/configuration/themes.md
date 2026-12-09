@@ -1,16 +1,16 @@
 ---
-title: "Stylesets"
+title: "Themes"
 description: "Colours and text attributes of the interface."
 weight: 4
 ---
 
 ## Synopsis
 
-skua uses a simple configuration syntax to configure the styleset for its ui.
+skua uses a simple configuration syntax to configure the theme for its ui.
 
-## Styleset configuration
+## Theme configuration
 
-The styleset is described as **\<object>**.**\<attribute>** = _\<value>_ pairs.
+The theme is described as **\<object>**.**\<attribute>** = _\<value>_ pairs.
 
 For example, in the line below, the foreground color of the style object **msglist_unread** is set to _cornflowerblue_
 
@@ -121,7 +121,7 @@ The style objects represent the various ui elements or ui instances for styling.
 | **keyhint_key** | The style for the key column in the keyhint popup. |
 | **keyhint_desc** | The style for the description column in the keyhint popup. |
 
-These next style objects only affect the built-in **colorize** filter and must be declared under a **[viewer]** section of the styleset file.
+These next style objects only affect the built-in **colorize** filter and must be declared under a **[viewer]** section of the theme file.
 
 | **Style Object** | **Description** |
 |---|---|
@@ -166,7 +166,7 @@ fg=red bold italic underline
 
 ## Fnmatch style wildcard matching
 
-The styleset configuration can be made simpler by using the fnmatch style wildcard matching for the style object.
+The theme configuration can be made simpler by using the fnmatch style wildcard matching for the style object.
 
 The special characters used in the fnmatch wildcards are:
 
@@ -182,7 +182,7 @@ For example, the following wildcards can be made using this syntax.
 | `*.fg = blue` | Set the foreground color of all style objects to blue. |
 | `*list.bg = hotpink` | Set the background color of all style objects that end in list to hotpink. |
 
-Note that the statements in a given styleset are parsed in the order in which they are written. That means that with the following styleset:
+Note that the statements in a given theme are parsed in the order in which they are written. That means that with the following theme:
 
 ```
 msglist_marked.fg = pink
@@ -257,7 +257,7 @@ msglist\*.X-Sourcehut-Patchset-Update,REJECTED.fg = red
 "msglist_*.List-ID,~/lists\\.sr\\.ht/selected.fg" = blue
 ```
 
-When a dynamic style is matched to an email header, it will be used in priority compared to its non-dynamic counterpart. Provided the following styleset:
+When a dynamic style is matched to an email header, it will be used in priority compared to its non-dynamic counterpart. Provided the following theme:
 
 ```
 msglist_marked.fg = blue
@@ -266,7 +266,7 @@ msglist_*.Subject,~foobar.fg = red
 
 An email with _foobar_ in its subject will be colored in _red_ all the time, since **msglist_\*** also applies to **msglist\_marked**.
 
-When multiple _\<header>,\<header_value>_ pairs are given, the last style which matches all given patterns will be applied. Provided the following styleset:
+When multiple _\<header>,\<header_value>_ pairs are given, the last style which matches all given patterns will be applied. Provided the following theme:
 
 ```
 msglist_*.From,~^Bob.Subject,~foobar.fg = red
@@ -297,7 +297,7 @@ Color based on the terminal palette index. Valid numbers are between _0_ and _25
 
 ## Defaults
 
-Before parsing a styleset, it is first initialized with the following defaults:
+Before parsing a theme, it is first initialized with the following defaults:
 
 ```
 *.selected.bg = 12
@@ -362,7 +362,7 @@ quote_x.dim = true
 code = 5
 ```
 
-You can choose either to reset everything (except in the **[viewer]** section) by starting your styleset with these two lines:
+You can choose either to reset everything (except in the **[viewer]** section) by starting your theme with these two lines:
 
 ```
 *.default=true
@@ -378,8 +378,3 @@ If you want to also reset the **[viewer]** section, you need to insert the same 
 *.default=true
 *.normal=true
 ```
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [config]({{< relref "/configuration/config" >}})

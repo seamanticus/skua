@@ -26,19 +26,14 @@ Possible values of _\<scheme>_ are:
   JMAP over HTTPS using Basic authentication.
 
 - _jmap+oauthbearer_:
-  JMAP over HTTPS using OAUTHBEARER authentication
+  JMAP over HTTPS using OAUTHBEARER authentication.
 
-```
-The username is ignored and may be left empty. If specifying the
-password, make sure to prefix it with : to make it explicit
-that the username is empty. Or set the username to any random
-value. E.g.:
+  The username is ignored and may be left empty. If specifying the password, make sure to prefix it with _:_ to make it explicit that the username is empty. Or set the username to any random value. E.g.:
 
-```
-source = jmap+oauthbearer://:s3cr3t@example.com/jmap/session
-source = jmap+oauthbearer://me:s3cr3t@example.com/jmap/session
-```
-```
+  ```
+  source = jmap+oauthbearer://:s3cr3t@example.com/jmap/session
+  source = jmap+oauthbearer://me:s3cr3t@example.com/jmap/session
+  ```
 
 Your source credentials must have the _urn:ietf:params:jmap:mail_ capability.
 
@@ -112,8 +107,3 @@ When deleting messages that belong only to the selected mailbox, skua will attem
 **:mv \<foo>** is a compound of **:delete** and **:cp** and can be seen as an alias of **:tag -\<selected_folder> +\<foo>**.
 
 **:archive** _flat_ is an alias for **:tag -\<selected_folder> +\<archive>**.
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})

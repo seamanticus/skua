@@ -8,7 +8,7 @@ weight: 1
 
 **skua** [**-h**] [**-v**] [**-a** _\<name>_] [**-C** _\<file>_] [**-A** _\<file>_] [**-B** _\<file>_] [**-I**] [**mailto:**_<...>_ | **mbox:**_\<file>_ | :_\<command...>_]
 
-For a guided tutorial, use **:help tutorial** from skua, or read the [tutorial]({{< relref "/getting-started/tutorial" >}}).
+For the basic keys, use **:help keys** (or press **?**) from skua, or read [Keyboard Shortcuts]({{< relref "/usage/shortcuts" >}}).
 
 ## Options
 
@@ -35,10 +35,10 @@ Instead of using _$XDG_CONFIG_HOME/skua/skua.conf_ use the file at the specified
 
 Instead of using _$XDG_CONFIG_HOME/skua/accounts.conf_ use the file at the specified path for configuring accounts.
 
-**-B** _\</path/to/binds.conf>_\
-**--binds-conf** _\</path/to/binds.conf>_
+**-B** _\</path/to/keybindings.conf>_\
+**--keybindings-conf** _\</path/to/keybindings.conf>_
 
-Instead of using _$XDG_CONFIG_HOME/skua/binds.conf_ use the file at the specified path for configuring binds.
+Instead of using _$XDG_CONFIG_HOME/skua/keybindings.conf_ use the file at the specified path for configuring key bindings.
 
 **-I**, **--no-ipc**
 
@@ -104,7 +104,7 @@ Default: _2s_
 
 ## Runtime commands
 
-To execute a command, press **:** to bring up the command interface. Commands may also be bound to keys, see [binds]({{< relref "/configuration/binds" >}}) for details. In some contexts, such as the terminal emulator, **\<c-x>** is used to bring up the command interface.
+To execute a command, press **:** to bring up the command interface. Commands may also be bound to keys, see [keybindings.conf]({{< relref "/configuration/keybindings" >}}) for details. In some contexts, such as the terminal emulator, **\<c-x>** is used to bring up the command interface.
 
 Different commands work in different contexts, depending on the kind of tab you have selected.
 
@@ -122,15 +122,19 @@ Skua stores a history of commands, which can be cycled through in command mode. 
 
 These commands work in any context.
 
+#### :help, :man
+
 **:help** _\<topic>_\
 **:man** _\<topic>_
 
-Display a documentation page in the embedded terminal, without the website front matter, in the **[viewer].pager** (or _$PAGER_, or _less_). The topic is the page name: _skua_, _tutorial_, _config_, _accounts_, _imap_ and so on; press \<Tab> to list them.
+Display a documentation page in the embedded terminal, without the website front matter, in the **[viewer].pager** (or _$PAGER_, or _less_). The topic is the page name: _skua_, _shortcuts_, _config_, _accounts_, _imap_ and so on; press \<Tab> to list them.
 
 **:help** **keys**\
 **:man** **keys**
 
-Display the active key bindings in the current context.
+Open the [Keyboard Shortcuts]({{< relref "/usage/shortcuts" >}}) page, the same as **:help** _shortcuts_.
+
+#### :new-account
 
 **:new-account** [**-t**]
 
@@ -138,18 +142,26 @@ Start the new account wizard.
 
 **-t**: Create a temporary account. Do not modify _accounts.conf_.
 
+#### :cd
+
 **:cd** _\<directory>_
 
 Changes skua's current working directory.
+
+#### :z
 
 **:z** _\<directory or zoxide query>_
 
 Changes skua's current working directory using zoxide. If zoxide is not on **$PATH**, the command will not be registered.
 
+#### :change-tab, :ct
+
 **:change-tab** [**+**|**-**]_\<tab name or index>_\
 **:ct** [**+**|**-**]_\<tab name or index>_
 
 Changes the focus to the tab with the given name. If a number is given, it's treated as an index. If the number is prepended with **+** or **-**, the number is interpreted as a delta from the selected tab. If only a **-** is given, changes the focus to the previously selected tab.
+
+#### :exec
 
 **:exec** _\<command>_
 
@@ -157,9 +169,13 @@ Executes an arbitrary command in the background. Skua will set the environment v
 
 Note: commands executed in this way are not executed with the shell.
 
+#### :echo
+
 **:echo** _\<string>_
 
 Resolve templates in _\<string>_ and print it.
+
+#### :eml, :preview
 
 **:eml** [_\<path>_]\
 **:preview** [_\<path>_]
@@ -168,13 +184,19 @@ Opens an eml file and displays the message in the message viewer.
 
 Can also be used in the message viewer to open an rfc822 attachment or in the composer to preview the message.
 
+#### :pwd
+
 **:pwd**
 
 Displays skua's current working directory in the status bar.
 
+#### :version
+
 **:version**
 
 Displays the version of the running skua instance.
+
+#### :send-keys
 
 **:send-keys** _\<keystrokes>_
 
@@ -186,7 +208,7 @@ Here's an example of quitting a Vim-like editor:
 :send-keys <Esc>:wq!<Enter>
 ```
 
-Note: when used in _binds.conf_ (see [binds]({{< relref "/configuration/binds" >}})), angle brackets need to be escaped in order to make their way to the command:
+Note: when used in _keybindings.conf_ (see [keybindings.conf]({{< relref "/configuration/keybindings" >}})), angle brackets need to be escaped in order to make their way to the command:
 
 ```
 <C-q> = :send-keys \\<Esc\\>:wq!\\<Enter\\><Enter>
@@ -194,31 +216,45 @@ Note: when used in _binds.conf_ (see [binds]({{< relref "/configuration/binds" >
 
 This way the _\<Esc>_ and the first _\<Enter>_ keystrokes are passed to **:send-keys**, while the last _\<Enter>_ keystroke is executed directly, committing the **:send-keys** command's execution.
 
+#### :term, :terminal
+
 **:term** [_\<command>..._]\
 **:terminal** [_\<command>..._]
 
 Opens a new terminal tab with a shell running in the current working directory, or the specified command.
 
+#### :move-tab
+
 **:move-tab** [_+_|_-_]_\<index>_
 
 Moves the selected tab to the given index. If _+_ or _-_ is specified, the number is interpreted as a delta from the selected tab.
+
+#### :prev-tab, :next-tab
 
 **:prev-tab** [_\<n>_]\
 **:next-tab** [_\<n>_]
 
 Cycles to the previous or next tab in the list, repeating _\<n>_ times (default: _1_).
 
+#### :pin-tab
+
 **:pin-tab**
 
 Moves the current tab to the left of all non-pinned tabs and displays the **pinned-tab-marker** (default: _`_) to the left of the tab title.
+
+#### :unpin-tab
 
 **:unpin-tab**
 
 Removes the **pinned-tab-marker** from the current tab and returns the tab to its previous location.
 
+#### :prompt
+
 **:prompt** _\<prompt>_ _\<command>..._
 
 Displays the prompt on the status bar, waits for user input, then appends that input as the last argument to the command and executes it. The input is passed as one argument to the command, unless it is empty, in which case no extra argument is added.
+
+#### :menu
 
 **:menu** [**-c** _"\<shell-cmd>"_] [**-e**] [**-b**] [**-a**] [**-d**] [**-l**] [**-t** _"\<title>"_]
 _\<skua-cmd ...>_
@@ -270,44 +306,56 @@ Examples:
 :menu -lc fzf :open-link
 ```
 
-This may also be used in key bindings (see [binds]({{< relref "/configuration/binds" >}})):
+This may also be used in key bindings (see [keybindings.conf]({{< relref "/configuration/keybindings" >}})):
 
 ```
 <C-p> = :menu -adc fzf :cf -a<Enter>
 ```
 
+#### :choose
+
 **:choose** **-o** _\<key>_ _\<text>_ _\<command>_ [**-o** _\<key>_ _\<text>_ _\<command>_]...
 
 Prompts the user to choose from various options.
 
-**:reload** [**-B**] [**-C**] [**-s** _\<styleset-name>_]
+#### :reload
 
-Hot-reloads the config files for the key binds and general **skua** config. Reloading of the account config file is not supported.
+**:reload** [**-B**] [**-C**] [**-s** _\<theme>_]
 
-If no flags are provided, _binds.conf_, _skua.conf_, and the current styleset will all be reloaded.
+Hot-reloads the config files for the key bindings and general **skua** config. Reloading of the account config file is not supported.
 
-**-B**: Reload _binds.conf_.
+If no flags are provided, _keybindings.conf_, _skua.conf_, and the current theme will all be reloaded.
+
+**-B**: Reload _keybindings.conf_.
 
 **-C**: Reload _skua.conf_.
 
-- **-s** _\<styleset-name>_:
-  Load the specified styleset.
+- **-s** _\<theme>_:
+  Load the specified theme.
 
 Sending the **SIGHUP** signal to the **skua** process will cause **:reload** to be performed (with no flags).
+
+#### :repeat
 
 **:repeat**
 
 Repeats skua's previously executed command when you last pressed **:**.
 
+#### :suspend
+
 **:suspend**
 
 Suspends the skua process. Some ongoing connections may be terminated.
+
+#### :quit, :exit, :q
 
 **:quit** [**-f**]\
 **:exit** [**-f**]\
 **:q**    [**-f**]
 
 Exits skua. If a task is being performed that should not be interrupted (like sending a message), a normal quit call might fail. In this case, closing skua can be forced with the **-f** option.
+
+#### :redraw
 
 **:redraw**
 
@@ -316,6 +364,8 @@ Force a full redraw of the screen.
 ### Message commands
 
 These commands are valid in any context that has a selected message (e.g. the message list, the message in the message viewer, etc).
+
+#### :archive
 
 **:archive** _\<scheme>_
 
@@ -327,6 +377,8 @@ _year_: Messages are stored in folders per year
 
 _month_: Messages are stored in folders per year and subfolders per month
 
+#### :accept
+
 **:accept** [**-e**|**-E**] [**-s**]
 
 Accepts an iCalendar meeting invitation. This opens a compose window with a specially crafted attachment. Sending the email will let the inviter know that you accepted and will likely update their calendar as well. This will NOT add the meeting to your own calendar, that must be done as a separate manual step (e.g. by piping the text/calendar part to an appropriate script).
@@ -337,6 +389,8 @@ Accepts an iCalendar meeting invitation. This opens a compose window with a spec
 
 **-s**: Skips the editor and goes directly to the review screen.
 
+#### :accept-tentative
+
 **:accept-tentative** [**-e**|**-E**] [**-s**]
 
 Accepts an iCalendar meeting invitation tentatively.
@@ -346,6 +400,8 @@ Accepts an iCalendar meeting invitation tentatively.
 **-E**: Forces **[compose].edit-headers** = _false_ for this message only.
 
 **-s**: Skips the editor and goes directly to the review screen.
+
+#### :copy, :cp
 
 **:copy** [**-dp**] [**-a** _\<account>_] _\<folder>_\
 **:cp** [**-dp**] [**-a** _\<account>_] _\<folder>_
@@ -358,6 +414,8 @@ Copies the selected message(s) to _\<folder>_.
 
 **-a**: Copy to _\<folder>_ of _\<account>_. If _\<folder>_ does not exist, it will be created whether or not **-p** is used.
 
+#### :decline
+
 **:decline** [**-e**|**-E**] [**-s**]
 
 Declines an iCalendar meeting invitation.
@@ -368,10 +426,14 @@ Declines an iCalendar meeting invitation.
 
 **-s**: Skips the editor and goes directly to the review screen.
 
+#### :delete, :delete-message
+
 **:delete**\
 **:delete-message**
 
 Deletes the selected message.
+
+#### :envelope
 
 **:envelope** [**-h**] [**-s** _\<format-specifier>_]
 
@@ -382,6 +444,8 @@ Opens the message envelope in a dialog popup.
 - **-s** _\<format-specifier>_:
   User-defined format specifier requiring two _%s_ for the key and
   value strings. Default format: _%-20.20s: %s_
+
+#### :recall
 
 **:recall** [**-f**] [**-e**|**-E**] [**-s**]
 
@@ -396,6 +460,8 @@ Opens the selected message for re-editing. Messages can only be recalled from th
 **-s**: Skips the editor and goes directly to the review screen.
 
 Original recalled messages are deleted if they are sent or postponed again. In both cases you have another copy of the message somewhere. Otherwise the recalled message is left intact. This happens if the recalled message is discarded after editing. It can be deleted with **:rm** if it is not needed.
+
+#### :forward
 
 **:forward** [**-A**|**-F**] [**-T** _\<template-file>_] [**-x** _\<account>_] [**-e**|**-E**] [**-s**] [_\<address>_...]
 
@@ -420,6 +486,8 @@ Opens the composer to forward the selected message to another recipient.
 
 **-s**: Skips the editor and goes directly to the review screen.
 
+#### :move, :mv
+
 **:move** [**-p**] [**-a** _\<account>_] _\<folder>_\
 **:mv** [**-p**] [**-a** _\<account>_] _\<folder>_
 
@@ -429,9 +497,13 @@ Moves the selected message(s) to _\<folder>_.
 
 **-a**: Move to _\<folder>_ of _\<account>_. If _\<folder>_ does not exist, it will be created whether or not **-p** is used.
 
+#### :patch
+
 **:patch** _\<args ...>_
 
 Patch management sub-commands. See [patch]({{< relref "/usage/patch" >}}) for more details.
+
+#### :pipe
 
 **:pipe** [**-bdmps**] _\<cmd>_
 
@@ -456,6 +528,8 @@ This can be used to apply patch series with git:
 ```
 
 When at least one marked message subject matches a patch series (e.g. _[PATCH X/Y]_), all marked messages will be sorted by subject to ensure that the patches are applied in order.
+
+#### :reply
 
 **:reply** [**-acflqs**] [**-T** _\<template-file>_] [**-A** _\<account>_] [**-e**|**-E**]
 
@@ -484,17 +558,23 @@ Opens the composer to reply to the selected message.
 
 **-E**: Forces **[compose].edit-headers** = _false_ for this message only.
 
+#### :read
+
 **:read** [**-t**]
 
 Marks the marked or selected messages as read.
 
 **-t**: Toggle the messages between read and unread.
 
+#### :unread
+
 **:unread** [**-t**]
 
 Marks the marked or selected messages as unread.
 
 **-t**: Toggle the messages between read and unread.
+
+#### :flag
 
 **:flag** [**-t**] [**-a**] [**-f**] [**-x** _\<flag>_]
 
@@ -524,9 +604,13 @@ draft
 
 (Arbitrary IMAP keyword flags are managed using **:modify-labels** / **:tag**.)
 
+#### :unflag
+
 **:unflag** [**-t**] [**-a**] [**-f**] [**-x** _\<flag>_]
 
 Operates exactly like **:flag**, defaulting to unsetting (disabling) flags.
+
+#### :modify-labels, :tag
 
 **:modify-labels** [_+_|_-_|_!_]_\<label>_...\
 **:tag** [_+_|_-_|_!_]_\<label>_...
@@ -538,6 +622,8 @@ Example: add _inbox_ and _unread_ labels, remove _spam_ label.
 ```
 :modify-labels +inbox -spam unread
 ```
+
+#### :unsubscribe
 
 **:unsubscribe** [**-e**|**-E**] [**-s**]
 
@@ -551,6 +637,8 @@ Attempt to automatically unsubscribe the user from the mailing list through use 
 
 ### Message list commands
 
+#### :align
+
 **:align** _top|center|bottom_
 
 Aligns the selected message. The available positions are:
@@ -559,18 +647,24 @@ _top_: Top of the message list.\
 _center_: Center of the message list.\
 _bottom_: Bottom of the message list.
 
+#### :disconnect, :connect
+
 **:disconnect**\
 **:connect**
 
 Disconnect or reconnect the current account. This only applies to certain email sources.
 
+#### :oauth2-login
+
 **:oauth2-login** [**-d**]
 
-Authorize the current account with the OAuth2 provider configured in its **source** or **outgoing** URI (see [imap]({{< relref "/backends/imap" >}})) and store the refresh token with **oauth2-encrypt-cmd** (see [accounts]({{< relref "/configuration/accounts" >}})). Once authorization is complete, a disconnected account connects once. If the server rejects the login, the account stays disconnected until **:connect**.
+Authorize the current account with the OAuth2 provider configured in its **source** or **outgoing** URI (see [imap]({{< relref "/protocols/imap" >}})) and store the refresh token with **oauth2-encrypt-cmd** (see [accounts]({{< relref "/configuration/accounts" >}})). Once authorization is complete, a disconnected account connects once. If the server rejects the login, the account stays disconnected until **:connect**.
 
 By default, the provider's login page is opened in a web browser which redirects to a temporary listener on _127.0.0.1_.
 
 **-d**: Use the device authorization flow instead: a URL and a code are displayed in the status line, to be entered in a web browser on any device. Not available for Gmail, whose default client cannot use this flow.
+
+#### :clear
 
 **:clear** [**-s**]
 
@@ -580,6 +674,8 @@ By default, the selected message will be kept. To clear the selected message and
 
 **-s**: Selects the message at the top of the message list after clearing.
 
+#### :cf
+
 **:cf** [**-a** _\<account>_] _\<folder>_
 
 Change the folder shown in the message list to _\<folder>_.
@@ -588,9 +684,13 @@ Change the folder shown in the message list to _\<folder>_.
   Change to _\<folder>_ of _\<account>_ and focus its corresponding
   tab.
 
+#### :check-mail
+
 **:check-mail**
 
 Check for new mail on the selected account. Non-IMAP backends require check-mail-cmd to be set in order for skua to initiate a check for new mail. Issuing a manual **:check-mail** command will reset the timer for automatic checking.
+
+#### :compose
 
 **:compose** [**-H** _"\<header>: \<value>"_] [**-T** _\<template-file>_] [**-e**|**-E**] [**-s**] [_\<body>_]
 
@@ -615,12 +715,16 @@ Open the compose window to send a new email. The new email will be sent with the
 
 _\<body>_: The initial message body.
 
+#### :bounce, :resend
+
 **:bounce** [**-A** _\<account>_] _\<address>_ [_\<address>_...]\
 **:resend** [**-A** _\<account>_] _\<address>_ [_\<address>_...]
 
 Bounce the selected message or all marked messages to the specified addresses, optionally using the specified account. This forwards the message while preserving all the existing headers. The new sender (**From**), date (**Date**), **Message-ID** and recipients (**To**) are prepended to the headers with the **Resent-** prefix. For more information please refer to section 3.6.6 of RFC 2822. Note that the bounced message is not copied over to the **sent** folder.
 
 Also please note that some providers (notably for instance Microsoft's O365) do not allow sending messages with the **From** header not matching any of the account's identities (even if **Resent-From** matches some).
+
+#### :recover
 
 **:recover** [**-f**] [**-e**|**-E**] _\<file>_
 
@@ -632,13 +736,19 @@ Resume composing a message that was not sent nor postponed. The file may not con
 
 **-E**: Forces **[compose].edit-headers** = _false_ for this message only.
 
+#### :filter
+
 **:filter** [_\<options>_] _\<terms>_...
 
 Similar to **:search**, but filters the displayed messages to only the search results. The search syntax is dependent on the underlying backend. Refer to [search]({{< relref "/usage/search" >}}) for details.
 
+#### :mkdir
+
 **:mkdir** _\<name>_
 
 Creates a new folder for this account and changes to that folder.
+
+#### :rmdir
 
 **:rmdir** [**-f**] [_\<folder>_]
 
@@ -653,12 +763,16 @@ Some programs that sync maildirs may recover deleted directories (e.g. **offline
 
 It is possible, with a slow connection and the IMAP backend, that new messages arrive in the directory before they show up - using **:rmdir** at this moment would delete the directory and such new messages before the user sees them.
 
+#### :next, :next-message, :prev, :prev-message
+
 **:next** _\<n>_[_%_]\
 **:next-message** _\<n>_[_%_]\
 **:prev** _\<n>_[_%_]\
 **:prev-message** _\<n>_[_%_]
 
 Selects the next (or previous) message in the message list. If specified as a percentage, the percentage is applied to the number of messages shown on screen and the cursor advances that far.
+
+#### :next-folder, :prev-folder
 
 **:next-folder** [**-u**] _\<n>_\
 **:prev-folder** [**-u**] _\<n>_
@@ -669,15 +783,21 @@ Cycles to the next (or previous) folder shown in the sidebar, repeated _\<n>_ ti
   Cycles to the next (or previous) folder shown in the sidebar with unseen
   emails.
 
+#### :expand-folder, :collapse-folder, :toggle-folder
+
 **:expand-folder** [_\<folder>_]\
 **:collapse-folder** [_\<folder>_]\
 **:toggle-folder** [_\<folder>_]
 
 Expands, collapses, or toggles a folder when the directory tree is enabled. If no _\<folder>_ argument is specified, the currently selected folder is acted upon.
 
+#### :export-mbox
+
 **:export-mbox** _\<file>_
 
 Exports messages in the current folder to an mbox file. If there are marked messages in the folder, only the marked ones are exported. Otherwise the whole folder is exported.
+
+#### :import-mbox
 
 **:import-mbox** _\<path>_
 
@@ -691,24 +811,34 @@ Examples:
 :import-mbox https://lore.kernel.org/all/20190807155524.5112-1-steve.capper@arm.com/t.mbox.gz
 ```
 
+#### :next-result, :prev-result
+
 **:next-result**\
 **:prev-result**
 
 Selects the next or previous search result.
 
+#### :search
+
 **:search** [_\<options>_] _\<terms>_...
 
 Searches the current folder for messages matching the given set of conditions.  The search syntax is dependent on the underlying backend. Refer to [search]({{< relref "/usage/search" >}}) for details.
+
+#### :select, :select-message
 
 **:select** _\<n>_\
 **:select-message** _\<n>_
 
 Selects the _\<n>_\th message in the message list (and scrolls it into view if necessary).
 
+#### :hsplit, :split
+
 **:hsplit** [[_+_|_-_]_\<n>_]
 **:split** [[_+_|_-_]_\<n>_]
 
 Creates a horizontal split, showing _\<n>_ messages and a message view below the message list. If a _+_ or _-_ is prepended, the message list size will grow or shrink accordingly. The split can be cleared by calling **:[h]split** _0_, or just **:[h]split**. The split can be toggled by calling split with the same (absolute) size repeatedly. For example, **:[h]split** _10_ will create a split. Calling **:[h]split** _10_ again will remove the split. If not specified, _\<n>_ is set to an estimation based on the user's terminal. Also see **:vsplit**.
+
+#### :sort
 
 **:sort** [[**-r**] _\<criterion>_]...
 
@@ -728,23 +858,33 @@ Available criteria:
 | _subject_ | Subject of the message |
 | _to_ | Addresses in the To field |
 
+#### :toggle-threads
+
 **:toggle-threads**
 
 Toggles between message threading and the normal message list.
 
+#### :toggle-sidebar
+
 **:toggle-sidebar**
 
 Toggles the sidebar on or off.
+
+#### :fold, :unfold
 
 **:fold** [**-at**]\
 **:unfold** [**-at**]
 
 Collapse or un-collapse the thread children of the selected message. If the toggle flag **-t** is set, the folded status is changed. If the **-a** flag is set, all threads in the current view are affected. Folded threads can be identified by `{{.Thread\*}}` template attributes in **[ui].index-columns**. See [config]({{< relref "/configuration/config" >}}) and [templates]({{< relref "/configuration/templates" >}}) for more details.
 
+#### :view, :view-message
+
 **:view** [**-pb**]\
 **:view-message** [**-pb**]
 
 Opens the message viewer to display the selected message. If the peek flag **-p** is set, the message will not be marked as seen and ignores the **auto-mark-read** config. If the background flag **-b** is set, the message will be opened in a background tab.
+
+#### :vsplit
 
 **:vsplit** [[_+_|_-_]_\<n>_]
 
@@ -752,19 +892,27 @@ Creates a vertical split of the message list. The message list will be _\<n>_ co
 
 ### Message view commands
 
+#### :close
+
 **:close**
 
 Closes the message viewer.
+
+#### :next, :prev
 
 **:next** _\<n>_[_%_]\
 **:prev** _\<n>_[_%_]
 
 Selects the next (or previous) message in the message list. If specified as a percentage, the percentage is applied to the number of messages shown on screen and the cursor advances that far.
 
+#### :next-part, :prev-part
+
 **:next-part**\
 **:prev-part**
 
 Cycles between message parts being shown. The list of message parts is shown at the bottom of the message viewer.
+
+#### :open
 
 **:open** [**-d**] [_\<args...>_]
 
@@ -777,13 +925,19 @@ When arguments are provided:
 - The first argument must be the program to open the message part with. Subsequent args are passed to that program.
 - _{}_ will be expanded as the temporary filename to be opened. If it is not encountered in the arguments, the temporary filename will be appended to the end of the command.
 
+#### :copy-link
+
 **:copy-link** _\<url>_
 
 Copy the specified URL to the system clipboard. This uses the OSC52 escape sequence which must be supported by the terminal.
 
+#### :open-link
+
 **:open-link** _\<url>_ [_\<args...>_]
 
 Open the specified URL with an external program. The opening logic is the same as for **:open** but the opener program will be looked up according to the URL scheme MIME type: _x-scheme-handler/\<scheme>_.
+
+#### :save
 
 **:save** [**-fpaA**] _\<path>_
 
@@ -796,6 +950,8 @@ Saves the current message part to the given path. If the path is not an absolute
 **-a**: Save all attachments. Individual filenames cannot be specified.
 
 **-A**: Same as **-a** but saves all the named parts, not just attachments.
+
+#### :mark
 
 **:mark** [**-atuUvVTsr**] _\<filter>_
 
@@ -819,6 +975,8 @@ Marks messages. Commands will execute on all marked messages instead of the high
 
 **-U**: mark read messages. Can be combined with other filters.
 
+#### :unmark
+
 **:unmark** [**-atTsr**] _\<filter>_
 
 Unmarks messages. The flags below can be combined as needed. The existence of a filter implies **-a** unless **-T** has been specified.
@@ -833,25 +991,35 @@ Unmarks messages. The flags below can be combined as needed. The existence of a 
 
 **-r**: apply the filter to the To:, Cc:, Bcc: headers (does not work with **-v** or **-V**)
 
+#### :remark
+
 **:remark**
 
 Re-select the last set of marked messages. Can be used to chain commands after a selection has been acted upon
+
+#### :toggle-headers
 
 **:toggle-headers**
 
 Toggles the visibility of the message headers.
 
+#### :toggle-key-passthrough
+
 **:toggle-key-passthrough**
 
-Enter or exit the **[view::passthrough]** key bindings context. See [binds]({{< relref "/configuration/binds" >}}) for more details.
+Enter or exit the **[view::passthrough]** key bindings context. See [keybindings.conf]({{< relref "/configuration/keybindings" >}}) for more details.
 
 ### Message compose commands
+
+#### :abort
 
 **:abort**
 
 Close the composer without sending, discarding the message in progress.
 
 If the text editor exits with an error (e.g. **:cq** in **vim**(1)), the message is immediately discarded.
+
+#### :attach
 
 **:attach** _\<path>_\
 **:attach** **-m** [_\<arg>_]\
@@ -867,18 +1035,26 @@ Attaches the file at the given path to the email. The path can contain globbing 
   Runs the \<cmd>, reads its output and attaches it as \<name>. The
   attachment MIME type is derived from the \<name>'s extension.
 
+#### :attach-key
+
 **:attach-key**
 
 Attaches the public key for the configured account to the email.
+
+#### :detach
 
 **:detach** [_\<path>_]
 
 Detaches the file with the given path from the composed email. If no path is specified, detaches the first attachment instead. The path can contain globbing syntax described at https://godocs.io/path/filepath#Match.
 
+#### :cc, :bcc
+
 **:cc** _\<addresses>_\
 **:bcc** _\<addresses>_
 
 Sets the Cc or Bcc header to the given addresses. If an editor for the header is not currently visible in the compose window, a new one will be added.
+
+#### :edit
 
 **:edit** [**-e**|**-E**]
 
@@ -887,6 +1063,8 @@ Sets the Cc or Bcc header to the given addresses. If an editor for the header is
 **-e**: Forces **[compose].edit-headers** = _true_ for this message only.
 
 **-E**: Forces **[compose].edit-headers** = _false_ for this message only.
+
+#### :multipart
 
 **:multipart** [**-d**] _\<mime/type>_
 
@@ -897,10 +1075,14 @@ Converts the message to multipart/alternative and adds the specified _\<mime/typ
   adding it. If no alternative parts are left, make the message
   text/plain (i.e. not multipart/alternative).
 
+#### :next-field, :prev-field
+
 **:next-field**\
 **:prev-field**
 
 Cycles between input fields in the compose window. Only available when the text editor is visible and **[compose].edit-headers** = _false_.
+
+#### :postpone
 
 **:postpone** [**-t** _\<folder>_]
 
@@ -909,6 +1091,8 @@ Saves the current state of the message to the **postpone** folder (from _account
 **-t**: Overrides the target folder for saving the message
 
 If the message was force-recalled with **:recall -f** from a different folder, the **:postpone** command will save it back to that folder instead of the default **postpone** folder configured in settings. Use **-t** to override that or use **:mv** to move the saved message to a different folder.
+
+#### :send
 
 **:send** [**-a** _\<scheme>_] [**-t** _\<folder>_] [**-r**|**-R**] [**--dsn**]
 
@@ -924,6 +1108,8 @@ Sends the message using this accounts default outgoing transport configuration. 
 
 **--dsn**: Request delivery status notification from the server. This will request notification on successful delivery, delayed delivery, and delivery failure.
 
+#### :switch-account
+
 **:switch-account** _\<account-name>_\
 **:switch-account** **-n**\
 **:switch-account** **-p**
@@ -934,6 +1120,8 @@ Switches the account. Can be used to switch to a specific account from its name 
 
 **-n**: switch to next account
 
+#### :header
+
 **:header** [**-f**] _\<name>_ [_\<value>_]
 **:header** [**-d**] _\<name>_
 
@@ -943,15 +1131,21 @@ Add a new email header to the compose window. If the header is already set and i
 
 **-d**: Remove the header instead of adding it.
 
+#### :encrypt
+
 **:encrypt**
 
 Encrypt the message to all recipients. If a key for a recipient cannot be found the message will not be encrypted.
+
+#### :sign
 
 **:sign**
 
 Sign the message using the account's default key. If **pgp-key-id** is set in _accounts.conf_ (see [accounts]({{< relref "/configuration/accounts" >}})), it will be used in priority. Otherwise, the **From** header address will be used to look for a matching private key in the pgp keyring.
 
 ### Terminal commands
+
+#### :close
 
 **:close**
 
@@ -964,20 +1158,3 @@ Skua does not log by default, but collecting log output can be useful for troubl
 $ skua > skua.log
 
 Persistent logging can be configured via the **log-file** and **log-level** settings in _skua.conf_.
-
-## See also
-
-- [config]({{< relref "/configuration/config" >}})
-- [imap]({{< relref "/backends/imap" >}})
-- [jmap]({{< relref "/backends/jmap" >}})
-- [smtp]({{< relref "/backends/smtp" >}})
-- [maildir]({{< relref "/backends/maildir" >}})
-- [mbox]({{< relref "/backends/mbox" >}})
-- [sendmail]({{< relref "/backends/sendmail" >}})
-- [search]({{< relref "/usage/search" >}})
-- [stylesets]({{< relref "/configuration/stylesets" >}})
-- [templates]({{< relref "/configuration/templates" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})
-- [binds]({{< relref "/configuration/binds" >}})
-- [tutorial]({{< relref "/getting-started/tutorial" >}})
-- [patch]({{< relref "/usage/patch" >}})

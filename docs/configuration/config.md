@@ -6,13 +6,13 @@ weight: 1
 
 ## Synopsis
 
-There are three skua config files: _skua.conf_, _binds.conf_, and _accounts.conf_. The last one must be kept secret, as it may include your account credentials. We look for these files in your XDG config home plus _skua_, which defaults to _~/.config/skua_. Alternate files can be specified via command line arguments, see [skua]({{< relref "/usage/skua" >}}).
+There are three skua config files: _skua.conf_, _keybindings.conf_, and _accounts.conf_. The last one must be kept secret, as it may include your account credentials. We look for these files in your XDG config home plus _skua_, which defaults to _~/.config/skua_. Alternate files can be specified via command line arguments, see [skua]({{< relref "/usage/skua" >}}).
 
 Examples of these config files are typically included with your installation of skua and are usually installed in _/usr/share/skua_.
 
 Each file uses the ini format, and consists of sections with keys and values. A line beginning with _#_ is considered a comment and ignored, as are empty lines. New sections begin with _[section-name]_ on a single line, and keys and values are separated with _=_.
 
-This manual page focuses on _skua.conf_. _binds.conf_ is detailed in [binds]({{< relref "/configuration/binds" >}}) and _accounts.conf_ in [accounts]({{< relref "/configuration/accounts" >}}).
+This page focuses on _skua.conf_. _keybindings.conf_ is detailed in [keybindings.conf]({{< relref "/configuration/keybindings" >}}) and _accounts.conf_ in [accounts]({{< relref "/configuration/accounts" >}}).
 
 _skua.conf_ is used for configuring the general appearance and behavior of skua.
 
@@ -367,13 +367,13 @@ Default: _250ms_
 
 The minimum required characters to allow auto-completion to be triggered after **completion-delay**.
 
-Setting this to _manual_ disables automatic completion, leaving only the manually triggered completion with the **$complete** key (see [binds]({{< relref "/configuration/binds" >}}) for more details).
+Setting this to _manual_ disables automatic completion, leaving only the manually triggered completion with the **$complete** key (see [keybindings.conf]({{< relref "/configuration/keybindings" >}}) for more details).
 
 Default: _1_
 
 **keyhint** = _true_|_false_
 
-When a key is pressed that starts a multi-key binding, show a popup listing possible continuations. The popup uses annotations from _binds.conf_ as descriptions. Bindings without annotations will show their command text instead.
+When a key is pressed that starts a multi-key binding, show a popup listing possible continuations. The popup uses annotations from _keybindings.conf_ as descriptions. Bindings without annotations will show their command text instead.
 
 Default: _false_
 
@@ -401,26 +401,26 @@ Set stylable character (via the **border** element) for horizontal borders.
 
 Default: _"─"_
 
-**stylesets-dirs** = _\<path1:path2:path3...>_
+**theme-dirs** = _\<path1:path2:path3...>_
 
-The directories where the stylesets are stored. The config takes a colon-separated list of dirs. If this is unset or if a styleset cannot be found, the following paths will be used as a fallback in that order:
+The directories where the themes are stored. The config takes a colon-separated list of dirs. If this is unset or if a theme cannot be found, the following paths will be used as a fallback in that order:
 
 ```
-${XDG_CONFIG_HOME:-~/.config}/skua/stylesets
-${XDG_DATA_HOME:-~/.local/share}/skua/stylesets
-/usr/local/share/skua/stylesets
-/usr/share/skua/stylesets
+${XDG_CONFIG_HOME:-~/.config}/skua/themes
+${XDG_DATA_HOME:-~/.local/share}/skua/themes
+/usr/local/share/skua/themes
+/usr/share/skua/themes
 ```
 
-**styleset-name** = _\<string>_
+**theme** = _\<string>_
 
-The name of the styleset to be used to style the ui elements. The stylesets are stored in the _stylesets_ directory in the config directory.
+The name of the theme to be used to style the ui elements. The themes are stored in the _themes_ directory in the config directory.
 
-Use comma-separated list of file names to load multiple stylesets applied one after another in the order they are provided. This is useful if you want to alter the main styleset just a bit for a specific account, say to provide a specific messages highlighting pattern.
+Use comma-separated list of file names to load multiple themes applied one after another in the order they are provided. This is useful if you want to alter the main theme just a bit for a specific account, say to provide a specific messages highlighting pattern.
 
 Default: _default_
 
-Have a look at [stylesets]({{< relref "/configuration/stylesets" >}}) as to how a styleset looks like.
+Have a look at [themes]({{< relref "/configuration/themes" >}}) as to how a theme looks like.
 
 **icon-unencrypted** = _\<string>_
 
@@ -843,8 +843,8 @@ The following variables are defined in the pager command environment:
   the message Subject header value
 - **SKUA_FROM**:
   the message From header value
-- **SKUA_STYLESET**:
-  the path to the styleset used by skua
+- **SKUA_THEME**:
+  the path to the theme used by skua
 - **SKUA_OSC8_URLS**:
   set to _1_ when OSC 8 is enabled (see **enable-osc8**)
 
@@ -1105,9 +1105,9 @@ the message Subject header value
 **SKUA_FROM**
 
 the message From header value
-**SKUA_STYLESET**
+**SKUA_THEME**
 
-the path to the styleset used by skua
+the path to the theme used by skua
 **SKUA_OSC8_URLS**
 
 set to _1_ when OSC 8 is enabled (see **enable-osc8**)
@@ -1126,7 +1126,7 @@ Color some things, e.g. quotes, git diffs, links, etc.:
 text/plain=colorize
 ```
 
-The built-in _colorize_ filter can be configured in the **[viewer]** section of styleset files. See [stylesets]({{< relref "/configuration/stylesets" >}}).
+The built-in _colorize_ filter can be configured in the **[viewer]** section of theme files. See [themes]({{< relref "/configuration/themes" >}}).
 
 Wrap long lines at 100 characters, while not messing up nested quotes. Handles format=flowed emails properly:
 
@@ -1457,18 +1457,3 @@ Default: _quoted_reply_
 The default template to be used for forward as body.
 
 Default: _forward_as_body_
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})
-- [binds]({{< relref "/configuration/binds" >}})
-- [imap]({{< relref "/backends/imap" >}})
-- [jmap]({{< relref "/backends/jmap" >}})
-- [maildir]({{< relref "/backends/maildir" >}})
-- [mbox]({{< relref "/backends/mbox" >}})
-- [templates]({{< relref "/configuration/templates" >}})
-- [sendmail]({{< relref "/backends/sendmail" >}})
-- [smtp]({{< relref "/backends/smtp" >}})
-- [stylesets]({{< relref "/configuration/stylesets" >}})
-- [carddav-query]({{< relref "/tools/carddav-query" >}})

@@ -1,7 +1,7 @@
 ---
 title: "mbox"
 description: "Reading local mbox files."
-weight: 4
+weight: 3
 ---
 
 ## Synopsis
@@ -27,9 +27,3 @@ source = mbox:/home/me/mail/archive.mbox
 
 source = mbox:~/mail/archive.mbox
 ```
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})
-- [smtp]({{< relref "/backends/smtp" >}})

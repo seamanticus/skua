@@ -538,7 +538,7 @@ Return last n characters from string.
 
 **.Style**
 
-Apply a user-defined style (see [stylesets]({{< relref "/configuration/stylesets" >}})) to a string.
+Apply a user-defined style (see [themes]({{< relref "/configuration/themes" >}})) to a string.
 
 ```
 {{.Style .Account "red"}}
@@ -547,7 +547,7 @@ Apply a user-defined style (see [stylesets]({{< relref "/configuration/stylesets
 
 **.StyleSwitch**
 
-Apply a user-defined style (see [stylesets]({{< relref "/configuration/stylesets" >}})) to a string if it matches one of the associated regular expressions. If the string does not match any of the expressions, leave it unstyled.
+Apply a user-defined style (see [themes]({{< relref "/configuration/themes" >}})) to a string if it matches one of the associated regular expressions. If the string does not match any of the expressions, leave it unstyled.
 
 ```
 {{.StyleSwitch .Subject (case `^(\[[\w-]+\]\s*)?\[(RFC )?PATCH` "cyan")}}
@@ -556,7 +556,7 @@ Apply a user-defined style (see [stylesets]({{< relref "/configuration/stylesets
 
 **.StyleMap**
 
-Apply user-defined styles (see [stylesets]({{< relref "/configuration/stylesets" >}})) to elements of a string list. The logic is the same as **.StyleSwitch** but works on a list of elements. An additional **exclude** option is available to remove the matching elements from the list.
+Apply user-defined styles (see [themes]({{< relref "/configuration/themes" >}})) to elements of a string list. The logic is the same as **.StyleSwitch** but works on a list of elements. An additional **exclude** option is available to remove the matching elements from the list.
 
 ```
 {{.StyleMap .Labels (exclude .Folder) (exclude `^spam$`) (case `^inbox$` "red") (case `^Archive/.*` "green") (default "blue") | join " "}}
@@ -607,8 +607,3 @@ Example: Automatic HTML parsing for text/html mime type messages
 {{wrap 72 .OriginalText | trimSignature | quote}}
 {{end}}
 ```
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [config]({{< relref "/configuration/config" >}})

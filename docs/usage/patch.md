@@ -148,7 +148,3 @@ And to delete the project data in **skua**:
 ## Supported revision control systems
 
 The supported revision control systems are currently: **git**.
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})

@@ -10,7 +10,7 @@ The _accounts.conf_ file is used for configuring each mail account used for skua
 
 If _accounts.conf_ does not exist, the **:new-account** configuration wizard will be executed automatically on first startup.
 
-This file is written in the ini format where each **[section]** is the name of an account you want to configure, and the keys & values in that section specify details of that account's configuration. Global options may be configured by placing them at the top of the file, before any account-specific sections. These can be overridden for an account by specifying them again in the account section. In addition to the options documented here, specific transports for incoming and outgoing emails may have additional configuration parameters, documented on their respective man pages.
+This file is written in the ini format where each **[section]** is the name of an account you want to configure, and the keys & values in that section specify details of that account's configuration. Global options may be configured by placing them at the top of the file, before any account-specific sections. These can be overridden for an account by specifying them again in the account section. In addition to the options documented here, specific transports for incoming and outgoing emails may have additional configuration parameters, documented on their own pages: [IMAP]({{< relref "/protocols/imap" >}}), [JMAP]({{< relref "/protocols/jmap" >}}), [POP3]({{< relref "/protocols/pop3" >}}), [SMTP]({{< relref "/protocols/smtp" >}}), [sendmail]({{< relref "/protocols/sendmail" >}}), [Maildir]({{< relref "/storage/maildir" >}}), [Maildir++]({{< relref "/storage/maildirpp" >}}) and [mbox]({{< relref "/storage/mbox" >}}). See [Examples](#examples) below.
 
 ## Configuration
 
@@ -24,7 +24,7 @@ Default: _Archive_
 
 **check-mail** = _\<duration>_
 
-Specifies an interval to check for new mail. Mail will be checked at startup, and every interval. IMAP accounts will check for mail in all unselected folders, and the selected folder will continue to receive PUSH mail notifications. Maildir folders must use **check-mail-cmd** in conjunction with this option. See [maildir]({{< relref "/backends/maildir" >}}) for more information.
+Specifies an interval to check for new mail. Mail will be checked at startup, and every interval. IMAP accounts will check for mail in all unselected folders, and the selected folder will continue to receive PUSH mail notifications. Maildir folders must use **check-mail-cmd** in conjunction with this option. See [maildir]({{< relref "/storage/maildir" >}}) for more information.
 
 Setting this option to _0_ will disable **check-mail**
 
@@ -128,7 +128,7 @@ The default value to use for the From header in new emails. This should be an RF
 
 **aliases** = _\<address1,address2,address3...>_
 
-All aliases of the current account. These will be used to fill in the From: field. Make sure that your email server accepts this value, or for example use [sendmail]({{< relref "/backends/sendmail" >}}) in combination with **msmtp**(1) and **--read-envelope-from**.
+All aliases of the current account. These will be used to fill in the From: field. Make sure that your email server accepts this value, or for example use [sendmail]({{< relref "/protocols/sendmail" >}}) in combination with **msmtp**(1) and **--read-envelope-from**.
 
 An alias can also use fnmatch-style wildcards in the address portion. These wildcards can be useful for catch-all addresses. For example, the alias _"Your Name" <\*@you.com>_ would ensure that when replying to emails addressed to _hi@you.com_ and _contact@you.com_, the From: field is set to _hi@you.com_ and _contact@you.com_, respectively. The name from the alias, not from the matching address, is used.
 
@@ -170,8 +170,8 @@ By default, no headers are excluded.
 
 Specifies the transport for sending outgoing emails on this account. It should be a connection string, and the specific meaning of each component varies depending on the protocol in use. See each protocol's page for more details:
 
-- [sendmail]({{< relref "/backends/sendmail" >}})
-- [smtp]({{< relref "/backends/smtp" >}})
+- [sendmail]({{< relref "/protocols/sendmail" >}})
+- [smtp]({{< relref "/protocols/smtp" >}})
 
 **outgoing-cred-cmd** = _\<command>_
 
@@ -261,10 +261,10 @@ Default: _false_
 
 Specifies the source for reading incoming emails on this account. This key is required for all accounts. It should be a connection string, and the specific meaning of each component varies depending on the protocol in use. See each protocol's page for more details:
 
-- [imap]({{< relref "/backends/imap" >}})
-- [jmap]({{< relref "/backends/jmap" >}})
-- [maildir]({{< relref "/backends/maildir" >}})
-- [mbox]({{< relref "/backends/mbox" >}})
+- [imap]({{< relref "/protocols/imap" >}})
+- [jmap]({{< relref "/protocols/jmap" >}})
+- [maildir]({{< relref "/storage/maildir" >}})
+- [mbox]({{< relref "/storage/mbox" >}})
 
 **source-cred-cmd** = _\<command>_
 
@@ -296,13 +296,59 @@ Controls whether immediate email deletions (as opposed to moves to Trash) are al
 
 Default: _false_
 
-## See also
+## Examples
 
-- [skua]({{< relref "/usage/skua" >}})
-- [config]({{< relref "/configuration/config" >}})
-- [imap]({{< relref "/backends/imap" >}})
-- [jmap]({{< relref "/backends/jmap" >}})
-- [maildir]({{< relref "/backends/maildir" >}})
-- [mbox]({{< relref "/backends/mbox" >}})
-- [sendmail]({{< relref "/backends/sendmail" >}})
-- [smtp]({{< relref "/backends/smtp" >}})
+Global options at the top of the file apply to every account below them.
+
+```
+# Global defaults
+check-mail = 5m
+```
+
+An IMAP account, sending over SMTP, with the passwords taken from a password manager:
+
+```
+[Work]
+source            = imaps://me%40example.com@imap.example.com
+source-cred-cmd   = pass email/work
+outgoing          = smtps://me%40example.com@smtp.example.com
+outgoing-cred-cmd = pass email/work
+from              = Me <me@example.com>
+default           = INBOX
+archive           = Archive
+copy-to           = Sent
+```
+
+A Gmail account with OAuth2, signed in once with **:oauth2-login** (see [IMAP]({{< relref "/protocols/imap" >}})):
+
+```
+[Gmail]
+source             = imaps+oauthbearer://me%40gmail.com@imap.gmail.com:993
+outgoing           = smtps+oauthbearer://me%40gmail.com@smtp.gmail.com:465
+oauth2-encrypt-cmd = gpg --encrypt --default-recipient-self
+oauth2-decrypt-cmd = gpg --decrypt --quiet
+from               = Me <me@gmail.com>
+```
+
+A local maildir, filled over POP3 at every **check-mail** (see [POP3]({{< relref "/protocols/pop3" >}})):
+
+```
+[Home]
+source                = maildir://~/mail/home
+pop3-source           = pop3s://me%40example.net@pop.example.net
+pop3-cred-cmd         = pass email/home
+pop3-server-retention = 30d
+outgoing              = smtps://me%40example.net@smtp.example.net
+outgoing-cred-cmd     = pass email/home
+from                  = Me <me@example.net>
+```
+
+A JMAP account, which also sends (see [JMAP]({{< relref "/protocols/jmap" >}})):
+
+```
+[Fastmail]
+source          = jmap://me%40fastmail.com@api.fastmail.com/jmap/session
+source-cred-cmd = pass email/fastmail
+outgoing        = jmap://
+from            = Me <me@fastmail.com>
+```

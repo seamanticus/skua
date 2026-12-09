@@ -1,7 +1,7 @@
 ---
 title: "sendmail"
 description: "Sending mail through a local sendmail command."
-weight: 6
+weight: 5
 ---
 
 ## Synopsis
@@ -17,8 +17,3 @@ In _accounts.conf_ (see [accounts]({{< relref "/configuration/accounts" >}})), t
 **outgoing** = _\</path/to/sendmail>_
 
 This should be set to the path to the sendmail binary you wish to use, which is generally _/usr/sbin/sendmail_. skua will execute it with a list of recipients on the command line and pipe the message to deliver to stdin.
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})

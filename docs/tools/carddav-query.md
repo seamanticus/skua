@@ -93,7 +93,3 @@ carddav-source = https://johndoe%40gmail.com@www.googleapis.com/carddav/v1/princ
 carddav-source-cred-cmd = pass gmail.com/johndoe
 address-book-cmd = carddav-query -S gmail %s
 ```
-
-## See also
-
-- [config]({{< relref "/configuration/config" >}})

@@ -1,12 +1,12 @@
 ---
-title: "binds.conf"
-description: "binds.conf: key bindings per context."
+title: "keybindings.conf"
+description: "keybindings.conf: key bindings per context."
 weight: 3
 ---
 
 ## Synopsis
 
-The _binds.conf_ file is used for configuring keybindings used in the skua interactive client. It is expected to be in your XDG config home plus _skua_, which defaults to _~/.config/skua/binds.conf_. If the file does not exist, the built-in default will be installed. An alternate file can be specified via the _--binds-conf_ command line argument, see [skua]({{< relref "/usage/skua" >}}).
+The _keybindings.conf_ file is used for configuring keybindings used in the skua interactive client. It is expected to be in your XDG config home plus _skua_, which defaults to _~/.config/skua/keybindings.conf_. If the file does not exist, the built-in default will be installed. An alternate file can be specified via the _--keybindings-conf_ command line argument, see [skua]({{< relref "/usage/skua" >}}).
 
 This file is written in the ini format with key bindings defined as:
 
@@ -194,8 +194,3 @@ Valid key names are:
 | **\<backtab>** | Shift+Tab |
 | **\<esc>** | Escape |
 | **\<f1>** ... **\<f63>** | Function keys |
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [config]({{< relref "/configuration/config" >}})

@@ -1,7 +1,7 @@
 ---
 title: "SMTP"
 description: "Sending mail through an SMTP server."
-weight: 5
+weight: 4
 ---
 
 ## Synopsis
@@ -48,11 +48,11 @@ Additionally, you can specify an authentication mechanism like so:
 
 - _oauthbearer_:
   SMTP with TLS/SSL using OAUTHBEARER Authentication. See
-  documentation in [imap]({{< relref "/backends/imap" >}}) for usage.
+  documentation in [imap]({{< relref "/protocols/imap" >}}) for usage.
 
 - _xoauth2_:
   SMTP with TLS/SSL using XOAUTH2 Authentication. See
-  documentation in [imap]({{< relref "/backends/imap" >}}) for usage.
+  documentation in [imap]({{< relref "/protocols/imap" >}}) for usage.
 
 **outgoing-cred-cmd** = _\<command>_
 
@@ -68,8 +68,3 @@ outgoing-cred-cmd = pass hostname/username
 Local domain name to use in the HELO/EHLO SMTP command. Set this to a fully qualified domain name if the server requires it as an antispam measure.
 
 Default: _localhost_
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})

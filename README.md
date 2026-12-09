@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/images/logo.png" width="160" alt="skua" />
-  <h1>skua</h1>
+  <img src="docs/images/logo.png" alt="skua" />
+  <br>
   <p><strong>A fast, keyboard-driven email client for your terminal.</strong></p>
 
 [![CI](https://github.com/seamanticus/skua/actions/workflows/ci.yml/badge.svg)](https://github.com/seamanticus/skua/actions/workflows/ci.yml)
@@ -21,13 +21,16 @@ editor writes the mail, your filters render it, your scripts react to it.
 - **IMAP** with IDLE push, server-side sort and threading, Gmail labels and a
   local header cache.
 - **JMAP**, for reading and sending.
-- **Maildir and Maildir++**, with a header cache that makes sorting,
-  threading and header searches on large folders read no message file.
 - **POP3** fetching built in: TLS or STARTTLS, a crash-safe delivery order
   that never loses or duplicates a message, and keep, delete or keep for _N_
   days on the server.
-- **mbox** files, read-only.
 - **SMTP** and **sendmail** to send.
+
+**Storage**
+
+- **mbox** files, read-only.
+- **Maildir and Maildir++**, with a header cache that makes sorting,
+  threading and header searches on large folders read no message file.
 
 **Sign-in and privacy**
 
@@ -65,19 +68,10 @@ editor writes the mail, your filters render it, your scripts react to it.
 - An embedded terminal (`:term`), with `:cd` and zoxide (`:z`) to move around.
 - Hooks on new, sent, deleted and flagged mail, and on start and exit.
 - Local patch management for mailing-list development (`:patch`).
-- Stylesets for every element of the interface, nine included.
+- Themes for every element of the interface, nine included.
 - One instance per user, remote-controlled over IPC (`skua :command`).
 
-## Getting started
-
-Build and install from source, then start `skua`: the account wizard takes it
-from there. See [Installation](https://seamanticus.github.io/skua/getting-started/installation/)
-and the [tutorial](https://seamanticus.github.io/skua/getting-started/tutorial/).
-
-Inside skua, `:help <topic>` opens any page of the manual; `:help keys` lists
-the active key bindings.
-
-## Documentation
+## Documentation and Getting Started
 
 The manual is at <https://seamanticus.github.io/skua/>. Its pages are the
 Markdown files in [docs/](docs/), also installed for `:help`.
@@ -91,5 +85,5 @@ vulnerabilities privately through
 
 ## Credits and license
 
-skua is a fork of [aerc](https://aerc-mail.org/) by Drew DeVault and Robin
+skua started as a fork of [aerc](https://aerc-mail.org/) by Drew DeVault and Robin
 Jarry. MIT license, see [LICENSE.md](LICENSE.md).

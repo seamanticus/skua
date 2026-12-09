@@ -10,11 +10,10 @@ takes a minute and needs no root access unless you install system-wide.
 ## Requirements
 
 | Tool | Version | Why |
-|---|---|---|
+|:---:|:---:|:---:|
 | Go | 1.27 or newer | skua itself |
 | GNU make | any | the build (`gmake` on BSD and macOS) |
-| A C compiler | any | the `colorize` and `wrap` filters |
-| Hugo, extended | 0.156 or newer | only to build the website |
+| C compiler | any | the `colorize` and `wrap` filters |
 
 Optional, at run time:
 
@@ -32,7 +31,7 @@ sudo dnf install golang make gcc w3m
 ```
 
 On Debian and Ubuntu (check that the packaged Go is 1.27 or newer, or use
-the toolchain from <https://go.dev/dl/>):
+the [toolchain](https://go.dev/dl/) from Go:
 
 ```sh
 sudo apt install golang make gcc w3m
@@ -64,39 +63,47 @@ Everything is built into `build/`:
 
 ## Installing
 
-For your user only, without root:
+The install location follows who runs it. For your user only, under `~/.local`, without root:
 
 ```sh
-make install PREFIX=~/.local
+make install
 ```
 
 `~/.local/bin` must then be in your `$PATH`.
 
-System-wide, in `/usr/local`:
+---
+
+For every user, under `/usr/local`:
 
 ```sh
 sudo make install
 ```
 
-The `PREFIX` given to `make install` must be the one given to `make`, which
-records it in the program: build and install with the same value.
+---
+
+For any other location, set `PREFIX`. `make` records it in the program, so build and install with the same value:
 
 ```sh
 make PREFIX=/opt/skua
 sudo make install PREFIX=/opt/skua
 ```
 
-`make checkinstall` verifies an installation; `make uninstall` removes it.
+---
+
+- `make checkinstall` verifies an installation.
+- `make uninstall` removes it.
+
+Both take the same `PREFIX` as the install, and run as the same user.
 
 ### What goes where
 
-With the default prefix `/usr/local`:
+Under `/usr/local` (or `~/.local` for a user install):
 
 | Path | Content |
 |---|---|
 | `/usr/local/bin/skua` | the program |
 | `/usr/local/bin/carddav-query` | contact lookup, see [carddav-query]({{< relref "/tools/carddav-query" >}}) |
-| `/usr/local/share/skua/` | default configuration, stylesets, templates |
+| `/usr/local/share/skua/` | default configuration, themes, templates |
 | `/usr/local/share/skua/docs/` | this manual, read by `:help` |
 | `/usr/local/libexec/skua/filters/` | message filters |
 | `/usr/local/share/applications/skua.desktop` | desktop entry, for `mailto:` links |
@@ -108,13 +115,13 @@ skua
 ```
 
 The first start copies the default configuration to `~/.config/skua` and opens
-the account wizard. Then follow the [tutorial]({{< relref "/getting-started/tutorial" >}}).
+the account wizard. Then learn the [keyboard shortcuts]({{< relref "/usage/shortcuts" >}}).
 
 Your files:
 
 | Path | Content |
 |---|---|
-| `~/.config/skua/` | `skua.conf`, `accounts.conf`, `binds.conf` |
+| `~/.config/skua/` | `skua.conf`, `accounts.conf`, `keybindings.conf` |
 | `~/.local/state/skua/` | drafts, OAuth2 tokens, POP3 state, history |
 | `~/.local/share/skua/` | the built-in PGP keyring |
 | `~/.cache/skua/` | header caches, private to your user; safe to delete |
@@ -124,7 +131,7 @@ when they are set.
 
 ### Search order
 
-Stylesets, templates, filters and help pages are looked up in this order, the
+Themes, templates, filters and help pages are looked up in this order, the
 first match winning:
 
 1. `$XDG_CONFIG_HOME/skua` (`~/.config/skua`)
@@ -134,7 +141,7 @@ first match winning:
 5. `/usr/local/libexec/skua`, `/usr/local/share/skua`
 6. `/usr/libexec/skua`, `/usr/share/skua`
 
-To override a styleset or template, copy it to `~/.config/skua/stylesets/` or
+To override a theme or template, copy it to `~/.config/skua/themes/` or
 `~/.config/skua/templates/` and edit the copy.
 
 ## Logging
@@ -147,12 +154,3 @@ skua > skua.log 2>&1
 
 Or set **log-file** and **log-level** in the **[general]** section of
 [skua.conf]({{< relref "/configuration/config" >}}).
-
-## Building the website
-
-The manual is these Markdown pages, built with Hugo:
-
-```sh
-make site          # into build/site
-make site-serve    # preview at http://localhost:1313/skua/
-```

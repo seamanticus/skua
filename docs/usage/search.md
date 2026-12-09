@@ -93,7 +93,7 @@ Weekdays, Monthnames
 
 ## Custom IMAP extensions
 
-The Gmail IMAP extension (X-GM-EXT-1) can be used for searching and filtering. To use this custom extension, make sure it is activated (see [imap]({{< relref "/backends/imap" >}})) and use the extension **-e** flag in your **:filter** or **:search** commands.
+The Gmail IMAP extension (X-GM-EXT-1) can be used for searching and filtering. To use this custom extension, make sure it is activated (see [imap]({{< relref "/protocols/imap" >}})) and use the extension **-e** flag in your **:filter** or **:search** commands.
 
 Example:
 
@@ -104,8 +104,3 @@ Example:
 :search -e is:read is:starred
 :search -e list:~rjarry/aerc-devel@lists.sr.ht
 ```
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [config]({{< relref "/configuration/config" >}})

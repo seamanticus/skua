@@ -21,8 +21,8 @@ func writePage(t *testing.T, dir, rel, content string) {
 
 func TestPagesAndRender(t *testing.T) {
 	user, system := t.TempDir(), t.TempDir()
-	writePage(t, system, "backends/imap.md", "---\ntitle: \"IMAP\"\ndescription: \"IMAP configuration\"\nweight: 1\n---\n\n## Synopsis\n\nSee [accounts]({{< relref \"/configuration/accounts\" >}}).\n")
-	writePage(t, system, "backends/_index.md", "---\ntitle: \"Backends\"\n---\n")
+	writePage(t, system, "protocols/imap.md", "---\ntitle: \"IMAP\"\ndescription: \"IMAP configuration\"\nweight: 1\n---\n\n## Synopsis\n\nSee [accounts]({{< relref \"/configuration/accounts\" >}}).\n")
+	writePage(t, system, "protocols/_index.md", "---\ntitle: \"Protocols\"\n---\n")
 	writePage(t, system, "configuration/accounts.md", "no front matter\n")
 	// the first directory wins
 	writePage(t, user, "imap.md", "---\ntitle: \"Mine\"\n---\nbody\n")

@@ -46,52 +46,34 @@ Possible values of _\<scheme>_ are:
 - _imaps+oauthbearer_:
   IMAP with TLS/SSL using OAUTHBEARER Authentication
 
-```
-<oauth2_params>:
+- _imaps+xoauth2_:
+  IMAP with TLS/SSL using XOAUTH2 Authentication. Parameters are
+  the same as OAUTHBEARER.
 
-If token_endpoint is omitted, refresh token exchange is skipped, and
-the password acts like an access token instead.
+_\<oauth2_params>_:
 
-If token_endpoint is provided, a refresh token is exchanged for an
-access token. The refresh token is obtained with :oauth2-login (see
-skua(1)) and stored encrypted with oauth2-encrypt-cmd (see
-skua-accounts(5)). When no token was stored, the configured password
-is used as the refresh token. Access tokens are only kept in memory.
-When the provider rejects the refresh token, :oauth2-login must be
-run again.
+If _token_endpoint_ is omitted, refresh token exchange is skipped, and the password acts like an access token instead.
 
-- token_endpoint (optional)
-- auth_endpoint (optional, for :oauth2-login)
-- device_endpoint (optional, for :oauth2-login -d)
-- client_id (optional)
-- client_secret (optional; required with client_id when the
-  provider requires a secret, see below)
-- scope (optional, space separated)
+If _token_endpoint_ is provided, a refresh token is exchanged for an access token. The refresh token is obtained with **:oauth2-login** (see [skua]({{< relref "/usage/skua" >}})) and stored encrypted with **oauth2-encrypt-cmd** (see [accounts.conf]({{< relref "/configuration/accounts" >}})). When no token was stored, the configured password is used as the refresh token. Access tokens are only kept in memory. When the provider rejects the refresh token, **:oauth2-login** must be run again.
+
+- _token_endpoint_ (optional)
+- _auth_endpoint_ (optional, for **:oauth2-login**)
+- _device_endpoint_ (optional, for **:oauth2-login -d**)
+- _client_id_ (optional)
+- _client_secret_ (optional; required with _client_id_ when the provider requires a secret, see below)
+- _scope_ (optional, space separated)
 
 Example:
-	imaps+oauthbearer://...?token_endpoint=https://...&client_id=
 
-For the Microsoft and Google hosts listed below, missing parameters
-default to the provider's endpoints and scopes and to the Mozilla
-Thunderbird client of that provider. These defaults are not applied
-when the URI has a password and no token_endpoint: the password is
-then used as access token, as before.
+```
+imaps+oauthbearer://...?token_endpoint=https://...&client_id=
+```
 
-client_id and client_secret go together. When client_id is
-omitted, both are taken from the Thunderbird client (Microsoft's has
-no secret) and a client_secret given alone is ignored. When
-client_id is set, the default secret is never used: you must also
-set the client_secret of your own client if it has one. Google
-always requires one, so a Google client_id without client_secret
-fails with client_secret is missing.
+For the Microsoft and Google hosts listed below, missing parameters default to the provider's endpoints and scopes and to the Mozilla Thunderbird client of that provider. These defaults are not applied when the URI has a password and no _token_endpoint_: the password is then used as access token, as before.
 
-Microsoft: outlook.office365.com, outlook.office.com,
-imap-mail.outlook.com, imap.outlook.com, smtp-mail.outlook.com,
-smtp.office365.com and smtp.outlook.com default to Microsoft's
-common endpoints
-(https://login.microsoftonline.com/common/oauth2/v2.0/...) and the
-offline_access, IMAP and SMTP scopes. A Microsoft account thus only
-needs:
+_client_id_ and _client_secret_ go together. When _client_id_ is omitted, both are taken from the Thunderbird client (Microsoft's has no secret) and a _client_secret_ given alone is ignored. When _client_id_ is set, the default secret is never used: you must also set the _client_secret_ of your own client if it has one. Google always requires one, so a Google _client_id_ without _client_secret_ fails with _client_secret is missing_.
+
+Microsoft: _outlook.office365.com_, _outlook.office.com_, _imap-mail.outlook.com_, _imap.outlook.com_, _smtp-mail.outlook.com_, _smtp.office365.com_ and _smtp.outlook.com_ default to Microsoft's common endpoints (_https://login.microsoftonline.com/common/oauth2/v2.0/..._) and the _offline_access_, IMAP and SMTP scopes. A Microsoft account thus only needs:
 
 ```
 source = imaps+xoauth2://you%40outlook.com@outlook.office365.com:993
@@ -100,13 +82,7 @@ oauth2-encrypt-cmd = gpg --encrypt --default-recipient-self
 oauth2-decrypt-cmd = gpg --decrypt --quiet
 ```
 
-Google: imap.gmail.com, smtp.gmail.com, imap.googlemail.com
-and smtp.googlemail.com default to
-https://accounts.google.com/o/oauth2/auth,
-https://oauth2.googleapis.com/token and the
-https://mail.google.com/ scope (IMAP and SMTP). Google does not
-allow this client to use the device flow, so only the browser
-:oauth2-login works. A Gmail account thus only needs:
+Google: _imap.gmail.com_, _smtp.gmail.com_, _imap.googlemail.com_ and _smtp.googlemail.com_ default to _https://accounts.google.com/o/oauth2/auth_, _https://oauth2.googleapis.com/token_ and the _https://mail.google.com/_ scope (IMAP and SMTP). Google does not allow this client to use the device flow, so only the browser **:oauth2-login** works. A Gmail account thus only needs:
 
 ```
 source = imaps+oauthbearer://you%40gmail.com@imap.gmail.com:993
@@ -115,15 +91,7 @@ oauth2-encrypt-cmd = gpg --encrypt --default-recipient-self
 oauth2-decrypt-cmd = gpg --decrypt --quiet
 ```
 
-Google Workspace administrators can block third-party clients; the
-login then fails with admin_policy_enforced. Google invalidates the
-refresh token after six months without use or a password change; run
-:oauth2-login again when skua asks for it.
-```
-
-- _imaps+xoauth2_:
-  IMAP with TLS/SSL using XOAUTH2 Authentication. Parameters are
-  the same as OAUTHBEARER.
+Google Workspace administrators can block third-party clients; the login then fails with _admin_policy_enforced_. Google invalidates the refresh token after six months without use or a password change; run **:oauth2-login** again when skua asks for it.
 
 **source-cred-cmd** = _\<command>_
 
@@ -209,8 +177,3 @@ Default: _auto_
 Specifies the path where to store low-level IMAP debug logs (this can be useful to debug interactions between skua and IMAP servers). If this path is writable, skua will create and log to one file per account, called `imap_debug_ACCOUNTNAME.log`.
 
 By default, low-level IMAP debug logs are not generated.
-
-## See also
-
-- [skua]({{< relref "/usage/skua" >}})
-- [accounts]({{< relref "/configuration/accounts" >}})

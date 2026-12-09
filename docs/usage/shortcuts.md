@@ -1,20 +1,19 @@
 ---
-title: "Tutorial"
-description: "First steps with skua."
+title: "Keyboard Shortcuts"
+description: "Keyboard shortcuts in skua"
 weight: 2
 ---
 
-## Introduction
+## Keyboard Shortcuts
 
-Welcome to skua! This tutorial will guide you through your first steps in using the client. You can read it again later with **:help** _tutorial_ from skua, or on the website.
 
-First, let's introduce some basic keybindings. For convention, we'll use **\<C-p>** to represent _Ctrl+p_, which matches the convention used for writing keybindings for skua.
+Let's introduce some basic keybindings. For convention, we'll use **\<C-p>** to represent _Ctrl+p_, which matches the convention used for writing keybindings for skua.
 
 **\<C-p>**, **\<C-n>**
 
 Cycles to the previous or next tab
 
-Try using these now to switch between your message list and the tutorial. In your message list, we use vim-style keys to get around.
+Try using these now to switch between your message list and this page. In your message list, we use vim-style keys to get around.
 
 **k**, **j**
 
