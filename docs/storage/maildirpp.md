@@ -15,7 +15,7 @@ A minimal account:
 ```
 [Local]
 source   = maildirpp://~/Maildir
-outgoing = sendmail:///usr/sbin/sendmail
+outgoing = /usr/sbin/sendmail
 from     = Me <me@example.com>
 ```
 

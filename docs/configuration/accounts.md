@@ -346,9 +346,9 @@ from                  = Me <me@example.net>
 A JMAP account, which also sends (see [JMAP]({{< relref "/protocols/jmap" >}})):
 
 ```
-[Fastmail]
-source          = jmap://me%40fastmail.com@api.fastmail.com/jmap/session
-source-cred-cmd = pass email/fastmail
+[Personal]
+source          = jmap://me%40example.org@jmap.example.org/jmap/session
+source-cred-cmd = pass email/personal
 outgoing        = jmap://
-from            = Me <me@fastmail.com>
+from            = Me <me@example.org>
 ```

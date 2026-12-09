@@ -13,7 +13,7 @@ A minimal account:
 ```
 [Local]
 source   = maildir://~/mail
-outgoing = sendmail:///usr/sbin/sendmail
+outgoing = /usr/sbin/sendmail
 from     = Me <me@example.com>
 ```
 
@@ -66,10 +66,12 @@ The **source** of a _maildir://_ account is a directory of maildirs, not one mai
   maildir (mode 0700); **:rmdir** removes one.
 
 - **New mail:**
-  messages in _new/_ are moved to _cur/_ when a folder is opened, and
-  shown as recent until they are read. A file system watcher picks up
-  mail delivered while skua runs; **check-mail-cmd** and
-  **pop3-source** fetch more on **check-mail**.
+  messages in _new/_ are moved to _cur/_ when skua lists the folders
+  and on every **check-mail**, and are marked recent until their
+  headers are first loaded. Mail delivered to the selected folder
+  appears at once, through a file system watcher; other folders update
+  on **check-mail**, when **check-mail-cmd** and **pop3-source** also
+  fetch more.
 
 - **Flags:**
   changing a flag renames the file, so other programs see it at once.
