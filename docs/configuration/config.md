@@ -412,6 +412,16 @@ ${XDG_DATA_HOME:-~/.local/share}/skua/themes
 /usr/share/skua/themes
 ```
 
+**theme-background-alpha** = _\<0.0-1.0>_
+
+Opacity of the theme's background, from _0_ (transparent) to _1_ (opaque), on terminals that can make their own background translucent. This setting is only read from the global **[ui]** section, when skua starts.
+
+At _1_, the default, skua paints every cell itself and asks nothing of the terminal. Below _1_, skua tries the terminal at start-up: it sets the terminal's default background to the theme's, with this opacity (**OSC 11** in the _[percent]#rrggbb_ form of urxvt), then asks the terminal for its background. When the answer matches, skua draws the theme's main background as the terminal's default colour, which the terminal blends; panels such as the status line, tabs and selections keep their own colours and stay opaque. When it does not match, or the terminal does not answer, skua puts the terminal's background back and paints solid colours as usual.
+
+foot applies it, as does any terminal that reads this form of **OSC 11**; terminals that set opacity only in their own configuration, such as kitty, keep solid colours. foot's own **alpha** in _foot.ini_ is replaced while skua runs. skua gives the terminal its background back on exit and on **:suspend**; after a crash, run _printf '\\033]111\\007'_ or open a new terminal. Programs in an embedded terminal, such as the editor, see the theme's background as theirs.
+
+Default: _1_
+
 **theme** = _\<string>_
 
 The name of the theme to be used to style the ui elements: a file name in one of the **theme-dirs**, or one of the themes built into skua. **:theme** (see [skua]({{< relref "/usage/skua" >}})) lists them, previews each and writes the chosen one here.

@@ -46,6 +46,10 @@ var state struct {
 	// == 1 if suspend is pending
 	suspending atomic.Uint32
 	refresh    atomic.Uint32 // == 1 if a refresh has been queued
+	// alpha is nil unless the terminal applies theme-background-alpha;
+	// seeThrough is then the colour drawn as the terminal default.
+	alpha      *translucency
+	seeThrough vaxis.Color
 }
 
 func Initialize(content DrawableInteractive) error {
@@ -65,6 +69,7 @@ func Initialize(content DrawableInteractive) error {
 	state.vx = vx
 	state.ctx = NewContext(state.vx, onPopover)
 	vx.SetTitle("skua")
+	state.alpha = startTranslucency(vx)
 
 	Invalidate()
 	if beeper, ok := content.(DrawableInteractiveBeeper); ok {
@@ -108,11 +113,13 @@ func QueueSuspend() {
 
 // SuspendScreen should be called from the main thread.
 func SuspendScreen() {
+	state.alpha.pause()
 	_ = state.vx.Suspend()
 }
 
 func ResumeScreen() {
 	err := state.vx.Resume()
+	state.alpha.resume()
 	if err != nil {
 		log.Errorf("ui: cannot resume after suspend: %v", err)
 	}
@@ -122,6 +129,7 @@ func ResumeScreen() {
 func Suspend() error {
 	var err error
 	if state.suspending.Swap(0) != 0 {
+		state.alpha.pause()
 		err = state.vx.Suspend()
 		if err == nil {
 			sigcont := make(chan os.Signal, 1)
@@ -132,6 +140,7 @@ func Suspend() error {
 			}
 			signal.Reset(syscall.SIGCONT)
 			err = state.vx.Resume()
+			state.alpha.resume()
 			state.content.Draw(state.ctx)
 			state.vx.Render()
 		}
@@ -140,6 +149,7 @@ func Suspend() error {
 }
 
 func Close() {
+	state.alpha.close()
 	state.vx.Close()
 }
 
@@ -160,11 +170,12 @@ func PushClipboard(text string) {
 func Render() {
 	if state.dirty.Swap(0) != 0 {
 		state.vx.Window().Clear()
+		state.seeThrough = state.alpha.background()
 		// Paint the theme's background everywhere, so no gap between
 		// widgets shows the terminal's own.
 		state.vx.Window().Fill(vaxis.Cell{
 			Grapheme: " ", Width: 1,
-			Style: config.Ui().GetStyle(config.STYLE_DEFAULT),
+			Style: seeThrough(config.Ui().GetStyle(config.STYLE_DEFAULT)),
 		})
 		// reset popover for the next Draw
 		state.popover = nil

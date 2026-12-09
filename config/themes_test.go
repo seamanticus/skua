@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-ini/ini"
 	"github.com/seamanticus/skua"
 )
 
@@ -111,5 +112,32 @@ func TestSaveThemeThroughSymlink(t *testing.T) {
 	}
 	if fi, err := os.Stat(real); err != nil || fi.Mode().Perm() != 0o600 {
 		t.Errorf("mode not kept: %v", err)
+	}
+}
+
+// evidence: witnesses
+func TestParseThemeBackgroundAlpha(t *testing.T) {
+	tests := []struct {
+		value string
+		want  float64
+		ok    bool
+	}{
+		{"1", 1, true},
+		{"0.85", 0.85, true},
+		{"0", 0, true},
+		{"-0.1", 0, false},
+		{"1.01", 0, false},
+		{"NaN", 0, false},
+		{"opaque", 0, false},
+	}
+	for _, tt := range tests {
+		f, err := ini.Load([]byte("theme-background-alpha=" + tt.value))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := (*UIConfig)(nil).ParseThemeBackgroundAlpha(nil, f.Section("").Key("theme-background-alpha"))
+		if (err == nil) != tt.ok || got != tt.want {
+			t.Errorf("%s: got %v, %v", tt.value, got, err)
+		}
 	}
 }

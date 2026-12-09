@@ -49,7 +49,7 @@ func (ctx *Context) SetCell(x, y int, ch rune, style vaxis.Style) {
 	}
 	ctx.window.SetCell(x, y, vaxis.Cell{
 		Grapheme: string(ch),
-		Style:    style,
+		Style:    seeThrough(style),
 	})
 }
 
@@ -84,6 +84,7 @@ func (ctx *Context) Printf(x, y int, style vaxis.Style,
 		case "\r":
 			x = old_x
 		default:
+			sr.Style = seeThrough(sr.Style)
 			ctx.window.SetCell(x, y, sr)
 			x += sr.Width
 			if x == old_x+width {
@@ -102,7 +103,7 @@ func (ctx *Context) Fill(x, y, width, height int, rune rune, style vaxis.Style) 
 	win.Fill(vaxis.Cell{
 		Grapheme: string(rune),
 		Width:    1,
-		Style:    style,
+		Style:    seeThrough(style),
 	})
 }
 

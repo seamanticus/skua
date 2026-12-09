@@ -81,6 +81,7 @@ type UIConfig struct {
 	DialogHeight                  int           `ini:"dialog-height" default:"50" parse:"ParseDialogDimensions"`
 	ThemeDirs                     []string      `ini:"theme-dirs" delim:":"`
 	ThemeName                     string        `ini:"theme" default:"tokyo-night"`
+	ThemeBackgroundAlpha          float64       `ini:"theme-background-alpha" default:"1" parse:"ParseThemeBackgroundAlpha"`
 	CenteredLayoutWidth           int           `ini:"centered-layout-width" default:"0"`
 	KeyHint                       bool          `ini:"keyhint" default:"false"`
 	KeyHintDelay                  time.Duration `ini:"keyhint-delay" default:"200ms"`
@@ -461,4 +462,15 @@ func (base *UIConfig) ForAccount(account string) *UIConfig {
 
 func (base *UIConfig) ForFolder(folder string) *UIConfig {
 	return base.contextual(uiContextFolder, folder)
+}
+
+func (*UIConfig) ParseThemeBackgroundAlpha(_ *ini.Section, key *ini.Key) (float64, error) {
+	v, err := key.Float64()
+	if err != nil {
+		return 0, err
+	}
+	if math.IsNaN(v) || v < 0 || v > 1 {
+		return 0, fmt.Errorf("%s: %v is not between 0 and 1", key.Name(), v)
+	}
+	return v, nil
 }

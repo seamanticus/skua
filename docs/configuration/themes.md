@@ -10,7 +10,7 @@ skua uses a simple configuration syntax to configure the theme for its ui.
 
 ## Built-in themes
 
-skua comes with 48 themes, compiled into the program. **:theme** lists and previews them, see [skua]({{< relref "/usage/skua" >}}). The default is _tokyo-night_. Each theme paints its own background, so skua looks the same whatever the terminal's colours.
+skua comes with 48 themes, compiled into the program. **:theme** lists and previews them, see [skua]({{< relref "/usage/skua" >}}). The default is _tokyo-night_. Each theme paints its own background, so skua looks the same whatever the terminal's colours. On a terminal with a translucent background, such as foot, **theme-background-alpha** in [skua.conf]({{< relref "/configuration/config" >}}) lets it show through.
 
 A file in one of the **theme-dirs** (see [skua.conf]({{< relref "/configuration/config" >}})) replaces the built-in theme of the same name. To change a theme, copy it from the _themes_ directory of the source tree to _~/.config/skua/themes_ under a new name, and edit it.
 
