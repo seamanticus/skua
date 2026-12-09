@@ -114,7 +114,7 @@ type Opts struct {
 	Accounts     []string `opt:"-a,--account" action:"ParseAccounts" metavar:"<name>"`
 	ConfSkua     string   `opt:"-C,--skua-conf" metavar:"<file>"`
 	ConfAccounts string   `opt:"-A,--accounts-conf" metavar:"<file>"`
-	ConfBinds    string   `opt:"-B,--binds-conf" metavar:"<file>"`
+	ConfBinds    string   `opt:"-B,--keybindings-conf" metavar:"<file>"`
 	NoIPC        bool     `opt:"-I,--no-ipc"`
 	Command      []string `opt:"..." required:"false" metavar:"mailto:<address> | mbox:<file> | :<command...>"`
 }
@@ -137,7 +137,7 @@ Options:
                      Path to configuration file to be used instead of the default.
   -A <file>, --accounts-conf <file>
                      Path to configuration file to be used instead of the default.
-  -B <file>, --binds-conf <file>
+  -B <file>, --keybindings-conf <file>
                      Path to configuration file to be used instead of the default.
   -I, --no-ipc       Run any commands in this skua instance, and don't create a
                      socket for other skua instances to communicate with this one.

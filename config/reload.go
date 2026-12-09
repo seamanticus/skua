@@ -16,7 +16,7 @@ type reloadStore struct {
 var rlst reloadStore
 
 func SetBindsFilename(fn string) {
-	log.Debugf("reloader: set binds file: %s", fn)
+	log.Debugf("reloader: set keybindings file: %s", fn)
 	rlst.binds = fn
 }
 
@@ -30,7 +30,7 @@ func ReloadBinds() (string, error) {
 	if !exists(f) {
 		return f, os.ErrNotExist
 	}
-	log.Debugf("reload binds file: %s", f)
+	log.Debugf("reload keybindings file: %s", f)
 	return f, parseBindsFromFile(filepath.Dir(f), f)
 }
 

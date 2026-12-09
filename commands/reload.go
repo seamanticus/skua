@@ -12,7 +12,7 @@ import (
 )
 
 type Reload struct {
-	Binds bool   `opt:"-B" desc:"Reload binds.conf."`
+	Binds bool   `opt:"-B" desc:"Reload keybindings.conf."`
 	Conf  bool   `opt:"-C" desc:"Reload skua.conf."`
 	Style string `opt:"-s" complete:"CompleteStyle" desc:"Reload the specified styleset."`
 }
@@ -78,7 +78,7 @@ func (r Reload) Execute(args []string) error {
 		if err != nil {
 			return err
 		}
-		app.PushSuccess("Binds reloaded: " + f)
+		app.PushSuccess("Key bindings reloaded: " + f)
 	}
 
 	if r.Conf {

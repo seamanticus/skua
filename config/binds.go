@@ -156,7 +156,7 @@ func parseBindsFromFile(root string, filename string) error {
 		}
 	}
 
-	log.Debugf("binds.conf: %#v", conf)
+	log.Debugf("keybindings.conf: %#v", conf)
 	bindsConfig.Store(conf)
 
 	return nil
@@ -164,10 +164,10 @@ func parseBindsFromFile(root string, filename string) error {
 
 func parseBinds(root string, filename string) error {
 	if filename == "" {
-		filename = path.Join(root, "binds.conf")
+		filename = path.Join(root, "keybindings.conf")
 		if _, err := os.Stat(filename); errors.Is(err, os.ErrNotExist) {
 			fmt.Printf("%s not found, installing the system default\n", filename)
-			if err := installTemplate(root, "binds.conf"); err != nil {
+			if err := installTemplate(root, "keybindings.conf"); err != nil {
 				return err
 			}
 		}
@@ -286,7 +286,7 @@ func LoadBinds(binds *ini.File, baseName string, baseGroup **KeyBindings) error 
 				}
 			}
 			if !valid {
-				log.Warnf("binds.conf: unexistent account: %s", acctName)
+				log.Warnf("keybindings.conf: unexistent account: %s", acctName)
 				continue
 			}
 			contextualBind.ContextType = bindsContextAccount
