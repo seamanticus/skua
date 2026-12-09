@@ -130,17 +130,29 @@ install-start:
 	@$(call heading,installing to $(DESTDIR)$(PREFIX))
 
 .PHONY: checkinstall
+# Checks every file install would write (executables must be executable); a missing
+# binary is reported in that list rather than stopping the check.
 checkinstall:
 	@$(call heading,checking $(DESTDIR)$(BINDIR)/skua)
-	@$(DESTDIR)$(BINDIR)/skua -v
-	@$(call heading,checking docs in $(DESTDIR)$(SHAREDIR))
-	@fail=0; for d in $(docs); do \
-		if [ -e $(call q,$(DESTDIR)$(SHAREDIR))/"$$d" ]; then \
-			printf ' [ v ] %s\n' $$d; \
+	@b=$(call q,$(DESTDIR)$(BINDIR)/skua); if [ -x "$$b" ]; then "$$b" -v; else echo ' [ x ] not installed'; fi
+	@$(call heading,checking files in $(DESTDIR)$(PREFIX))
+	@p=$(call q,$(DESTDIR)$(PREFIX)/); x=' $(executables) '; fail=0; \
+	for f in $(sort $(installed)); do \
+		case "$$x" in *" $$f "*) exe=1;; *) exe=;; esac; \
+		if [ ! -e "$$f" ]; then \
+			printf ' [ x ] %s (missing)\n' "$${f#"$$p"}"; fail=1; \
+		elif [ -n "$$exe" ] && [ ! -x "$$f" ]; then \
+			printf ' [ x ] %s (not executable)\n' "$${f#"$$p"}"; fail=1; \
 		else \
-			printf ' [ x ] %s\n' $$d; fail=1; \
+			printf ' [ v ] %s\n' "$${f#"$$p"}"; \
 		fi; \
-	done; echo; exit $$fail
+	done; \
+	if [ $$fail = 0 ]; then \
+		$(call heading,all $(words $(installed)) files installed); \
+	else \
+		$(call heading,incomplete: run make install$(install_args)); \
+	fi; \
+	exit $$fail
 
 .PHONY: uninstall
 # Removes only skua's own directories: bin/ and the shared XDG ones belong to everyone.
@@ -181,6 +193,7 @@ endif
 $1_install_dir = $$(DESTDIR)$$(LIBDIR)/filters
 dirs += $$($1_install_dir)
 installed += $$($1_install_dir)/$$(notdir $1)
+executables += $$($1_install_dir)/$$(notdir $1)
 
 $$($1_install_dir)/$$(notdir $1): $$($1_src) | install-start $$($1_install_dir)
 	@$$(CP) -af $$< $$@
@@ -198,6 +211,7 @@ endef
 define install_file
 dirs += $3
 installed += $3/$$(notdir $1)
+$(if $(filter 755,$2),executables += $3/$$(notdir $1))
 
 $3/$$(notdir $1): $1 | install-start $3
 	@$$(INSTALL) -m$2 $$< $$@

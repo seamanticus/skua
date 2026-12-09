@@ -93,7 +93,7 @@ When packaging, set `PREFIX` for both steps; with `DESTDIR` set, the default is 
 
 ---
 
-- `make checkinstall` verifies an installation.
+- `make checkinstall` verifies an installation: every installed file is present, and the programs and filters are executable.
 - `make uninstall` removes it, leaving `bin/` and other shared directories in place.
 
 Both take the same `PREFIX` as the install, and run as the same user.
