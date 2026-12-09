@@ -1,12 +1,12 @@
-AERC-IMAP(5)
+SKUA-IMAP(5)
 
 # NAME
 
-aerc-imap - IMAP configuration for *aerc*(1)
+skua-imap - IMAP configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc implements the IMAP protocol as specified by RFC 3501, with the following
+skua implements the IMAP protocol as specified by RFC 3501, with the following
 IMAP extensions:
 
 - IDLE (RFC 2177)
@@ -20,7 +20,7 @@ IMAP extensions:
 Basic IMAP configuration may be done interactively with the *:new-account*
 command.
 
-In _accounts.conf_ (see *aerc-accounts*(5)), the following IMAP-specific options
+In _accounts.conf_ (see *skua-accounts*(5)), the following IMAP-specific options
 are available:
 
 *source* = _<scheme>_://_<username>_[_:<password>_]_@<hostname>_[_:<port>_]_?_[_<oauth2_params>_]
@@ -56,8 +56,8 @@ are available:
 
 		If _token_endpoint_ is provided, a refresh token is exchanged for an
 		access token. The refresh token is obtained with *:oauth2-login* (see
-		*aerc*(1)) and stored encrypted with *oauth2-encrypt-cmd* (see
-		*aerc-accounts*(5)). When no token was stored, the configured password
+		*skua*(1)) and stored encrypted with *oauth2-encrypt-cmd* (see
+		*skua-accounts*(5)). When no token was stored, the configured password
 		is used as the refresh token. Access tokens are only kept in memory.
 		When the provider rejects the refresh token, *:oauth2-login* must be
 		run again.
@@ -120,7 +120,7 @@ are available:
 		Google Workspace administrators can block third-party clients; the
 		login then fails with _admin_policy_enforced_. Google invalidates the
 		refresh token after six months without use or a password change; run
-		*:oauth2-login* again when aerc asks for it.
+		*:oauth2-login* again when skua asks for it.
 
 	_imaps+xoauth2_
 		IMAP with TLS/SSL using XOAUTH2 Authentication. Parameters are
@@ -189,7 +189,7 @@ are available:
 
 *cache-headers* = _true_|_false_
 	If set to _true_, headers will be cached. The cached headers will be stored
-	in _$XDG_CACHE_HOME/aerc_, which defaults to _~/.cache/aerc_.
+	in _$XDG_CACHE_HOME/skua_, which defaults to _~/.cache/skua_.
 
 	Default: _false_
 
@@ -226,15 +226,15 @@ are available:
 
 *debug-log-path* = _<path>_
 	Specifies the path where to store low-level IMAP debug logs (this can
-	be useful to debug interactions between aerc and IMAP servers). If this
-	path is writable, aerc will create and log to one file per account,
+	be useful to debug interactions between skua and IMAP servers). If this
+	path is writable, skua will create and log to one file per account,
 	called `imap_debug_ACCOUNTNAME.log`.
 
 	By default, low-level IMAP debug logs are not generated.
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5)
+*skua*(1) *skua-accounts*(5)
 
 # AUTHORS
 

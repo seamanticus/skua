@@ -1,39 +1,39 @@
-AERC-CONFIG(5)
+SKUA-CONFIG(5)
 
 # NAME
 
-aerc-config - configuration file format for *aerc*(1)
+skua-config - configuration file format for *skua*(1)
 
 # SYNOPSIS
 
-There are three aerc config files: _aerc.conf_, _binds.conf_, and
+There are three skua config files: _skua.conf_, _binds.conf_, and
 _accounts.conf_. The last one must be kept secret, as it may include your
 account credentials. We look for these files in your XDG config home plus
-_aerc_, which defaults to _~/.config/aerc_. Alternate files can be specified via
-command line arguments, see *aerc*(1).
+_skua_, which defaults to _~/.config/skua_. Alternate files can be specified via
+command line arguments, see *skua*(1).
 
 Examples of these config files are typically included with your installation of
-aerc and are usually installed in _/usr/share/aerc_.
+skua and are usually installed in _/usr/share/skua_.
 
 Each file uses the ini format, and consists of sections with keys and values.
 A line beginning with _#_ is considered a comment and ignored, as are empty
 lines. New sections begin with _[section-name]_ on a single line, and keys and
 values are separated with _=_.
 
-This manual page focuses on _aerc.conf_. _binds.conf_ is detailed in
-*aerc-binds*(5) and _accounts.conf_ in *aerc-accounts*(5).
+This manual page focuses on _skua.conf_. _binds.conf_ is detailed in
+*skua-binds*(5) and _accounts.conf_ in *skua-accounts*(5).
 
-_aerc.conf_ is used for configuring the general appearance and behavior of aerc.
+_skua.conf_ is used for configuring the general appearance and behavior of skua.
 
 # GENERAL OPTIONS
 
-These options are configured in the *[general]* section of _aerc.conf_.
+These options are configured in the *[general]* section of _skua.conf_.
 
 *default-save-path* = _<path>_
 	Used as a default path for save operations if no other path is specified.
 
 *pgp-provider* = _auto_|_gpg_|_internal_
-	If set to _gpg_, aerc will use system gpg binary and keystore for all
+	If set to _gpg_, skua will use system gpg binary and keystore for all
 	crypto operations. If set to _internal_, the internal openpgp keyring
 	will be used. If set to _auto_, the system gpg will be preferred unless
 	the internal keyring already exists, in which case the latter will be
@@ -43,12 +43,12 @@ These options are configured in the *[general]* section of _aerc.conf_.
 
 *use-terminal-pinentry* = _true_|_false_
 	For terminal-based pinentry programs (such as _pinentry-tty_,
-	_pinentry-curses_ or _pinentry-vaxis_) to work properly with *aerc*(1),
+	_pinentry-curses_ or _pinentry-vaxis_) to work properly with *skua*(1),
 	set this to _true_.
 
-	In some setups *aerc*(1) will not be able to determine the correct tty.
+	In some setups *skua*(1) will not be able to determine the correct tty.
 	In those cases, you have to manually set _GPG_TTY_ to the output of *tty*(1)
-	before running *aerc*(1) as recommended by GnuPG for invoking a GPG-agent. Add
+	before running *skua*(1) as recommended by GnuPG for invoking a GPG-agent. Add
 	the following to your shell initialization scripts:
 
 		```
@@ -68,35 +68,35 @@ These options are configured in the *[general]* section of _aerc.conf_.
 
 *log-file* = _<path>_
 	Output log messages to specified file. A path starting with _~/_ is
-	expanded to the user home dir. When redirecting aerc's output to a file
+	expanded to the user home dir. When redirecting skua's output to a file
 	using _>_ shell redirection, this setting is ignored and log messages
 	are printed to stdout.
 
 *log-level* = _trace_|_debug_|_info_|_warn_|_error_
 	Only log messages above the specified level to *log-file*. Supported
 	levels are: _trace_, _debug_, _info_, _warn_ and _error_. When
-	redirecting aerc's output to a file using _>_ shell redirection, this
+	redirecting skua's output to a file using _>_ shell redirection, this
 	setting is ignored and the log level is forced to _trace_.
 
 	Default: _info_
 
 *disable-ipc* = _true_|_false_
 	Disable IPC entirely. Don't run commands (including _mailto:..._ and
-	_mbox..._) in an existing aerc instance and don't start an IPC server to
-	allow subsequent aerc instances to run commands in the current one.
+	_mbox..._) in an existing skua instance and don't start an IPC server to
+	allow subsequent skua instances to run commands in the current one.
 
 	Default: _false_
 
 *disable-ipc-mailto* = _true_ | _false_
-	Don't run _mailto:..._ commands over IPC; start a new aerc instance with the
-	composer instead. Only when no aerc is running: only one instance runs at
-	a time (see *aerc*(1)).
+	Don't run _mailto:..._ commands over IPC; start a new skua instance with the
+	composer instead. Only when no skua is running: only one instance runs at
+	a time (see *skua*(1)).
 
 	Default: _false_
 
 *disable-ipc-mbox* = _true_ | _false_
-	Don't run _mbox:..._ commands over IPC; start a new aerc instance with the
-	mbox file instead. Only when no aerc is running.
+	Don't run _mbox:..._ commands over IPC; start a new skua instance with the
+	mbox file instead. Only when no skua is running.
 
 	Default: _false_
 
@@ -118,7 +118,7 @@ These options are configured in the *[general]* section of _aerc.conf_.
 
 *enable-quake-mode* = _true_|_false_
 	Enable Quake mode which consists of a persistent drop-down terminal
-	session that appears at the top of *aerc* and can be toggled on or off.
+	session that appears at the top of *skua* and can be toggled on or off.
 
 	Toggling is done with the F1 key. Do not use this key in your key
 	bindings in Quake mode.
@@ -137,14 +137,14 @@ These options are configured in the *[general]* section of _aerc.conf_.
 		*default-menu-cmd* = _fzf_
 
 *temporary-directory* = _<path>_
-	Directory where aerc saves temporary files. If it does not exist, the
+	Directory where skua saves temporary files. If it does not exist, the
 	directory will be created along with its parents with permissions _700_.
 	If this is empty (which is the default), the platform-specific default
 	directory for temporary files is used.
 
 # UI OPTIONS
 
-These options are configured in the *[ui]* section of _aerc.conf_.
+These options are configured in the *[ui]* section of _skua.conf_.
 
 *index-columns* = _<column1,column2,column3...>_
 	Describes the format for each row in a mailbox view. This is a comma
@@ -182,7 +182,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 	column-date = {{.DateAutoFormat .Date.Local}}
 	```
 
-	See *aerc-templates*(7) for all available symbols and functions.
+	See *skua-templates*(7) for all available symbols and functions.
 
 *timestamp-format* = _<timeformat>_
 	See time.Time#Format at https://godoc.org/time#Time.Format
@@ -240,7 +240,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 	_<size>_ is a positive integer representing the size (in terminal cells)
 	of the message list window.
 
-	See *:split* in *aerc*(1) for more details.
+	See *:split* in *skua*(1) for more details.
 
 *empty-message* = _<string>_
 	Message to display when viewing an empty folder.
@@ -268,7 +268,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 	Default: _true_
 
 *tab-title-account* = _<go_template>_
-	The template to use for account tab titles. See *aerc-templates*(7) for
+	The template to use for account tab titles. See *skua-templates*(7) for
 	available field names. To conditionally show the unread count next to
 	the account name, set to:
 
@@ -277,20 +277,20 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 	Default: _{{.Account}}_
 
 *tab-title-composer* = _<go_template>_
-	The template to use for composer tab titles. See *aerc-templates*(7) for
+	The template to use for composer tab titles. See *skua-templates*(7) for
 	available field names.
 
 	Default: _{{if .To}}to:{{index (.To | shortmboxes) 0}} {{end}}{{.SubjectBase}}_
 
 *tab-title-terminal* = _<go_template>_
-	The template to use for terminal tab titles. See *aerc-templates*(7) for
+	The template to use for terminal tab titles. See *skua-templates*(7) for
 	available field names. This setting is only valid in the global *[ui]*
 	section.
 
 	Default: _{{.Title}}_
 
 *tab-title-viewer* = _<go_template>_
-	The template to use for viewer tab titles. See *aerc-templates*(7) for
+	The template to use for viewer tab titles. See *skua-templates*(7) for
 	available field names.
 
 	Default: _{{.Subject}}_
@@ -322,7 +322,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 
 *sort* = _<criteria>_
 	List of space-separated criteria to sort the messages by, see *:sort*
-	command in *aerc*(1) for reference. Prefixing a criterion with _-r_
+	command in *skua*(1) for reference. Prefixing a criterion with _-r_
 	reverses that criterion.
 
 	Example:
@@ -330,13 +330,13 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 
 *dirlist-left* = _<go template>_
 	Template for the left side of the directory list.
-	See *aerc-templates*(7) for all available fields and functions.
+	See *skua-templates*(7) for all available fields and functions.
 
 	Default: _{{.Folder}}_
 
 *dirlist-right* = _<go template>_
 	Template for the right side of the directory list.
-	See *aerc-templates*(7) for all available fields and functions.
+	See *skua-templates*(7) for all available fields and functions.
 
 	Default: _{{if .Unread}}{{humanReadable .Unread}}{{end}}_
 
@@ -397,7 +397,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 
 	Setting this to _manual_ disables automatic completion, leaving only the
 	manually triggered completion with the *$complete* key (see
-	*aerc-binds*(5) for more details).
+	*skua-binds*(5) for more details).
 
 	Default: _1_
 
@@ -439,10 +439,10 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 	be found, the following paths will be used as a fallback in that order:
 
 	```
-	${XDG_CONFIG_HOME:-~/.config}/aerc/stylesets
-	${XDG_DATA_HOME:-~/.local/share}/aerc/stylesets
-	/usr/local/share/aerc/stylesets
-	/usr/share/aerc/stylesets
+	${XDG_CONFIG_HOME:-~/.config}/skua/stylesets
+	${XDG_DATA_HOME:-~/.local/share}/skua/stylesets
+	/usr/local/share/skua/stylesets
+	/usr/share/skua/stylesets
 	```
 
 *styleset-name* = _<string>_
@@ -457,7 +457,7 @@ These options are configured in the *[ui]* section of _aerc.conf_.
 
 	Default: _default_
 
-	Have a look at *aerc-stylesets*(7) as to how a styleset looks like.
+	Have a look at *skua-stylesets*(7) as to how a styleset looks like.
 
 *icon-unencrypted* = _<string>_
 	The icon to display for unencrypted mails. The status indicator is only
@@ -727,9 +727,9 @@ following configurable prefix parts:
 Default settings (mutt-style):
 
 	```
-	[PATCH aerc v5] ui: allow thread arrow customisation
-	├─>[aerc/patches] build success
-	├─>Re: [PATCH aerc v5] ui: allow thread arrow customisation
+	[PATCH skua v5] ui: allow thread arrow customisation
+	├─>[skua/patches] build success
+	├─>Re: [PATCH skua v5] ui: allow thread arrow customisation
 	├─+
 	└─>
 	  ├─>
@@ -742,9 +742,9 @@ Default settings (mutt-style):
 More compact, rounded threads that are also fold-aware:
 
 	```
-	┌[PATCH aerc v5] ui: allow thread arrow customisation
-	├─[aerc/patches] build success
-	├─Re: [PATCH aerc v5] ui: allow thread arrow customisation
+	┌[PATCH skua v5] ui: allow thread arrow customisation
+	├─[skua/patches] build success
+	├─Re: [PATCH skua v5] ui: allow thread arrow customisation
 	├+
 	╰┬
 	 ├┬
@@ -812,7 +812,7 @@ index-columns=...
 
 # STATUSLINE
 
-These options are configured in the *[statusline]* section of _aerc.conf_.
+These options are configured in the *[statusline]* section of _skua.conf_.
 
 *status-columns* = _<column1,column2,column3...>_
 	Describes the format for the statusline. This is a comma separated list
@@ -845,7 +845,7 @@ These options are configured in the *[statusline]* section of _aerc.conf_.
 	column-right = {{.TrayInfo}} | {{cwd}}
 	```
 
-	See *aerc-templates*(7) for all available symbols and functions.
+	See *skua-templates*(7) for all available symbols and functions.
 
 *separator* = _"<string>"_
 	Specifies the separator between grouped statusline elements (e.g. for
@@ -861,7 +861,7 @@ These options are configured in the *[statusline]* section of _aerc.conf_.
 
 # VIEWER
 
-These options are configured in the *[viewer]* section of _aerc.conf_.
+These options are configured in the *[viewer]* section of _skua.conf_.
 
 *pager* = _<command>_
 	Specifies the pager to use when displaying emails. Note that some filters
@@ -870,19 +870,19 @@ These options are configured in the *[viewer]* section of _aerc.conf_.
 
 	The following variables are defined in the pager command environment:
 
-	*AERC_MIME_TYPE*
+	*SKUA_MIME_TYPE*
 		the part MIME type/subtype
-	*AERC_FORMAT*
+	*SKUA_FORMAT*
 		the part content type format= parameter (e.g. format=flowed)
-	*AERC_FILENAME*
+	*SKUA_FILENAME*
 		the attachment filename (if any)
-	*AERC_SUBJECT*
+	*SKUA_SUBJECT*
 		the message Subject header value
-	*AERC_FROM*
+	*SKUA_FROM*
 		the message From header value
-	*AERC_STYLESET*
-		the path to the styleset used by aerc
-	*AERC_OSC8_URLS*
+	*SKUA_STYLESET*
+		the path to the styleset used by skua
+	*SKUA_OSC8_URLS*
 		set to _1_ when OSC 8 is enabled (see *enable-osc8*)
 
 	Default: _less -Rc_
@@ -936,12 +936,12 @@ These options are configured in the *[viewer]* section of _aerc.conf_.
 
 *html-inline-images* = _true_|_false_
 	Enable inlining of images referenced by _<img>_ tags with _cid:_ URLs
-	in HTML emails. When enabled, aerc will fetch image parts referenced by
+	in HTML emails. When enabled, skua will fetch image parts referenced by
 	their Content-ID and replace _cid:_ URLs with base64-encoded _data:_
 	URLs. This allows HTML emails with embedded images to be properly viewed
 	in browsers.
 
-	The feature works with all aerc commands that fetch message parts
+	The feature works with all skua commands that fetch message parts
 	(*:save*, *:open*, *:pipe*, and viewing).
 
 	For w3m, images will be displayed when using the *-sixel* option,
@@ -994,7 +994,7 @@ parse-http-links=false
 
 # COMPOSE
 
-These options are configured in the *[compose]* section of _aerc.conf_.
+These options are configured in the *[compose]* section of _skua.conf_.
 
 *editor* = _<command>_
 	Specifies the command to run the editor with. It will be shown in an
@@ -1003,9 +1003,9 @@ These options are configured in the *[compose]* section of _aerc.conf_.
 
 	The following variables are defined in the editor's environment:
 
-	*AERC_ACCOUNT*
+	*SKUA_ACCOUNT*
 		the name of the current account
-	*AERC_ADDRESS_BOOK_CMD*
+	*SKUA_ADDRESS_BOOK_CMD*
 		the _address-book-cmd_ specified for the current account in
 		_accounts.conf_
 
@@ -1060,10 +1060,10 @@ These options are configured in the *[compose]* section of _aerc.conf_.
 	Specifies the command to be used to select attachments. Any occurrence of
 	_%s_ in the *file-picker-cmd* will be replaced with the argument _<arg>_
 	to *:attach -m* _<arg>_. Any occurrence of _%f_ will be replaced by the
-	location of a temporary file, from which aerc will read the selected files.
+	location of a temporary file, from which skua will read the selected files.
 
 	If _%f_ is not present, the command must output the selected files to
-	standard output, one file per line. If it is present, then aerc does not
+	standard output, one file per line. If it is present, then skua does not
 	capture the standard output and instead reads the files from the temporary
 	file which should have the same format.
 
@@ -1086,7 +1086,7 @@ These options are configured in the *[compose]* section of _aerc.conf_.
 *no-attachment-warning* = _<regexp>_
 	Specifies a regular expression against which an email's body should be
 	tested before sending an email with no attachment. If the regexp
-	matches, aerc will warn you before sending the message. Leave empty to
+	matches, skua will warn you before sending the message. Leave empty to
 	disable this feature.
 
 	Uses Go's regexp syntax, documented at https://golang.org/s/re2syntax.
@@ -1096,7 +1096,7 @@ These options are configured in the *[compose]* section of _aerc.conf_.
 		*no-attachment-warning* = _^[^>]\*attach(ed|ment)_
 
 *format-flowed* = _true_|_false_
-	When set, aerc will generate _format=flowed_ bodies with a content type
+	When set, skua will generate _format=flowed_ bodies with a content type
 	of _"text/plain; format=flowed"_ as described in RFC3676. This format is
 	easier to handle for some mailing software, and generally just looks
 	like ordinary text. To actually make use of this format's features,
@@ -1105,7 +1105,7 @@ These options are configured in the *[compose]* section of _aerc.conf_.
 	Default: _false_
 
 *lf-editor* = _true_|_false_
-	By default, aerc will use RFC2822 standard _\\r\\n_ (CRLF) line breaks
+	By default, skua will use RFC2822 standard _\\r\\n_ (CRLF) line breaks
 	when composing messages. Use this option for text editors that only
 	support non-standard _\\n_ (LF) line breaks.
 
@@ -1123,7 +1123,7 @@ reserved and cannot be generated. You still need to write your emails by hand in
 your favorite text editor.
 
 Converters are configured in the *[multipart-converters]* section of
-_aerc.conf_.
+_skua.conf_.
 
 Example:
 
@@ -1140,14 +1140,14 @@ avoid using it at all.
 # FILTERS
 
 Filters are a flexible and powerful way of handling viewing parts of an opened
-message. When viewing messages aerc will show the list of available message
+message. When viewing messages skua will show the list of available message
 parts and their MIME type at the bottom, but unless a filter is defined for
 a specific MIME type, it will only show a menu with a few options (allowing you
 to open the part in an external program, save it to disk or pipe it to a shell
 command). Configuring a filter will allow viewing the output of the filter in
-the configured *pager* in aerc's built-in terminal.
+the configured *pager* in skua's built-in terminal.
 
-Filters are configured in the *[filters]* section of *aerc.conf*. The first
+Filters are configured in the *[filters]* section of *skua.conf*. The first
 filter which matches the part's MIME type will be used, so order them from most
 to least specific. You can also match on non-MIME types, by prefixing with the
 header to match against (non-case-sensitive) and a comma, e.g. _subject,text_
@@ -1155,7 +1155,7 @@ will match a subject which contains _text_. Use _header,~regex_ to match
 against a _regex_. Using _.filename_ instead of a header will match against the
 filename of an attachment.
 
-Note that aerc will pipe the content into the configured filter program, so
+Note that skua will pipe the content into the configured filter program, so
 filters need to be able to read from standard input. Many programs support
 reading from stdin by putting _-_ instead of a path to a file. You can also
 chain together multiple filters by piping with _|_.
@@ -1167,21 +1167,21 @@ terminal of the part viewer. The filter command standard input, output and error
 will be set to the terminal TTY. The filter is expected to implement its own
 paging.
 
-aerc ships with some default filters installed in the libexec directory (usually
-_/usr/libexec/aerc/filters_). Note that these may have additional dependencies
-that aerc does not have alone.
+skua ships with some default filters installed in the libexec directory (usually
+_/usr/libexec/skua/filters_). Note that these may have additional dependencies
+that skua does not have alone.
 
 The filter commands are invoked with _sh -c command_. The following folders are
 prepended to the system *$PATH* to allow referencing filters from their name only.
 
 ```
-${XDG_CONFIG_HOME:-~/.config}/aerc/filters
-~/.local/libexec/aerc/filters
-${XDG_DATA_HOME:-~/.local/share}/aerc/filters
-$PREFIX/libexec/aerc/filters
-$PREFIX/share/aerc/filters
-/usr/libexec/aerc/filters
-/usr/share/aerc/filters
+${XDG_CONFIG_HOME:-~/.config}/skua/filters
+~/.local/libexec/skua/filters
+${XDG_DATA_HOME:-~/.local/share}/skua/filters
+$PREFIX/libexec/skua/filters
+$PREFIX/share/skua/filters
+/usr/libexec/skua/filters
+/usr/share/skua/filters
 ```
 
 If you want to run a program in your default *$PATH* which has the same
@@ -1189,19 +1189,19 @@ name as a builtin filter (e.g. _/usr/bin/colorize_), use its absolute path.
 
 The following variables are defined in the filter command environment:
 
-*AERC_MIME_TYPE*
+*SKUA_MIME_TYPE*
 	the part MIME type/subtype
-*AERC_FORMAT*
+*SKUA_FORMAT*
 	the part content type format= parameter (e.g. format=flowed)
-*AERC_FILENAME*
+*SKUA_FILENAME*
 	the attachment filename (if any)
-*AERC_SUBJECT*
+*SKUA_SUBJECT*
 	the message Subject header value
-*AERC_FROM*
+*SKUA_FROM*
 	the message From header value
-*AERC_STYLESET*
-	the path to the styleset used by aerc
-*AERC_OSC8_URLS*
+*SKUA_STYLESET*
+	the path to the styleset used by skua
+*SKUA_OSC8_URLS*
 	set to _1_ when OSC 8 is enabled (see *enable-osc8*)
 
 Note that said email body is converted into UTF-8 before being passed to
@@ -1221,7 +1221,7 @@ _text/plain_
 	```
 
 	The built-in _colorize_ filter can be configured in the *[viewer]*
-	section of styleset files. See *aerc-stylesets*(7).
+	section of styleset files. See *skua-stylesets*(7).
 
 	Wrap long lines at 100 characters, while not messing up nested quotes.
 	Handles format=flowed emails properly:
@@ -1287,7 +1287,7 @@ _text/\*_
 	use *bat*(1) to color these:
 
 	```
-	text/\*=bat -fP --file-name="$AERC_FILENAME" --style=plain
+	text/\*=bat -fP --file-name="$SKUA_FILENAME" --style=plain
 	```
 
 _.headers_
@@ -1316,7 +1316,7 @@ _message/rfc822_
 	https://github.com/ferdinandyb/caeml
 
 _application/mbox_
-	Emails as attachments in the mbox format. For example aerc can also
+	Emails as attachments in the mbox format. For example skua can also
 	create an mbox from messages with the *:pipe* command. Requires
 	*catbox*(1) and *caeml*(1) to be on *PATH*:
 
@@ -1341,7 +1341,7 @@ _image/\*_
 	This is a tricky topic. It's possible to display images in a terminal,
 	but for high resolution images the terminal you are using either needs
 	to support sixels or the kitty terminal graphics protocol. The built-in
-	terminal emulator of aerc (via the TUI library Vaxis) supports both.
+	terminal emulator of skua (via the TUI library Vaxis) supports both.
 	Furthermore if you don't set any filter for images, Vaxis will figure
 	out what your terminal emulator supports and either use sixels, kitty
 	graphics, or fall back to a pixelated half-block. You can turn this
@@ -1369,7 +1369,7 @@ examples and possible customizations of the built-in filters.
 Openers allow you to specify the command to use for the *:open* and *:open-link*
 actions on a per-MIME-type basis. The *:open-link* URL scheme is used to
 determine the MIME type as follows: _x-scheme-handler/<scheme>_. They are
-configured in the *[openers]* section of _aerc.conf_.
+configured in the *[openers]* section of _skua.conf_.
 
 _{}_ is expanded as the temporary filename or URL to be opened with proper shell
 quoting. If it is not encountered in the command, the filename/URL will be
@@ -1399,29 +1399,29 @@ variables. The following folders are prepended to the system *$PATH* to allow
 referencing filters from their name only.
 
 ```
-${XDG_CONFIG_HOME:-~/.config}/aerc/hooks
-~/.local/libexec/aerc/hooks
-${XDG_DATA_HOME:-~/.local/share}/aerc/hooks
-$PREFIX/libexec/aerc/hooks
-$PREFIX/share/aerc/hooks
-/usr/libexec/aerc/hooks
-/usr/share/aerc/hooks
+${XDG_CONFIG_HOME:-~/.config}/skua/hooks
+~/.local/libexec/skua/hooks
+${XDG_DATA_HOME:-~/.local/share}/skua/hooks
+$PREFIX/libexec/skua/hooks
+$PREFIX/share/skua/hooks
+/usr/libexec/skua/hooks
+/usr/share/skua/hooks
 ```
 
-They are configured in the *[hooks]* section of aerc.conf.
+They are configured in the *[hooks]* section of skua.conf.
 
-*aerc-startup* = _<command>_
-	Executed when aerc is started. The hook is executed as soon as the UI is
+*skua-startup* = _<command>_
+	Executed when skua is started. The hook is executed as soon as the UI is
 	initialized and does not wait for all accounts to be fully loaded.
 
 	Variables:
 
-	- *AERC_VERSION*
-	- *AERC_BINARY*
+	- *SKUA_VERSION*
+	- *SKUA_BINARY*
 
 	Example:
 
-		*aerc-startup* = _aerc :terminal calcurse && aerc :next-tab_
+		*skua-startup* = _skua :terminal calcurse && skua :next-tab_
 
 *mail-received* = _<command>_
 	Executed when new mail is received in the selected folder. This will
@@ -1429,18 +1429,18 @@ They are configured in the *[hooks]* section of aerc.conf.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_ACCOUNT_BACKEND*
-	- *AERC_FOLDER*
-	- *AERC_FOLDER_ROLE*
-	- *AERC_FROM_NAME*
-	- *AERC_FROM_ADDRESS*
-	- *AERC_SUBJECT*
-	- *AERC_MESSAGE_ID*
+	- *SKUA_ACCOUNT*
+	- *SKUA_ACCOUNT_BACKEND*
+	- *SKUA_FOLDER*
+	- *SKUA_FOLDER_ROLE*
+	- *SKUA_FROM_NAME*
+	- *SKUA_FROM_ADDRESS*
+	- *SKUA_SUBJECT*
+	- *SKUA_MESSAGE_ID*
 
 	Example:
 
-		*mail-received* = _notify-send "[$AERC_ACCOUNT/$AERC_FOLDER] New mail from $AERC_FROM_NAME" "$AERC_SUBJECT"_
+		*mail-received* = _notify-send "[$SKUA_ACCOUNT/$SKUA_FOLDER] New mail from $SKUA_FROM_NAME" "$SKUA_SUBJECT"_
 
 *mail-deleted* = _<command>_
 	Executed when a message is deleted from a folder. Note that this hook is
@@ -1448,31 +1448,31 @@ They are configured in the *[hooks]* section of aerc.conf.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_ACCOUNT_BACKEND*
-	- *AERC_FOLDER*
-	- *AERC_FOLDER_ROLE*
+	- *SKUA_ACCOUNT*
+	- *SKUA_ACCOUNT_BACKEND*
+	- *SKUA_FOLDER*
+	- *SKUA_FOLDER_ROLE*
 
 	Example:
 
-		*mail-deleted* = _mbsync "$AERC_ACCOUNT:$AERC_FOLDER"_
+		*mail-deleted* = _mbsync "$SKUA_ACCOUNT:$SKUA_FOLDER"_
 
 *mail-added* = _<command>_
 	Executed when a message is added to a folder. Note that this hook is not
 	triggered when a new message is received (use *mail-received* for that) but
-	rather is only triggered when aerc itself adds a message to a folder, e.g.
+	rather is only triggered when skua itself adds a message to a folder, e.g.
 	when moving or copying a message.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_ACCOUNT_BACKEND*
-	- *AERC_FOLDER*
-	- *AERC_FOLDER_ROLE*
+	- *SKUA_ACCOUNT*
+	- *SKUA_ACCOUNT_BACKEND*
+	- *SKUA_FOLDER*
+	- *SKUA_FOLDER_ROLE*
 
 	Example:
 
-		*mail-added* = _mbsync "$AERC_ACCOUNT:$AERC_FOLDER"_
+		*mail-added* = _mbsync "$SKUA_ACCOUNT:$SKUA_FOLDER"_
 
 *mail-sent* = _<command>_
 	Executed when a message is sent. This does not necessarily signify
@@ -1480,26 +1480,26 @@ They are configured in the *[hooks]* section of aerc.conf.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_ACCOUNT_BACKEND*
-	- *AERC_FROM_NAME*
-	- *AERC_FROM_ADDRESS*
-	- *AERC_SUBJECT*
-	- *AERC_TO*
-	- *AERC_CC*
+	- *SKUA_ACCOUNT*
+	- *SKUA_ACCOUNT_BACKEND*
+	- *SKUA_FROM_NAME*
+	- *SKUA_FROM_ADDRESS*
+	- *SKUA_SUBJECT*
+	- *SKUA_TO*
+	- *SKUA_CC*
 
 	Example:
 
-		*mail-sent* = _`if [ "$AERC_ACCOUNT" = "gmail" ]; then mbsync
+		*mail-sent* = _`if [ "$SKUA_ACCOUNT" = "gmail" ]; then mbsync
 		gmail; fi`_
 
-*aerc-shutdown* = _<command>_
-	Executed when aerc shuts down. Aerc will wait for the command to finish
+*skua-shutdown* = _<command>_
+	Executed when skua shuts down. Skua will wait for the command to finish
 	before exiting.
 
 	Variables:
 
-	- *AERC_LIFETIME*
+	- *SKUA_LIFETIME*
 
 *tag-modified* = _<command>_
 	Executed when labels are modified with *:modify-labels*. The list of
@@ -1507,37 +1507,37 @@ They are configured in the *[hooks]* section of aerc.conf.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_TAG_ADDED*
-	- *AERC_TAG_REMOVED*
-	- *AERC_TAG_TOGGLED*
+	- *SKUA_ACCOUNT*
+	- *SKUA_TAG_ADDED*
+	- *SKUA_TAG_REMOVED*
+	- *SKUA_TAG_TOGGLED*
 
 *flag-changed* = _<command>_
 	Executed when flags are changed on a message.
 
 	Variables:
 
-	- *AERC_ACCOUNT*
-	- *AERC_ACCOUNT_BACKEND*
-	- *AERC_FOLDER*
-	- *AERC_FOLDER_ROLE*
-	- *AERC_FLAG*
+	- *SKUA_ACCOUNT*
+	- *SKUA_ACCOUNT_BACKEND*
+	- *SKUA_FOLDER*
+	- *SKUA_FOLDER_ROLE*
+	- *SKUA_FLAG*
 
 	Example:
 
-		*flag-changed* = _mbsync "$AERC_ACCOUNT:$AERC_FOLDER"_
+		*flag-changed* = _mbsync "$SKUA_ACCOUNT:$SKUA_FOLDER"_
 
 # TEMPLATES
 
 Template files are used to populate the body of an email. The *:compose*,
 *:reply* and *:forward* commands can be called with the *-T* flag with the name
 of the template name. The available symbols and functions are described in
-*aerc-templates*(7).
+*skua-templates*(7).
 
-aerc ships with some default templates installed in the share directory (usually
-_/usr/share/aerc/templates_).
+skua ships with some default templates installed in the share directory (usually
+_/usr/share/skua/templates_).
 
-These options are configured in the *[templates]* section of _aerc.conf_.
+These options are configured in the *[templates]* section of _skua.conf_.
 
 *template-dirs* = _<path1:path2:path3...>_
 	The directory where the templates are stored. The config takes
@@ -1545,10 +1545,10 @@ These options are configured in the *[templates]* section of _aerc.conf_.
 	be found, the following paths will be used as a fallback in that order:
 
 	```
-	${XDG_CONFIG_HOME:-~/.config}/aerc/templates
-	${XDG_DATA_HOME:-~/.local/share}/aerc/templates
-	/usr/local/share/aerc/templates
-	/usr/share/aerc/templates
+	${XDG_CONFIG_HOME:-~/.config}/skua/templates
+	${XDG_DATA_HOME:-~/.local/share}/skua/templates
+	/usr/local/share/skua/templates
+	/usr/share/skua/templates
 	```
 
 *new-message* = _<template_name>_
@@ -1568,9 +1568,9 @@ These options are configured in the *[templates]* section of _aerc.conf_.
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5) *aerc-binds*(5) *aerc-imap*(5) *aerc-jmap*(5)
-*aerc-maildir*(5) *aerc-mbox*(5) *aerc-templates*(7)
-*aerc-sendmail*(5) *aerc-smtp*(5) *aerc-stylesets*(7) *carddav-query*(1)
+*skua*(1) *skua-accounts*(5) *skua-binds*(5) *skua-imap*(5) *skua-jmap*(5)
+*skua-maildir*(5) *skua-mbox*(5) *skua-templates*(7)
+*skua-sendmail*(5) *skua-smtp*(5) *skua-stylesets*(7) *carddav-query*(1)
 
 # AUTHORS
 

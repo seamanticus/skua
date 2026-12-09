@@ -10,7 +10,7 @@ carddav-query - Query a CardDAV server for contact names and emails.
 \[*-s* _<section>_] [*-k* _<key\_source>_] [*-C* _<key\_cred\_cmd>_]
 \[*-s* _<server\_url>_] [*-u* _<username>_] [*-p* _<password>_] _<term>_ [_<term>_ ...]
 
-This tool has been tailored for use as *address-book-cmd* in *aerc-config*(5).
+This tool has been tailored for use as *address-book-cmd* in *skua-config*(5).
 
 # OPTIONS
 
@@ -29,7 +29,7 @@ This tool has been tailored for use as *address-book-cmd* in *aerc-config*(5).
 *-c* _<file>_, *--config-file* _<file>_
 	INI configuration file from which to read the CardDAV URL endpoint.
 
-	Default: _~/.config/aerc/accounts.conf_
+	Default: _~/.config/skua/accounts.conf_
 
 *-S* _<section>_, *--config-section* _<section>_
 	INI configuration section where to find _<key\_source>_ and
@@ -72,7 +72,7 @@ _<term>_
 
 # EXAMPLES
 
-These are excerpts of _~/.config/aerc/accounts.conf_.
+These are excerpts of _~/.config/skua/accounts.conf_.
 
 ## Fastmail
 
@@ -94,7 +94,7 @@ address-book-cmd = carddav-query -S gmail %s
 
 # SEE ALSO
 
-*aerc-config*(5)
+*skua-config*(5)
 
 # AUTHORS
 

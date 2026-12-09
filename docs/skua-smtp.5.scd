@@ -1,19 +1,19 @@
-AERC-SMTP(5)
+SKUA-SMTP(5)
 
 # NAME
 
-aerc-smtp - SMTP configuration for *aerc*(1)
+skua-smtp - SMTP configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc implements the SMTP protocol as specified by RFC 5321.
+skua implements the SMTP protocol as specified by RFC 5321.
 
 # CONFIGURATION
 
 Basic SMTP configuration may be done interactively with the *:new-account*
 command.
 
-In _accounts.conf_ (see *aerc-accounts*(5)), the following SMTP-specific options
+In _accounts.conf_ (see *skua-accounts*(5)), the following SMTP-specific options
 are available:
 
 *outgoing* = _<scheme>_[_+<auth>_]://_<username>_[_:<password>_]_@<hostname>_[_:<port>_]?[_<oauth2_params>_]
@@ -50,11 +50,11 @@ are available:
 
 	_oauthbearer_
 		SMTP with TLS/SSL using OAUTHBEARER Authentication. See
-		documentation in *aerc-imap*(5) for usage.
+		documentation in *skua-imap*(5) for usage.
 
 	_xoauth2_
 		SMTP with TLS/SSL using XOAUTH2 Authentication. See
-		documentation in *aerc-imap*(5) for usage.
+		documentation in *skua-imap*(5) for usage.
 
 *outgoing-cred-cmd* = _<command>_
 	Specifies the command to run to get the password for the SMTP
@@ -73,7 +73,7 @@ are available:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5)
+*skua*(1) *skua-accounts*(5)
 
 # AUTHORS
 

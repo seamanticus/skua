@@ -1,8 +1,8 @@
-AERC-SEARCH(1)
+SKUA-SEARCH(1)
 
 # NAME
 
-aerc-search - search and filter patterns and options for *aerc*(1)
+skua-search - search and filter patterns and options for *skua*(1)
 
 # SYNTAX
 
@@ -93,7 +93,7 @@ This syntax is common to all backends.
 # CUSTOM IMAP EXTENSIONS
 
 The Gmail IMAP extension (X-GM-EXT-1) can be used for searching and filtering.
-To use this custom extension, make sure it is activated (see *aerc-imap*(5))
+To use this custom extension, make sure it is activated (see *skua-imap*(5))
 and use the extension *-e* flag in your *:filter* or *:search* commands.
 
 	Example:
@@ -106,7 +106,7 @@ and use the extension *-e* flag in your *:filter* or *:search* commands.
 
 # SEE ALSO
 
-*aerc*(1) *aerc-config*(5)
+*skua*(1) *skua-config*(5)
 
 # AUTHORS
 

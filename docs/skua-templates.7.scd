@@ -1,12 +1,12 @@
-AERC-TEMPLATES(7)
+SKUA-TEMPLATES(7)
 
 # NAME
 
-aerc-templates - template file specification for *aerc*(1)
+skua-templates - template file specification for *skua*(1)
 
 # SYNOPSIS
 
-aerc uses the go text/template package for the template parsing.
+skua uses the go text/template package for the template parsing.
 Refer to the go text/template documentation for the general syntax.
 The template syntax described below can be used for message template files and
 for dynamic formatting of some UI app.
@@ -29,7 +29,7 @@ If you have a template that doesn't add any header, it *must* be preceded by a
 newline, to avoid parsing parts of the body as header text.
 
 All headers defined in the template will have precedence over any headers that
-are initialized by aerc (e.g. Subject, To, From, Cc) when composing a new
+are initialized by skua (e.g. Subject, To, From, Cc) when composing a new
 message, forwarding or replying.
 
 # MESSAGE DATA
@@ -238,8 +238,8 @@ available always.
 
 	The new message status for the account. New messages are such that have
 	arrived since the account tab last had focus. The flag is currently only
-	set when aerc is running at the time of the arrival, i.e. messages that
-	have arrived while aerc was not running will not be indicated.
+	set when skua is running at the time of the arrival, i.e. messages that
+	have arrived while skua was not running will not be indicated.
 
 	```
 	{{.HasNew}}
@@ -251,7 +251,7 @@ available always.
 	{{.Role}}
 	```
 
-	*aerc* implements an additional custom role: 'virtual' indicates a
+	*skua* implements an additional custom role: 'virtual' indicates a
 	virtual node in the directory tree listing:
 
 	```
@@ -262,7 +262,7 @@ available always.
 
 	```
 	{{.Recent "inbox"}}
-	{{.Unread "inbox" "aerc/pending"}}
+	{{.Unread "inbox" "skua/pending"}}
 	{{.Exists "archive" "spam" "foo/baz" "foo/bar"}}
 	{{.RUE "inbox"}}
 	```
@@ -327,7 +327,7 @@ available always.
 # TEMPLATE FUNCTIONS
 
 Besides the standard functions described in go's text/template documentation,
-aerc provides the following additional functions:
+skua provides the following additional functions:
 
 *wrap*
 	Wrap the original text to the specified number of characters per line.
@@ -434,13 +434,13 @@ aerc provides the following additional functions:
 	Attaches a file to the message being composed.
 
 	```
-	{{.Attach '/usr/libexec/aerc/filters/html'}}
+	{{.Attach '/usr/libexec/skua/filters/html'}}
 	```
 
 *exec*
 	Execute external command, provide the second argument to its stdin.
-	The command is executed with the same search *$PATH* than aerc filters
-	(see *aerc-config*(5) in the *FILTERS* section for more details).
+	The command is executed with the same search *$PATH* than skua filters
+	(see *skua-config*(5) in the *FILTERS* section for more details).
 
 	```
 	{{exec `html` .OriginalText}}
@@ -550,7 +550,7 @@ aerc provides the following additional functions:
 	```
 
 *.Style*
-	Apply a user-defined style (see *aerc-stylesets*(7)) to a string.
+	Apply a user-defined style (see *skua-stylesets*(7)) to a string.
 
 	```
 	{{.Style .Account "red"}}
@@ -558,7 +558,7 @@ aerc provides the following additional functions:
 	```
 
 *.StyleSwitch*
-	Apply a user-defined style (see *aerc-stylesets*(7)) to a string if it
+	Apply a user-defined style (see *skua-stylesets*(7)) to a string if it
 	matches one of the associated regular expressions. If the string does
 	not match any of the expressions, leave it unstyled.
 
@@ -568,7 +568,7 @@ aerc provides the following additional functions:
 	```
 
 *.StyleMap*
-	Apply user-defined styles (see *aerc-stylesets*(7)) to elements of
+	Apply user-defined styles (see *skua-stylesets*(7)) to elements of
 	a string list. The logic is the same as *.StyleSwitch* but works on
 	a list of elements. An additional *exclude* option is available to
 	remove the matching elements from the list.
@@ -578,10 +578,10 @@ aerc provides the following additional functions:
 	```
 
 *version*
-	Returns the version of aerc, which can be useful for things like X-Mailer.
+	Returns the version of skua, which can be useful for things like X-Mailer.
 
 	```
-	X-Mailer: aerc {{version}}
+	X-Mailer: skua {{version}}
 	```
 
 *match*
@@ -617,7 +617,7 @@ aerc provides the following additional functions:
 
 	```
 	{{if eq .OriginalMIMEType "text/html"}}
-	{{exec `/usr/libexec/aerc/filters/html` .OriginalText | wrap 72 | quote}}
+	{{exec `/usr/libexec/skua/filters/html` .OriginalText | wrap 72 | quote}}
 	{{else}}
 	{{wrap 72 .OriginalText | trimSignature | quote}}
 	{{end}}
@@ -625,7 +625,7 @@ aerc provides the following additional functions:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-config*(5)
+*skua*(1) *skua-config*(5)
 
 # AUTHORS
 

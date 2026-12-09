@@ -1,23 +1,23 @@
-AERC-BINDS(5)
+SKUA-BINDS(5)
 
 # NAME
 
-aerc-binds - key bindings configuration file format for *aerc*(1)
+skua-binds - key bindings configuration file format for *skua*(1)
 
 # SYNOPSIS
 
-The _binds.conf_ file is used for configuring keybindings used in the aerc
-interactive client. It is expected to be in your XDG config home plus _aerc_,
-which defaults to _~/.config/aerc/binds.conf_. If the file does not exist, the
+The _binds.conf_ file is used for configuring keybindings used in the skua
+interactive client. It is expected to be in your XDG config home plus _skua_,
+which defaults to _~/.config/skua/binds.conf_. If the file does not exist, the
 built-in default will be installed. An alternate file can be specified via the
-_--binds-conf_ command line argument, see *aerc*(1).
+_--binds-conf_ command line argument, see *skua*(1).
 
 This file is written in the ini format with key bindings defined as:
 
 	*<key sequence>* = _<command>_
 
 Where *<key sequence>* is the keystrokes pressed (in order) to invoke this
-keybinding, and _<command>_ specifies keystrokes that aerc will simulate when
+keybinding, and _<command>_ specifies keystrokes that skua will simulate when
 the keybinding is invoked. Generally this is used to execute commands, for
 example:
 
@@ -101,8 +101,8 @@ c = :cf path:mailbox/** and<space>
 
 [compose::editor:account=Mailbox2]
 
-[compose::editor:folder=aerc]
-y = :send -t aerc
+[compose::editor:folder=skua]
+y = :send -t skua
 
 [messages:folder=Drafts]
 <Enter> = :recall<Enter>
@@ -163,7 +163,7 @@ available in each binding context:
 
 	Note: automatic command completion is disabled when simulating
 	keystrokes and re-enabled at the end. When *[ui].completion-min-chars*
-	is set to _manual_ (see *aerc-config*(5)), it is possible to end
+	is set to _manual_ (see *skua-config*(5)), it is possible to end
 	a keybinding with the completion key to explicitly display the
 	completion menu. E.g.:
 
@@ -234,7 +234,7 @@ Valid key names are:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-config*(5)
+*skua*(1) *skua-config*(5)
 
 # AUTHORS
 

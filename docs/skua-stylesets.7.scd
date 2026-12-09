@@ -1,12 +1,12 @@
-AERC-STYLESETS(7)
+SKUA-STYLESETS(7)
 
 # NAME
 
-aerc-stylesets - styleset file specification for *aerc*(1)
+skua-stylesets - styleset file specification for *skua*(1)
 
 # SYNOPSIS
 
-aerc uses a simple configuration syntax to configure the styleset for
+skua uses a simple configuration syntax to configure the styleset for
 its ui.
 
 # STYLESET CONFIGURATION
@@ -154,7 +154,7 @@ styling.
 |  *spinner*
 :  The style for the loading spinner.
 |  *border*
-:  The style used to draw borders (only the *bg* color is used unless you customize *border-char-vertical* and/or *border-char-horizontal* in _aerc.conf_).
+:  The style used to draw borders (only the *bg* color is used unless you customize *border-char-vertical* and/or *border-char-horizontal* in _skua.conf_).
 |  *selector_default*
 :  The default style for the selector ui element.
 |  *selector_focused*
@@ -205,7 +205,7 @@ declared under a *[viewer]* section of the styleset file.
 :  Code blocks fenced by ``` and inline `code`.
 
 User defined styles can be used to style arbitrary strings in go-templates (see
-_.Style_ in *aerc-templates*(7)). User styles must be defined in the _[user]_
+_.Style_ in *skua-templates*(7)). User styles must be defined in the _[user]_
 ini section. Styles can be referenced by their name (e.g. _red.fg_ is named
 "red").
 
@@ -474,7 +474,7 @@ two lines:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-config*(5)
+*skua*(1) *skua-config*(5)
 
 # AUTHORS
 

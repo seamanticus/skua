@@ -1,15 +1,15 @@
-AERC-MBOX(5)
+SKUA-MBOX(5)
 
 # NAME
 
-aerc-mbox - mbox configuration for *aerc*(1)
+skua-mbox - mbox configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc implements the mbox file format, specifically the "mboxo" variant.
+skua implements the mbox file format, specifically the "mboxo" variant.
 
 In addition to static configuration in _accounts.conf_, an _mbox:_ URL can be
-given as a command-line argument (see aerc(1)).
+given as a command-line argument (see skua(1)).
 
 Mailboxes created via _mbox:_ exist only in memory.  An mbox file is
 effectively opened read-only; changes (including creating and deleting
@@ -33,7 +33,7 @@ The following mbox-specific options are available:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5) *aerc-smtp*(5)
+*skua*(1) *skua-accounts*(5) *skua-smtp*(5)
 
 # AUTHORS
 

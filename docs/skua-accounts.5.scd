@@ -1,16 +1,16 @@
-AERC-ACCOUNTS(5)
+SKUA-ACCOUNTS(5)
 
 # NAME
 
-aerc-accounts - account configuration file format for *aerc*(1)
+skua-accounts - account configuration file format for *skua*(1)
 
 # SYNOPSIS
 
 The _accounts.conf_ file is used for configuring each mail account used for
-aerc. It is expected to be in your XDG config home plus _aerc_, which defaults
-to _~/.config/aerc/accounts.conf_. This file must be kept secret, as it may
+skua. It is expected to be in your XDG config home plus _skua_, which defaults
+to _~/.config/skua/accounts.conf_. This file must be kept secret, as it may
 include your account credentials. An alternate file can be specified via the
-_--accounts-conf_ command line argument, see *aerc*(1).
+_--accounts-conf_ command line argument, see *skua*(1).
 
 If _accounts.conf_ does not exist, the *:new-account* configuration wizard will
 be executed automatically on first startup.
@@ -40,7 +40,7 @@ Note that many of these configuration options are written for you, such as
 	startup, and every interval. IMAP accounts will check for mail in all
 	unselected folders, and the selected folder will continue to receive
 	PUSH mail notifications. Maildir folders must use *check-mail-cmd* in
-	conjunction with this option. See *aerc-maildir*(5) for more
+	conjunction with this option. See *skua-maildir*(5) for more
 	information.
 
 	Setting this option to _0_ will disable *check-mail*
@@ -87,7 +87,7 @@ Note that many of these configuration options are written for you, such as
 	Default: _true_
 
 *default* = _<folder>_
-	Specifies the default folder to open in the message list when aerc
+	Specifies the default folder to open in the message list when skua
 	configures this account.
 
 	Default: _INBOX_
@@ -160,7 +160,7 @@ Note that many of these configuration options are written for you, such as
 *aliases* = _<address1,address2,address3...>_
 	All aliases of the current account. These will be used to fill in the From:
 	field. Make sure that your email server accepts this value, or for example
-	use *aerc-sendmail*(5) in combination with *msmtp*(1) and
+	use *skua-sendmail*(5) in combination with *msmtp*(1) and
 	*--read-envelope-from*.
 
 	An alias can also use fnmatch-style wildcards in the address portion. These
@@ -183,7 +183,7 @@ Note that many of these configuration options are written for you, such as
 	Specifies the comma separated list of headers to fetch with the message.
 
 	By default, all headers are fetched. If any headers are specified in this
-	list, aerc will append it to the following list of required headers:
+	list, skua will append it to the following list of required headers:
 
 	- date
 	- subject
@@ -209,8 +209,8 @@ Note that many of these configuration options are written for you, such as
 	varies depending on the protocol in use. See each protocol's man page for
 	more details:
 
-	- *aerc-sendmail*(5)
-	- *aerc-smtp*(5)
+	- *skua-sendmail*(5)
+	- *skua-smtp*(5)
 
 *outgoing-cred-cmd* = _<command>_
 	Specifies an optional command that is run to get the outgoing account's
@@ -218,7 +218,7 @@ Note that many of these configuration options are written for you, such as
 
 *outgoing-cred-cmd-cache* = _true_|_false_
 	If set to _true_, the credentials returned by the command will be cached
-	until aerc is shut down. Otherwise, *outgoing-cred-cmd* will be executed
+	until skua is shut down. Otherwise, *outgoing-cred-cmd* will be executed
 	every time an email is to be sent.
 
 	Default: _false_
@@ -227,7 +227,7 @@ Note that many of these configuration options are written for you, such as
 	Command run with _sh -c_ to encrypt the OAuth2 refresh token obtained
 	with *:oauth2-login*. The token is written to its standard input and the
 	encrypted output is stored in
-	_$XDG_STATE_HOME/aerc/oauth2/<account>.token_. Required, along with
+	_$XDG_STATE_HOME/skua/oauth2/<account>.token_. Required, along with
 	*oauth2-decrypt-cmd*, to use *:oauth2-login*. Example:
 
 		oauth2-encrypt-cmd = gpg --encrypt --default-recipient-self
@@ -271,7 +271,7 @@ Note that many of these configuration options are written for you, such as
 
 *pgp-key-id* = _<key-id>_
 	Specify the key id to use when signing a message. Can be either short or
-	long key id. If unset, aerc will look up the key by email.
+	long key id. If unset, skua will look up the key by email.
 
 *pgp-opportunistic-encrypt* = _true_|_false_
 	If _true_, any outgoing email from this account will be encrypted when all
@@ -303,10 +303,10 @@ Note that many of these configuration options are written for you, such as
 	specific meaning of each component varies depending on the protocol in use.
 	See each protocol's man page for more details:
 
-	- *aerc-imap*(5)
-	- *aerc-jmap*(5)
-	- *aerc-maildir*(5)
-	- *aerc-mbox*(5)
+	- *skua-imap*(5)
+	- *skua-jmap*(5)
+	- *skua-maildir*(5)
+	- *skua-mbox*(5)
 
 *source-cred-cmd* = _<command>_
 	Specifies an optional command that is run to get the source account's
@@ -318,7 +318,7 @@ Note that many of these configuration options are written for you, such as
 
 	Please note that by convention the Usenet signature style of two dashes,
 	followed by a space ("-- ") should be placed at the top of the signature
-	to separate content and signature. Aerc will add that delimiter if it is
+	to separate content and signature. Skua will add that delimiter if it is
 	not already present.
 
 *signature-cmd* = _<command>_
@@ -351,8 +351,8 @@ Note that many of these configuration options are written for you, such as
 
 # SEE ALSO
 
-*aerc*(1) *aerc-config*(5) *aerc-imap*(5) *aerc-jmap*(5) *aerc-maildir*(5)
-*aerc-mbox*(5) *aerc-sendmail*(5) *aerc-smtp*(5)
+*skua*(1) *skua-config*(5) *skua-imap*(5) *skua-jmap*(5) *skua-maildir*(5)
+*skua-mbox*(5) *skua-sendmail*(5) *skua-smtp*(5)
 
 # AUTHORS
 

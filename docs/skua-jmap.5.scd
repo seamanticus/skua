@@ -1,19 +1,19 @@
-AERC-JMAP(5)
+SKUA-JMAP(5)
 
 # NAME
 
-aerc-jmap - JMAP configuration for *aerc*(1)
+skua-jmap - JMAP configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc implements the JMAP protocol as specified by RFCs 8620 and 8621.
+skua implements the JMAP protocol as specified by RFCs 8620 and 8621.
 
 # CONFIGURATION
 
 Basic JMAP configuration may be done interactively with the *:new-account*
 command.
 
-In _accounts.conf_ (see *aerc-accounts*(5)), the following JMAP-specific options
+In _accounts.conf_ (see *skua-accounts*(5)), the following JMAP-specific options
 are available:
 
 *source* = _<scheme>_://[_<username>_][_:<password>@_]_<hostname>_[_:<port>_]/_<path>_
@@ -63,26 +63,26 @@ are available:
 *cache-state* = _true_|_false_
 	Cache all email state (mailboxes, email headers, mailbox contents, email
 	flags, etc.) on disk in a levelDB database located in folder
-	_~/.cache/aerc/<account>/state_.
+	_~/.cache/skua/<account>/state_.
 
 	The cached data should remain small, in the order of a few megabytes,
-	even for very large email stores. Aerc will make its best to purge
-	deleted/outdated information. It is safe to delete that folder when aerc
+	even for very large email stores. Skua will make its best to purge
+	deleted/outdated information. It is safe to delete that folder when skua
 	is not running and it will be recreated from scratch on next startup.
 
 	Default: _false_
 
 *cache-blobs* = _true_|_false_
 	Cache all downloaded email bodies and attachments on disk as individual
-	files in _~/.cache/aerc/<account>/blobs/<xx>/<blob_id>_ (where _<xx>_ is
+	files in _~/.cache/skua/<account>/blobs/<xx>/<blob_id>_ (where _<xx>_ is
 	a subfolder named after the last two characters of _<blob_id>_).
 
-	Aerc will not purge the cached blobs automatically. Even when their
+	Skua will not purge the cached blobs automatically. Even when their
 	related emails are destroyed permanently from the server. If required,
 	you may want to run some periodic cleanup based on file creation date in
 	a crontab, e.g.:
 
-		@daily find ~/.cache/aerc/foo/blobs -type f -mtime +30 -delete
+		@daily find ~/.cache/skua/foo/blobs -type f -mtime +30 -delete
 
 	Default: _false_
 
@@ -96,7 +96,7 @@ are available:
 	hidden _Archive_ mailbox so that they appear in the *all-mail* virtual
 	folder. When the *all-mail* virtual folder is selected, *:archive* _flat_
 	should not be used and will have no effect. The messages will be grayed
-	out but will never be refreshed until aerc is restarted.
+	out but will never be refreshed until skua is restarted.
 
 	Also, this enables support for the *:modify-labels* (alias *:tag*)
 	command.
@@ -119,10 +119,10 @@ are available:
 # NOTES
 
 JMAP messages can be seen as "labels" or "tags". Every message must belong to
-one or more mailboxes (folders in aerc). Each mailbox has a "role" as described
+one or more mailboxes (folders in skua). Each mailbox has a "role" as described
 in _https://www.iana.org/assignments/imap-mailbox-name-attributes/_.
 
-When deleting messages that belong only to the selected mailbox, aerc will
+When deleting messages that belong only to the selected mailbox, skua will
 attempt to "move" these messages to a mailbox with the _trash_ role. If it
 cannot find such mailbox or if the selected mailbox is the _trash_ mailbox, it
 will effectively destroy the messages from the server.
@@ -139,7 +139,7 @@ same thing as *:tag -<selected_folder>*.
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5)
+*skua*(1) *skua-accounts*(5)
 
 # AUTHORS
 

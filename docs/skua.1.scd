@@ -1,24 +1,24 @@
-AERC(1)
+SKUA(1)
 
 # NAME
 
-aerc - a pretty good email client.
+skua - a pretty good email client.
 
 # SYNOPSIS
 
-*aerc* [*-h*] [*-v*] [*-a* _<name>_] [*-C* _<file>_] [*-A* _<file>_] [*-B*
+*skua* [*-h*] [*-v*] [*-a* _<name>_] [*-C* _<file>_] [*-A* _<file>_] [*-B*
 _<file>_] [*-I*] [*mailto:*_<...>_ | *mbox:*_<file>_ | :_<command...>_]
 
-For a guided tutorial, use *:help tutorial* from aerc, or *man aerc-tutorial*
+For a guided tutorial, use *:help tutorial* from skua, or *man skua-tutorial*
 from your terminal.
 
 # OPTIONS
 
 *-h*, *--help*
-	Show aerc usage help and exit.
+	Show skua usage help and exit.
 
 *-v*, *--version*
-	Print the installed version of aerc and exit.
+	Print the installed version of skua and exit.
 
 *-a* _<name>_++
 *--account* _<name>_
@@ -26,29 +26,29 @@ from your terminal.
 	can also be a comma separated list of names. This option may be
 	specified multiple times. The account order will be preserved.
 
-*-C* _</path/to/aerc.conf>_++
-*--aerc-conf* _</path/to/aerc.conf>_
-	Instead of using _$XDG_CONFIG_HOME/aerc/aerc.conf_ use the file at the
-	specified path for configuring aerc.
+*-C* _</path/to/skua.conf>_++
+*--skua-conf* _</path/to/skua.conf>_
+	Instead of using _$XDG_CONFIG_HOME/skua/skua.conf_ use the file at the
+	specified path for configuring skua.
 
 *-A* _</path/to/accounts.conf>_++
 *--accounts-conf* _</path/to/accounts.conf>_
-	Instead of using _$XDG_CONFIG_HOME/aerc/accounts.conf_ use the file at the
+	Instead of using _$XDG_CONFIG_HOME/skua/accounts.conf_ use the file at the
 	specified path for configuring accounts.
 
 *-B* _</path/to/binds.conf>_++
 *--binds-conf* _</path/to/binds.conf>_
-	Instead of using _$XDG_CONFIG_HOME/aerc/binds.conf_ use the file at the
+	Instead of using _$XDG_CONFIG_HOME/skua/binds.conf_ use the file at the
 	specified path for configuring binds.
 
 *-I*, *--no-ipc*
 	Run commands (*mailto:*_..._, *:*_<command...>_, *mbox:*_<file>_) directly
-	in this instance rather than over IPC in an existing aerc instance. Also
-	disable creation of an IPC server for subsequent aerc instances to
-	communicate with this one. Refused while another aerc is running.
+	in this instance rather than over IPC in an existing skua instance. Also
+	disable creation of an IPC server for subsequent skua instances to
+	communicate with this one. Refused while another skua is running.
 
-Only one aerc runs at a time per user: it holds a lock on
-_$XDG_RUNTIME_DIR/aerc.lock_, next to the IPC socket, until it exits. A second *aerc* exits with an error, or passes its
+Only one skua runs at a time per user: it holds a lock on
+_$XDG_RUNTIME_DIR/skua.lock_, next to the IPC socket, until it exits. A second *skua* exits with an error, or passes its
 *mailto:*, *mbox:* or *:*_<command>_ to the running one over IPC. The
 lock is released when the process ends, crashes included.
 
@@ -56,7 +56,7 @@ lock is released when the process ends, crashes included.
 	Open the composer with the address(es) in the To field. These
 	addresses must not be percent encoded.
 
-	If aerc is already running (and IPC is not disabled), the composer is
+	If skua is already running (and IPC is not disabled), the composer is
 	started in that instance; otherwise a new instance is started with the
 	composer.
 
@@ -82,81 +82,81 @@ lock is released when the process ends, crashes included.
 	Note that reserved characters in the queries must be percent encoded.
 
 *:*_<command...>_
-	Run an aerc-internal command as you would in Ex-Mode. See *RUNTIME
+	Run an skua-internal command as you would in Ex-Mode. See *RUNTIME
 	COMMANDS* below.
 
 	The command to be executed and its arguments can either be passed as
-	separate arguments in the shell (e.g., _aerc :cmd arg1 arg2_) or as a single
-	argument in the shell (e.g., _aerc ":cmd arg1 arg2"_). In the former case,
-	aerc may add quotes to the command before it is parsed in an attempt to
+	separate arguments in the shell (e.g., _skua :cmd arg1 arg2_) or as a single
+	argument in the shell (e.g., _skua ":cmd arg1 arg2"_). In the former case,
+	skua may add quotes to the command before it is parsed in an attempt to
 	preserve arguments containing spaces and other special characters. In the
-	latter case, aerc will parse the command verbatim, as if it had been typed
-	directly on aerc's command line. This latter form can be helpful for
+	latter case, skua will parse the command verbatim, as if it had been typed
+	directly on skua's command line. This latter form can be helpful for
 	commands that don't interpret quotes in their arguments.
 
-	If aerc is already running (and IPC is not disabled), the command is run in
+	If skua is already running (and IPC is not disabled), the command is run in
 	that instance; otherwise a new instance is started with the command.
 
 *mbox:*_<file>_
 	Open the specified mbox file as a virtual temporary account.
 
-	If aerc is already running (and IPC is not disabled), the file is opened in
+	If skua is already running (and IPC is not disabled), the file is opened in
 	that instance; otherwise a new instance is started with the file.
 
 # IPC
 
-When *mailto:*, *:*_<command...>_ or *mbox:* is handed over to a running aerc
+When *mailto:*, *:*_<command...>_ or *mbox:* is handed over to a running skua
 instance, the command runs in that instance as if it had been typed there, and
-an error is printed by the calling *aerc* process as _response: <error>_.
+an error is printed by the calling *skua* process as _response: <error>_.
 Errors are also written to the log of the running instance.
 
 The running instance may be busy waiting for a process it started (a hook, a
-filter, a template *exec*, ...). To avoid waiting forever, the calling *aerc*
+filter, a template *exec*, ...). To avoid waiting forever, the calling *skua*
 only waits for the result of a command once the running instance has started
-it. If the command is not started in time (see *AERC_IPC_TIMEOUT*), the calling
-*aerc* prints _response: aerc is busy; the command was queued and its result
-will be shown in aerc_ and returns. The command still runs, and its error, if
+it. If the command is not started in time (see *SKUA_IPC_TIMEOUT*), the calling
+*skua* prints _response: skua is busy; the command was queued and its result
+will be shown in skua_ and returns. The command still runs, and its error, if
 any, is shown in the status line of the running instance and written to its
 log.
 
 ## ENVIRONMENT
 
-*AERC_IPC_NOWAIT*
-	Set to _1_ by aerc in the environment of every process it starts (hooks,
+*SKUA_IPC_NOWAIT*
+	Set to _1_ by skua in the environment of every process it starts (hooks,
 	filters, the editor, *:terminal*, *:exec*, *:pipe*, ...). When it is set
-	to any non-empty value, the calling *aerc* does not wait for the result:
+	to any non-empty value, the calling *skua* does not wait for the result:
 	it returns as soon as the command is queued and prints nothing. The
 	error, if any, is shown in the status line of the running instance and
 	written to its log. This prevents a deadlock when the running instance is
-	waiting for the very process that runs *aerc :*_<command>_.
+	waiting for the very process that runs *skua :*_<command>_.
 
-	Unset it (e.g. _env -u AERC_IPC_NOWAIT aerc :cmd_) to get the error
-	printed in a terminal started by aerc. Doing so from a hook or any
-	process aerc waits for falls back to *AERC_IPC_TIMEOUT*.
+	Unset it (e.g. _env -u SKUA_IPC_NOWAIT skua :cmd_) to get the error
+	printed in a terminal started by skua. Doing so from a hook or any
+	process skua waits for falls back to *SKUA_IPC_TIMEOUT*.
 
-	Setting it in your own shell makes every *aerc* IPC call return without
+	Setting it in your own shell makes every *skua* IPC call return without
 	printing errors.
 
-*AERC_IPC_TIMEOUT*
+*SKUA_IPC_TIMEOUT*
 	Read by the running instance when it starts its IPC server. How long a
-	calling *aerc* is kept waiting for its command to be started before it
+	calling *skua* is kept waiting for its command to be started before it
 	gets the _queued_ response above. The value is a positive duration with
 	a unit, such as _500ms_, _2s_ or _1m_. When it is unset or empty the
 	default is used; an invalid or non-positive value is ignored with a
-	warning in the log. Changing it requires restarting aerc.
+	warning in the log. Changing it requires restarting skua.
 
 	Default: _2s_
 
 # RUNTIME COMMANDS
 
 To execute a command, press *:* to bring up the command interface. Commands may
-also be bound to keys, see *aerc-binds*(5) for details. In some contexts, such
+also be bound to keys, see *skua-binds*(5) for details. In some contexts, such
 as the terminal emulator, *<c-x>* is used to bring up the command interface.
 
 Different commands work in different contexts, depending on the kind of tab you
 have selected.
 
-Dynamic arguments are expanded following *aerc-templates*(7) depending on the
+Dynamic arguments are expanded following *skua-templates*(7) depending on the
 context. For example, if you have a message selected, the following command:
 
 ```
@@ -165,7 +165,7 @@ context. For example, if you have a message selected, the following command:
 
 Will filter all messages sent by the same sender.
 
-Aerc stores a history of commands, which can be cycled through in command mode.
+Skua stores a history of commands, which can be cycled through in command mode.
 Pressing the up key cycles backwards in history, while pressing down cycles
 forwards.
 
@@ -175,7 +175,7 @@ These commands work in any context.
 
 *:help* _<topic>_++
 *:man* _<topic>_
-	Display one of aerc's man pages in the embedded terminal.
+	Display one of skua's man pages in the embedded terminal.
 
 *:help* *keys*++
 *:man* *keys*
@@ -187,10 +187,10 @@ These commands work in any context.
 	*-t*: Create a temporary account. Do not modify _accounts.conf_.
 
 *:cd* _<directory>_
-	Changes aerc's current working directory.
+	Changes skua's current working directory.
 
 *:z* _<directory or zoxide query>_
-	Changes aerc's current working directory using zoxide. If zoxide is not on
+	Changes skua's current working directory using zoxide. If zoxide is not on
 	*$PATH*, the command will not be registered.
 
 *:change-tab* [*+*|*-*]_<tab name or index>_++
@@ -201,7 +201,7 @@ These commands work in any context.
 	the focus to the previously selected tab.
 
 *:exec* _<command>_
-	Executes an arbitrary command in the background. Aerc will set the
+	Executes an arbitrary command in the background. Skua will set the
 	environment variables *$account* and *$folder* when the command is
 	executed from an Account tab or an opened message.
 
@@ -218,10 +218,10 @@ These commands work in any context.
 	in the composer to preview the message.
 
 *:pwd*
-	Displays aerc's current working directory in the status bar.
+	Displays skua's current working directory in the status bar.
 
 *:version*
-	Displays the version of the running aerc instance.
+	Displays the version of the running skua instance.
 
 *:send-keys* _<keystrokes>_
 	Send keystrokes to the currently visible terminal, if any. Can be used to
@@ -231,7 +231,7 @@ These commands work in any context.
 
 		*:send-keys* _<Esc>:wq!<Enter>_
 
-	Note: when used in _binds.conf_ (see *aerc-binds*(5)), angle brackets
+	Note: when used in _binds.conf_ (see *skua-binds*(5)), angle brackets
 	need to be escaped in order to make their way to the command:
 
 		<C-q> = :send-keys \\<Esc\\>:wq!\\<Enter\\><Enter>
@@ -269,12 +269,12 @@ These commands work in any context.
 	extra argument is added.
 
 *:menu* [*-c* _"<shell-cmd>"_] [*-e*] [*-b*] [*-a*] [*-d*] [*-l*] [*-t* _"<title>"_]
-_<aerc-cmd ...>_
+_<skua-cmd ...>_
 	Opens a popover dialog running _sh -c "<shell-cmd>"_ (if not specified
 	*[general].default-menu-cmd* will be used). When the command exits, all
-	lines printed on its standard output will be appended to _<aerc-cmd ...>_
-	and executed as a standard aerc command like *xargs*(1) would do when
-	used in a shell. A colon (*:*) prefix is supported for _<aerc-cmd ...>_
+	lines printed on its standard output will be appended to _<skua-cmd ...>_
+	and executed as a standard skua command like *xargs*(1) would do when
+	used in a shell. A colon (*:*) prefix is supported for _<skua-cmd ...>_
 	but is not required.
 
 	*:menu* can be used without an external program by setting _<shell-cmd>_
@@ -282,7 +282,7 @@ _<aerc-cmd ...>_
 	specified at all or the executable in the _<shell-cmd>_ was not found.
 
 	*-c* _"<shell-cmd>"_
-		Override *[general].default-menu-cmd*. See *aerc-config*(5) for
+		Override *[general].default-menu-cmd*. See *skua-config*(5) for
 		more details.
 
 	*-e*: Stop executing commands on the first error.
@@ -308,8 +308,8 @@ _<aerc-cmd ...>_
 
 		*-l*: All links extracted from the current message.
 
-		Quotes may be added by aerc when either tokens contain special
-		characters. The quotes should be preserved for _<aerc-cmd ...>_.
+		Quotes may be added by skua when either tokens contain special
+		characters. The quotes should be preserved for _<skua-cmd ...>_.
 
 	Examples:
 
@@ -322,7 +322,7 @@ _<aerc-cmd ...>_
 	:menu -lc fzf :open-link
 	```
 
-	This may also be used in key bindings (see *aerc-binds*(5)):
+	This may also be used in key bindings (see *skua-binds*(5)):
 
 	```
 	<C-p> = :menu -adc fzf :cf -a<Enter>
@@ -332,34 +332,34 @@ _<aerc-cmd ...>_
 	Prompts the user to choose from various options.
 
 *:reload* [*-B*] [*-C*] [*-s* _<styleset-name>_]
-	Hot-reloads the config files for the key binds and general *aerc* config.
+	Hot-reloads the config files for the key binds and general *skua* config.
 	Reloading of the account config file is not supported.
 
-	If no flags are provided, _binds.conf_, _aerc.conf_, and the current
+	If no flags are provided, _binds.conf_, _skua.conf_, and the current
 	styleset will all be reloaded.
 
 	*-B*: Reload _binds.conf_.
 
-	*-C*: Reload _aerc.conf_.
+	*-C*: Reload _skua.conf_.
 
 	*-s* _<styleset-name>_
 		Load the specified styleset.
 
-	Sending the *SIGHUP* signal to the *aerc* process will cause *:reload*
+	Sending the *SIGHUP* signal to the *skua* process will cause *:reload*
 	to be performed (with no flags).
 
 *:repeat*
-	Repeats aerc's previously executed command when you last pressed *:*.
+	Repeats skua's previously executed command when you last pressed *:*.
 
 *:suspend*
-	Suspends the aerc process. Some ongoing connections may be terminated.
+	Suspends the skua process. Some ongoing connections may be terminated.
 
 *:quit* [*-f*]++
 *:exit* [*-f*]++
 *:q*    [*-f*]
-	Exits aerc. If a task is being performed that should not be interrupted
+	Exits skua. If a task is being performed that should not be interrupted
 	(like sending a message), a normal quit call might fail. In this case,
-	closing aerc can be forced with the *-f* option.
+	closing skua can be forced with the *-f* option.
 
 *:redraw*
 	Force a full redraw of the screen.
@@ -439,7 +439,7 @@ message list, the message in the message viewer, etc).
 	recalled from the postpone directory.
 
 	*-f*: Open the message for re-editing even if it is not in the postpone
-	directory. Aerc remembers the folder, so the further *:postpone* call will
+	directory. Skua remembers the folder, so the further *:postpone* call will
 	save the message back there.
 
 	*-e*: Forces *[compose].edit-headers* = _true_ for this message only.
@@ -464,7 +464,7 @@ message list, the message in the message viewer, etc).
 		Use the specified template file for creating the initial
 		message body. Unless *-F* is specified, this defaults to what
 		is set as *forwards* in the *[templates]* section of
-		_aerc.conf_.
+		_skua.conf_.
 
 	*-x*: _<account>_
 		Forward with the specified account instead of the current one.
@@ -485,7 +485,7 @@ message list, the message in the message viewer, etc).
 	not exist, it will be created whether or not *-p* is used.
 
 *:patch* _<args ...>_
-	Patch management sub-commands. See *aerc-patch*(7) for more details.
+	Patch management sub-commands. See *skua-patch*(7) for more details.
 
 *:pipe* [*-bdmps*] _<cmd>_
 	Downloads and pipes the selected message into the given shell command
@@ -495,7 +495,7 @@ message list, the message in the message viewer, etc).
 	review mode, pipes the composed message that is about to be sent.
 
 	Operates on multiple messages when they are marked. When piping multiple
-	messages, aerc will write them with mbox format separators.
+	messages, skua will write them with mbox format separators.
 
 	*-b*: Run the command in the background instead of opening a terminal tab
 
@@ -529,7 +529,7 @@ message list, the message in the message viewer, etc).
 
 	*-q*: Insert a quoted version of the selected message into the reply
 	editor. This defaults to what is set as *quoted-reply* in the *[templates]*
-	section of _aerc.conf_.
+	section of _skua.conf_.
 
 	*-s*: Skip opening the text editor and go directly to the review screen.
 
@@ -596,7 +596,7 @@ message list, the message in the message viewer, etc).
 
 *:unsubscribe* [*-e*|*-E*] [*-s*]
 	Attempt to automatically unsubscribe the user from the mailing list through
-	use of the List-Unsubscribe header. If supported, aerc may open a compose
+	use of the List-Unsubscribe header. If supported, skua may open a compose
 	window pre-filled with the unsubscribe information or open the unsubscribe
 	URL in a web browser.
 
@@ -622,8 +622,8 @@ message list, the message in the message viewer, etc).
 
 *:oauth2-login* [*-d*]
 	Authorize the current account with the OAuth2 provider configured in its
-	*source* or *outgoing* URI (see *aerc-imap*(5)) and store the refresh
-	token with *oauth2-encrypt-cmd* (see *aerc-accounts*(5)). Once
+	*source* or *outgoing* URI (see *skua-imap*(5)) and store the refresh
+	token with *oauth2-encrypt-cmd* (see *skua-accounts*(5)). Once
 	authorization is complete, a disconnected account connects once. If the
 	server rejects the login, the account stays disconnected until
 	*:connect*.
@@ -653,13 +653,13 @@ message list, the message in the message viewer, etc).
 
 *:check-mail*
 	Check for new mail on the selected account. Non-IMAP backends require
-	check-mail-cmd to be set in order for aerc to initiate a check for new mail.
+	check-mail-cmd to be set in order for skua to initiate a check for new mail.
 	Issuing a manual *:check-mail* command will reset the timer for automatic checking.
 
 *:compose* [*-H* _"<header>: <value>"_] [*-T* _<template-file>_] [*-e*|*-E*] [*-s*] [_<body>_]
 	Open the compose window to send a new email. The new email will be sent with
 	the current account's outgoing transport configuration. For details on
-	configuring outgoing mail delivery consult *aerc-accounts*(5).
+	configuring outgoing mail delivery consult *skua-accounts*(5).
 
 	*-H* _"<header>: <value>"_
 		Add the specified header to the message, e.g:
@@ -705,7 +705,7 @@ message list, the message in the message viewer, etc).
 *:filter* [_<options>_] _<terms>_...
 	Similar to *:search*, but filters the displayed messages to only the search
 	results. The search syntax is dependent on the underlying backend.
-	Refer to *aerc-search*(1) for details.
+	Refer to *skua-search*(1) for details.
 
 *:mkdir* _<name>_
 	Creates a new folder for this account and changes to that folder.
@@ -776,7 +776,7 @@ message list, the message in the message viewer, etc).
 *:search* [_<options>_] _<terms>_...
 	Searches the current folder for messages matching the given set of
 	conditions.  The search syntax is dependent on the underlying backend.
-	Refer to *aerc-search*(1) for details.
+	Refer to *skua-search*(1) for details.
 
 *:select* _<n>_++
 *:select-message* _<n>_
@@ -833,7 +833,7 @@ message list, the message in the message viewer, etc).
 	If the toggle flag *-t* is set, the folded status is changed. If the
 	*-a* flag is set, all threads in the current view are affected. Folded
 	threads can be identified by _{{.Thread\*}}_ template attributes
-	in *[ui].index-columns*. See *aerc-config*(5) and *aerc-templates*(7)
+	in *[ui].index-columns*. See *skua-config*(5) and *skua-templates*(7)
 	for more details.
 
 *:view* [*-pb*]++
@@ -873,7 +873,7 @@ message list, the message in the message viewer, etc).
 *:open* [*-d*] [_<args...>_]
 	Saves the current message part to a temporary file, then opens it. If no
 	arguments are provided, it will open the current MIME part with the
-	matching command in the *[openers]* section of _aerc.conf_. When no match
+	matching command in the *[openers]* section of _skua.conf_. When no match
 	is found in *[openers]*, it falls back to the default system handler.
 
 	*-d*: Delete the temporary file after the opener exits
@@ -898,11 +898,11 @@ message list, the message in the message viewer, etc).
 *:save* [*-fpaA*] _<path>_
 	Saves the current message part to the given path.
 	If the path is not an absolute path, *[general].default-save-path* from
-	_aerc.conf_ will be prepended to the path given.
+	_skua.conf_ will be prepended to the path given.
 	If path ends in a trailing slash or if a folder exists on disc or if *-a*
-	is specified, aerc assumes it to be a directory.
+	is specified, skua assumes it to be a directory.
 	When passed a directory *:save* infers the filename from the mail part if
-	possible, or if that fails, uses _aerc\_$DATE_.
+	possible, or if that fails, uses _skua\_$DATE_.
 
 	*-f*: Overwrite the destination whether or not it exists
 
@@ -961,7 +961,7 @@ message list, the message in the message viewer, etc).
 
 *:toggle-key-passthrough*
 	Enter or exit the *[view::passthrough]* key bindings context. See
-	*aerc-binds*(5) for more details.
+	*skua-binds*(5) for more details.
 
 ## MESSAGE COMPOSE COMMANDS
 
@@ -1010,7 +1010,7 @@ message list, the message in the message viewer, etc).
 *:multipart* [*-d*] _<mime/type>_
 	Converts the message to multipart/alternative and adds the specified
 	_<mime/type>_ part. Only the MIME types that are configured in the
-	*[multipart-converters]* section of _aerc.conf_ are supported and their
+	*[multipart-converters]* section of _skua.conf_ are supported and their
 	related commands will be used to generate the alternate part.
 
 	*-d*:
@@ -1038,7 +1038,7 @@ message list, the message in the message viewer, etc).
 *:send* [*-a* _<scheme>_] [*-t* _<folder>_] [*-r*|*-R*] [*--dsn*]
 	Sends the message using this accounts default outgoing transport
 	configuration. For details on configuring outgoing mail delivery consult
-	*aerc-accounts*(5). Only available from the review screen.
+	*skua-accounts*(5). Only available from the review screen.
 
 	*-a*: Archive the message being replied to. See *:archive* for schemes.
 
@@ -1079,7 +1079,7 @@ message list, the message in the message viewer, etc).
 
 *:sign*
 	Sign the message using the account's default key. If *pgp-key-id* is set
-	in _accounts.conf_ (see *aerc-accounts*(5)), it will be used in
+	in _accounts.conf_ (see *skua-accounts*(5)), it will be used in
 	priority. Otherwise, the *From* header address will be used to look for
 	a matching private key in the pgp keyring.
 
@@ -1090,21 +1090,21 @@ message list, the message in the message viewer, etc).
 
 # LOGGING
 
-Aerc does not log by default, but collecting log output can be useful for
-troubleshooting and reporting issues. Redirecting stdout when invoking aerc will
+Skua does not log by default, but collecting log output can be useful for
+troubleshooting and reporting issues. Redirecting stdout when invoking skua will
 write log messages to that file:
 
-	$ aerc > aerc.log
+	$ skua > skua.log
 
 Persistent logging can be configured via the *log-file* and *log-level* settings
-in _aerc.conf_.
+in _skua.conf_.
 
 # SEE ALSO
 
-*aerc-config*(5) *aerc-imap*(5) *aerc-jmap*(5) *aerc-smtp*(5)
-*aerc-maildir*(5) *aerc-mbox*(5) *aerc-sendmail*(5) *aerc-search*(1)
-*aerc-stylesets*(7) *aerc-templates*(7) *aerc-accounts*(5) *aerc-binds*(5)
-*aerc-tutorial*(7) *aerc-patch*(7)
+*skua-config*(5) *skua-imap*(5) *skua-jmap*(5) *skua-smtp*(5)
+*skua-maildir*(5) *skua-mbox*(5) *skua-sendmail*(5) *skua-search*(1)
+*skua-stylesets*(7) *skua-templates*(7) *skua-accounts*(5) *skua-binds*(5)
+*skua-tutorial*(7) *skua-patch*(7)
 
 # AUTHORS
 

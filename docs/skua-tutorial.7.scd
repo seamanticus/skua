@@ -1,18 +1,18 @@
-AERC-TUTORIAL(7)
+SKUA-TUTORIAL(7)
 
 # NAME
 
-aerc-tutorial - tutorial for *aerc*(1)
+skua-tutorial - tutorial for *skua*(1)
 
 # INTRODUCTION
 
-Welcome to aerc! This tutorial will guide you through your first steps in using
+Welcome to skua! This tutorial will guide you through your first steps in using
 the client. This tutorial is a man page - you can read it again later with
-*:help* _tutorial_ from aerc, or *man aerc-tutorial* from your terminal.
+*:help* _tutorial_ from skua, or *man skua-tutorial* from your terminal.
 
 First, let's introduce some basic keybindings. For convention, we'll use *<C-p>*
 to represent _Ctrl+p_, which matches the convention used for writing keybindings
-for aerc.
+for skua.
 
 *<C-p>*, *<C-n>*
 	Cycles to the previous or next tab
@@ -54,8 +54,8 @@ alternative formats) show a part selector on the bottom of the message viewer.
 *q*
 	Close the message viewer
 
-To show HTML messages parts, the _text/html_ filter in your _aerc.conf_ file
-(which is probably in _~/.config/aerc/_) requires *w3m* along with optional
+To show HTML messages parts, the _text/html_ filter in your _skua.conf_ file
+(which is probably in _~/.config/skua/_) requires *w3m* along with optional
 dependencies for safer network isolation: *unshare* (from *util-linux*) or
 *socksify* (from *dante-utils*).
 
@@ -99,12 +99,12 @@ fill out an email, then close the editor.
 The message review screen is shown next. You have a chance now to revise the
 email before it's sent. Press *y* to send the email if it looks good.
 
-*Note*: when using the terminal in the message view, you can summon aerc's ex
+*Note*: when using the terminal in the message view, you can summon skua's ex
 command line by using *<C-x>*. *:* is sent to the editor.
 
 # USING THE TERMINAL
 
-aerc comes with an embedded terminal, which you've already used to view and edit
+skua comes with an embedded terminal, which you've already used to view and edit
 emails. We can also use this for other purposes, such as referencing a git
 repository while reviewing a patch. From the message list, we can use the
 following keybindings to open a terminal:
@@ -121,22 +121,22 @@ following keybindings to open a terminal:
 	command and displays the result on a new terminal tab
 
 Try pressing *$* and entering _top_. You can also use the *:cd* command to
-change aerc's working directory, and the directory in which new terminals run.
+change skua's working directory, and the directory in which new terminals run.
 Use *:pwd* to see it again if you're not sure where you are.
 
 # ADDITIONAL NOTES
 
 ## COMMANDS
 
-Every keybinding is ultimately bound to an aerc command. You can also summon the
-command line by pressing *:*, then entering one of these commands. See *aerc*(1)
+Every keybinding is ultimately bound to an skua command. You can also summon the
+command line by pressing *:*, then entering one of these commands. See *skua*(1)
 or *:help* for a full list of commands.
 
 ## MESSAGE FILTERS
 
-When displaying messages in the message viewer, aerc will pipe them through a
+When displaying messages in the message viewer, skua will pipe them through a
 message filter first. This allows you to decode messages in non-plaintext
-formats, add syntax highlighting, etc. aerc ships with a few default filters:
+formats, add syntax highlighting, etc. skua ships with a few default filters:
 
 - _text/plain_ parts are piped through the _colorize_ built-in filter which
   handles URL, quotes and diff coloring.
@@ -144,9 +144,9 @@ formats, add syntax highlighting, etc. aerc ships with a few default filters:
 - _text/html_ (disabled by default) can be uncommented to pipe through the
   built-in _html_ filter.
 
-## CUSTOMIZING AERC
+## CUSTOMIZING SKUA
 
-Aerc is highly customizable. Review *aerc-config*(5) (or use *:help config*) to
+Skua is highly customizable. Review *skua-config*(5) (or use *:help config*) to
 learn more about how to add custom keybindings, install new message filters,
 change its appearance and behavior, and so on.
 

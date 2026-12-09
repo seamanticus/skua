@@ -1,12 +1,12 @@
-AERC-MAILDIR(5)
+SKUA-MAILDIR(5)
 
 # NAME
 
-aerc-maildir - maildir configuration for *aerc*(1)
+skua-maildir - maildir configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc implements the maildir format.
+skua implements the maildir format.
 
 # CONFIGURATION
 
@@ -18,11 +18,11 @@ The following maildir-specific options are available:
 *cache-headers* = _true_|_false_
 	Keep the headers needed to sort, thread and search (envelope, threading
 	ids, size, date, and the raw _From_, _To_, _Cc_, _Subject_ and _Date_)
-	in _$XDG_CACHE_HOME/aerc/maildir/<account>_, a database private to the
+	in _$XDG_CACHE_HOME/skua/maildir/<account>_, a database private to the
 	user (mode 0700). Sorting, threading and searches on those headers then
 	read no message file. A folder is loaded from the cache only when it is
 	sorted, threaded or searched. The cache is rebuilt from the messages
-	when it is missing, damaged or from another aerc version: deleting it
+	when it is missing, damaged or from another skua version: deleting it
 	is always safe.
 
 	Default: _true_
@@ -40,7 +40,7 @@ The following maildir-specific options are available:
 	*pop3-source* is also set, the command runs after the POP3 fetch.
 
 	The command runs in its own process group, so it cannot read from
-	aerc's terminal: a program that tries is stopped by the system until
+	skua's terminal: a program that tries is stopped by the system until
 	the timeout. A passphrase it needs (e.g. *gpg* in *mpop*'s
 	_passwordeval_) must come from a running agent or a graphical
 	pinentry; or use *pop3-source* with *pop3-cred-cmd*, which prompts
@@ -61,7 +61,7 @@ The following maildir-specific options are available:
 	Fetch mail from a POP3 server into the *pop3-folder* on every
 	*check-mail*, without an external program such as *mpop*(1). Messages
 	already fetched are remembered by their POP3 unique-id in
-	_$XDG_STATE_HOME/aerc/pop3/<account>/<user>@<host>:<port>.uidl_ (a
+	_$XDG_STATE_HOME/skua/pop3/<account>/<user>@<host>:<port>.uidl_ (a
 	new server or user starts afresh) and never fetched twice. A
 	message is written to disk before it is recorded, and recorded before it
 	is deleted from the server, so an interrupted fetch loses nothing.
@@ -94,13 +94,13 @@ The following maildir-specific options are available:
 
 *pop3-cred-cmd* = _<command>_
 	Command run with _sh -c_ to get the password for *pop3-source*. It runs
-	once, when aerc loads _accounts.conf_, so *check-mail* never prompts for
+	once, when skua loads _accounts.conf_, so *check-mail* never prompts for
 	a passphrase. A password in *pop3-source* takes precedence.
 
 *pop3-folder* = _<folder>_
 	Maildir folder receiving the messages fetched by *pop3-source*, named
 	as on disk (before any *folder-map*), with _/_ between levels for both
-	_maildir_ and _maildirpp_ sources. The folder must exist: aerc does not
+	_maildir_ and _maildirpp_ sources. The folder must exist: skua does not
 	create it, so a misspelt name fails instead of hiding new mail.
 
 	Default: _INBOX_
@@ -124,7 +124,7 @@ The following maildir-specific options are available:
 		Delete them once they are fetched.
 
 	_<N>d_
-		Delete them _N_ days (1 to 36500) after aerc first fetched them,
+		Delete them _N_ days (1 to 36500) after skua first fetched them,
 		e.g. _30d_.
 
 	Default: _keep_
@@ -157,7 +157,7 @@ The following maildir-specific options are available:
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5) *aerc-smtp*(5)
+*skua*(1) *skua-accounts*(5) *skua-smtp*(5)
 
 # AUTHORS
 

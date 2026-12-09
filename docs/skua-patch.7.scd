@@ -1,18 +1,18 @@
-AERC-PATCH(7)
+SKUA-PATCH(7)
 
 # NAME
 
-aerc-patch - local patch management for *aerc*(1)
+skua-patch - local patch management for *skua*(1)
 
 # SYNOPSIS
 
-*aerc* provides support for managing local patch sets. In an email-based
+*skua* provides support for managing local patch sets. In an email-based
 software development workflow, there are usually many different locally applied
 patch series for testing and reviewing. Managing the local repository can thus
-be challenging. With the local patch management system, *aerc* facilitates this
+be challenging. With the local patch management system, *skua* facilitates this
 bookkeeping process.
 
-When applying a patch set, *aerc* creates a tag for those commits. With this
+When applying a patch set, *skua* creates a tag for those commits. With this
 tag, the patch set can be tracked and later dropped if needed. Patches are
 stored in a project data structure which also keeps track of the directory where
 the repository is. Multiple code bases can be tracked by defining a separate
@@ -23,7 +23,7 @@ project for each.
 The following *:patch* sub-commands are supported:
 
 *:patch init* [*-f*] [_<project>_]
-	Creates a new project _<project>_. If _<project>_ is not defined, *aerc*
+	Creates a new project _<project>_. If _<project>_ is not defined, *skua*
 	will use the last element of the current directory path. It also
 	performs a search for a supported repository in the current directory.
 
@@ -50,7 +50,7 @@ The following *:patch* sub-commands are supported:
 	a maintainer is applying a patch set via a separate script to deal with
 	git trailers.
 
-	*aerc* will propose completions for the _<tag>_ based on the subject
+	*skua* will propose completions for the _<tag>_ based on the subject
 	lines of the selected or marked messages.
 
 	Example:
@@ -74,7 +74,7 @@ The following *:patch* sub-commands are supported:
 *:patch rebase* [_<commit-ish>_]
 	Rebases the patch data on commit _<commit-ish>_.
 
-	If the _<commit-ish>_ is omitted, *aerc* will use the base commit of
+	If the _<commit-ish>_ is omitted, *skua* will use the base commit of
 	the current project for the rebase.
 
 *:patch find* [*-f*] _<commit-hash>_
@@ -115,7 +115,7 @@ Now, there are two ways to get patches under the local patch management system:
   a new tag for the applied commits.
 
 - Use *:patch rebase*. If there are some existing local patches in the commit
-  history that should be managed by *aerc*, you can run *:patch rebase
+  history that should be managed by *skua*, you can run *:patch rebase
   <commit-ish>* and set the _<commit-ish>_ to the commit before the first patch
   that you want to include. For a *git* repository which has an upstream called
   *origin*, you would run *:patch rebase origin/master*.
@@ -139,7 +139,7 @@ and then creating a new project with
 :patch init
 ```
 
-If no name is provided to *:patch init*, *aerc* will use the last element of the
+If no name is provided to *:patch init*, *skua* will use the last element of the
 working directory path (here: _bar_).
 
 Now the patch tracking is ready for action. Go to the message list, mark a patch
@@ -174,7 +174,7 @@ To drop a patch set, use the tag that was assigned during applying:
 :patch drop fix_v2
 ```
 
-And to delete the project data in *aerc*:
+And to delete the project data in *skua*:
 
 ```
 :patch unlink bar
@@ -186,7 +186,7 @@ The supported revision control systems are currently: *git*.
 
 # SEE ALSO
 
-*aerc*(1)
+*skua*(1)
 
 # AUTHORS
 

@@ -1,29 +1,29 @@
-AERC-SENDMAIL(5)
+SKUA-SENDMAIL(5)
 
 # NAME
 
-aerc-sendmail - sendmail configuration for *aerc*(1)
+skua-sendmail - sendmail configuration for *skua*(1)
 
 # SYNOPSIS
 
-aerc can defer to sendmail for the delivery of outgoing messages.
+skua can defer to sendmail for the delivery of outgoing messages.
 
 # CONFIGURATION
 
 Basic sendmail configuration may be done interactively with the *:new-account*
 command.
 
-In _accounts.conf_ (see *aerc-accounts*(5)), the following sendmail-specific
+In _accounts.conf_ (see *skua-accounts*(5)), the following sendmail-specific
 options are available:
 
 *outgoing* = _</path/to/sendmail>_
 	This should be set to the path to the sendmail binary you wish to use,
-	which is generally _/usr/sbin/sendmail_. aerc will execute it with a list of
+	which is generally _/usr/sbin/sendmail_. skua will execute it with a list of
 	recipients on the command line and pipe the message to deliver to stdin.
 
 # SEE ALSO
 
-*aerc*(1) *aerc-accounts*(5)
+*skua*(1) *skua-accounts*(5)
 
 # AUTHORS
 
