@@ -9,7 +9,10 @@ DATE ?= $(shell date -u -d "@$(SOURCE_DATE_EPOCH)" "$(DATE_FMT)" 2>/dev/null || 
 else
 DATE ?= $(shell date "$(DATE_FMT)")
 endif
-PREFIX ?= /usr/local
+# root installs system-wide, any other user under their home; PREFIX=... overrides both.
+ifeq ($(origin PREFIX),undefined)
+PREFIX := $(if $(filter 0,$(shell id -u)),/usr/local,$(HOME)/.local)
+endif
 BINDIR ?= $(PREFIX)/bin
 SHAREDIR ?= $(PREFIX)/share/skua
 LIBEXECDIR ?= $(PREFIX)/libexec/skua
@@ -31,6 +34,9 @@ CFLAGS ?= -O2 -g
 BUILD ?= build
 
 # internal variables used for automatic rules generation with macros
+# One status line per file: $1 is the mark, $2 the path, shown relative to the prefix.
+status = printf ' [ %s ] %s\n' '$1' '$(patsubst $(DESTDIR)$(PREFIX)/%,%,$2)'
+heading = printf '\n --> %s\n\n' '$1'
 gosrc = $(shell find * -path $(BUILD) -prune -o -type f -name '*.go' -print) go.mod go.sum
 # The documentation pages, installed for :help (docs/<section>/<page>.md).
 docs = $(wildcard docs/*/*.md)
@@ -99,23 +105,41 @@ clean:
 # Dependencies are added dynamically to the "install" rule with macros
 .PHONY: install
 install:
-	@:
+	@$(call heading,done; verify with: make checkinstall)
+
+# Prints the heading before any file is installed (an order-only prerequisite of each).
+.PHONY: install-start
+install-start:
+	@$(call heading,installing to $(DESTDIR)$(PREFIX))
 
 .PHONY: checkinstall
 checkinstall:
-	$(DESTDIR)$(BINDIR)/skua -v
-	for d in $(docs); do test -e $(DESTDIR)$(SHAREDIR)/$$d || exit; done
+	@$(call heading,checking $(DESTDIR)$(BINDIR)/skua)
+	@$(DESTDIR)$(BINDIR)/skua -v
+	@$(call heading,checking docs in $(DESTDIR)$(SHAREDIR))
+	@fail=0; for d in $(docs); do \
+		if [ -e $(DESTDIR)$(SHAREDIR)/$$d ]; then \
+			printf ' [ v ] %s\n' $$d; \
+		else \
+			printf ' [ x ] %s\n' $$d; fail=1; \
+		fi; \
+	done; echo; exit $$fail
 
 .PHONY: uninstall
 uninstall:
+	@$(call heading,uninstalling from $(DESTDIR)$(PREFIX))
 	@echo $(installed) | tr ' ' '\n' | sort -ru | while read -r f; do \
-		echo rm -f $$f && rm -f $$f || exit; \
+		[ -e "$$f" ] || continue; \
+		rm -f "$$f" || exit; \
+		printf ' [ - ] %s\n' "$${f#$(DESTDIR)$(PREFIX)/}"; \
 	done
-	@echo $(dirs) | tr ' ' '\n' | sort -ru | while read -r d; do \
+	@echo $(dirs) $(DESTDIR)$(SHAREDIR)/docs $(DESTDIR)$(SHAREDIR) $(DESTDIR)$(LIBEXECDIR) | tr ' ' '\n' | sort -ru | while read -r d; do \
 		if [ -d $$d ] && ! ls -Aq1 $$d | grep -q .; then \
-			echo rmdir $$d && rmdir $$d || exit; \
+			rmdir $$d || exit; \
+			printf ' [ - ] %s/\n' "$${d#$(DESTDIR)$(PREFIX)/}"; \
 		fi; \
 	done
+	@$(call heading,done)
 
 # Generate build and install rules for one filter
 #
@@ -136,8 +160,9 @@ $1_install_dir = $$(DESTDIR)$$(LIBEXECDIR)/filters
 dirs += $$($1_install_dir)
 installed += $$($1_install_dir)/$$(notdir $1)
 
-$$($1_install_dir)/$$(notdir $1): $$($1_src) | $$($1_install_dir)
-	$$(CP) -af $$< $$@
+$$($1_install_dir)/$$(notdir $1): $$($1_src) | install-start $$($1_install_dir)
+	@$$(CP) -af $$< $$@
+	@$$(call status,+,$$@)
 
 install: $$($1_install_dir)/$$(notdir $1)
 endef
@@ -152,8 +177,9 @@ define install_file
 dirs += $3
 installed += $3/$$(notdir $1)
 
-$3/$$(notdir $1): $1 | $3
-	$$(INSTALL) -m$2 $$< $$@
+$3/$$(notdir $1): $1 | install-start $3
+	@$$(INSTALL) -m$2 $$< $$@
+	@$$(call status,+,$$@)
 
 install: $3/$$(notdir $1)
 endef
@@ -178,6 +204,6 @@ $(BUILD) $(BUILD)/filters:
 	mkdir -p $@
 
 $(sort $(dirs)):
-	mkdir -p $@
+	@mkdir -p $@
 
 .DELETE_ON_ERROR:
