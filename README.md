@@ -1,89 +1,95 @@
-# skua
-
-![logo](contrib/logo.svg)
+<div align="center">
+  <img src="docs/images/logo.png" width="160" alt="skua" />
+  <h1>skua</h1>
+  <p><strong>A fast, keyboard-driven email client for your terminal.</strong></p>
 
 [![CI](https://github.com/seamanticus/skua/actions/workflows/ci.yml/badge.svg)](https://github.com/seamanticus/skua/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/docs-seamanticus.github.io%2Fskua-blue)](https://seamanticus.github.io/skua/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
 
-skua is an email client for your terminal.
+</div>
 
-skua is a hard fork of [aerc by Robin Jarry](https://sr.ht/~rjarry/aerc/),
-itself a fork of [the original aerc](https://git.sr.ht/~sircmpwn/aerc) by
-Drew DeVault. It does not track or send patches upstream, and upstream
-support channels do not cover it. It drops the notmuch backend and adds
-OAuth2 login with encrypted token storage (`:oauth2-login`).
+skua reads, threads, searches and sends mail without leaving the terminal.
+Several accounts sit side by side in tabs, every action is a command you can
+bind to a key, and anything skua does not do itself is one pipe away: your
+editor writes the mail, your filters render it, your scripts react to it.
 
-## Usage
+## Features
 
-On its first run, skua will copy the default config files to `~/.config/skua`
-on Linux or `~/Library/Preferences/skua` on MacOS (or `$XDG_CONFIG_HOME/skua` if set)
-and show the account configuration wizard.
+**Mail, wherever it lives**
 
-If you redirect stdout to a file, logging output will be written to that file:
+- **IMAP** with IDLE push, server-side sort and threading, Gmail labels and a
+  local header cache.
+- **JMAP**, for reading and sending.
+- **Maildir and Maildir++**, with a header cache that makes sorting,
+  threading and header searches on large folders read no message file.
+- **POP3** fetching built in: TLS or STARTTLS, a crash-safe delivery order
+  that never loses or duplicates a message, and keep, delete or keep for _N_
+  days on the server.
+- **mbox** files, read-only.
+- **SMTP** and **sendmail** to send.
 
-    $ skua > log
+**Sign-in and privacy**
 
-Note that the default HTML filter additionally needs `w3m` to be installed
-along with optional `unshare` (from `util-linux`) or `socksify` (from
-`dante-utils`).
+- **OAuth2** login for Microsoft 365, Outlook.com and Gmail out of the box
+  (`:oauth2-login`, browser or device code), tokens encrypted by a command
+  you choose.
+- Passwords read once at start-up from any command (`pass`, `gpg`, a
+  keyring), never stored.
+- **PGP** signing and encryption, with system `gpg` or a built-in keyring;
+  DKIM and SPF results shown when the server provides them.
+- Caches and state kept private to your user.
 
-### Documentation
+**Reading**
 
-Read it at <https://seamanticus.github.io/skua/>, or in skua with
-`:help <topic>` (`:help tutorial` to start). The pages are the Markdown
-files in [docs/](docs/); `gmake site` builds the website into `build/site`
-with [Hugo](https://gohugo.io/), and `gmake site-serve` previews it.
+- Threaded or flat message lists, folded threads, configurable columns.
+- `:filter` and `:search` by sender, recipient, subject, date, flags, any
+  header or full text, answered from the header cache when possible.
+- Message parts rendered by filters: colorized plain text and patches,
+  HTML through `w3m`, calendar invitations, or any program of yours.
+- `:open` and `:open-link` per MIME type; accept, decline and tentatively
+  accept invitations; one-key unsubscribe from mailing lists.
 
-Integration recipes for external tools (written for upstream aerc, most apply):
+**Writing**
 
-- [wiki](https://man.sr.ht/~rjarry/aerc/)
+- Compose in your own `$EDITOR`, in an embedded terminal.
+- Templates for new messages, replies and forwards; signatures; attachments
+  by path or file picker; drafts recovered after a crash.
+- Address completion from any command, including CardDAV (`carddav-query`).
+- `mailto:` links open the composer in the running instance.
 
-## Installation
+**Working the way you do**
 
-There are no distribution packages yet; build it from source.
+- Every action is a command; key bindings per context, multi-key sequences,
+  with hints for pending keys.
+- An embedded terminal (`:term`), with `:cd` and zoxide (`:z`) to move around.
+- Hooks on new, sent, deleted and flagged mail, and on start and exit.
+- Local patch management for mailing-list development (`:patch`).
+- Stylesets for every element of the interface, nine included.
+- One instance per user, remote-controlled over IPC (`skua :command`).
 
-### From Source
+## Getting started
 
-Install the dependencies:
+Build and install from source, then start `skua`: the account wizard takes it
+from there. See [Installation](https://seamanticus.github.io/skua/getting-started/installation/)
+and the [tutorial](https://seamanticus.github.io/skua/getting-started/tutorial/).
 
-- go (>=1.27)
-- GNU make
-- a C compiler, for the `colorize` and `wrap` filters
+Inside skua, `:help <topic>` opens any page of the manual; `:help keys` lists
+the active key bindings.
 
-Then compile skua; everything is built into `build/`:
+## Documentation
 
-    $ gmake
-
-To install skua locally (no need to be root):
-
-    $ gmake install PREFIX=~/.local
-    $ mandb -q ~/.local/share/man
-
-By default, skua will install config files to directories under `/usr/local/share/skua`,
-and will search for templates and stylesets in these locations in order:
-
-- `${XDG_CONFIG_HOME:-~/.config}/skua`
-- `${XDG_DATA_HOME:-~/.local/share}/skua`
-- `/usr/local/share/skua`
-- `/usr/share/skua`
-
-At build time it is possible to add an extra location to this list and to use
-that location as the default install location for config files by setting the
-`PREFIX` option like so:
-
-    # gmake PREFIX=/custom/location
-    # gmake install PREFIX=/custom/location
-
-This will install templates, other config files and the documentation read by
-`:help` to `/custom/location/share/skua`. This extra location will have lower
-priority than the XDG locations but higher than the fixed paths.
+The manual is at <https://seamanticus.github.io/skua/>. Its pages are the
+Markdown files in [docs/](docs/), also installed for `:help`.
 
 ## Issues
 
-Report bugs and feature requests at
-[github.com/seamanticus/skua/issues](https://github.com/seamanticus/skua/issues).
+Report bugs and feature requests on
+[GitHub issues](https://github.com/seamanticus/skua/issues), and security
+vulnerabilities privately through
+[security advisories](https://github.com/seamanticus/skua/security/advisories/new).
 
-Report security vulnerabilities privately through
-[GitHub security advisories](https://github.com/seamanticus/skua/security/advisories/new),
-not in public issues.
+## Credits and license
 
-[License](LICENSE.md).
+skua is a fork of [aerc](https://aerc-mail.org/) by Drew DeVault and Robin
+Jarry. MIT license, see [LICENSE.md](LICENSE.md).

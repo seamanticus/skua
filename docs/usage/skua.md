@@ -8,7 +8,7 @@ weight: 1
 
 **skua** [**-h**] [**-v**] [**-a** _\<name>_] [**-C** _\<file>_] [**-A** _\<file>_] [**-B** _\<file>_] [**-I**] [**mailto:**_<...>_ | **mbox:**_\<file>_ | :_\<command...>_]
 
-For a guided tutorial, use **:help tutorial** from skua, or read the [tutorial]({{< relref "/usage/tutorial" >}}).
+For a guided tutorial, use **:help tutorial** from skua, or read the [tutorial]({{< relref "/getting-started/tutorial" >}}).
 
 ## Options
 
@@ -979,5 +979,5 @@ Persistent logging can be configured via the **log-file** and **log-level** sett
 - [templates]({{< relref "/configuration/templates" >}})
 - [accounts]({{< relref "/configuration/accounts" >}})
 - [binds]({{< relref "/configuration/binds" >}})
-- [tutorial]({{< relref "/usage/tutorial" >}})
+- [tutorial]({{< relref "/getting-started/tutorial" >}})
 - [patch]({{< relref "/usage/patch" >}})

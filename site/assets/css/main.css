@@ -63,7 +63,7 @@ tbody tr:nth-child(even) { background: var(--surface); }
 
 /* Site chrome */
 header.site, footer.site { color: var(--muted); font-size: 0.85rem; }
-header.site { margin-bottom: 3rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 1rem; }
+header.site { margin-bottom: 3rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; }
 header.site > a { color: var(--text); text-decoration: none; font-weight: 700; letter-spacing: 0.02em; margin-right: auto; }
 footer.site { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 footer.site a { color: inherit; }
@@ -137,3 +137,14 @@ footer.site a { color: inherit; }
 .chroma .c, .chroma .c1, .chroma .cm { color: var(--muted); font-style: italic; }
 .chroma .k, .chroma .kd, .chroma .nt { color: var(--link); }
 .chroma .s, .chroma .s1, .chroma .s2 { color: var(--sw2); }
+
+/* Copy button of code blocks, revealed on hover and keyboard focus. */
+main pre { position: relative; }
+.copy { position: absolute; top: 0.4em; right: 0.4em; padding: 0.15em 0.6em; font: inherit; font-size: 0.75rem; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+main pre:hover .copy, .copy:focus-visible { opacity: 1; }
+.copy:hover { color: var(--text); }
+@media (hover: none) { .copy { opacity: 1; } }
+
+/* Site header: logo and name. */
+header.site .brand { display: inline-flex; align-items: center; gap: 0.5em; font-weight: 700; text-decoration: none; color: var(--text); }
+header.site .brand img { width: 1.8em; height: auto; }

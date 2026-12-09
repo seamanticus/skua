@@ -23,7 +23,7 @@
 </head>
 <body>
   <header class="site">
-    <a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <a class="brand" href="{{ site.Home.RelPermalink }}"><img src="{{ "images/logo.png" | relURL }}" alt="">{{ site.Title }}</a>
     {{ partial "appearance.html" . }}
   </header>
   <div class="layout">
@@ -38,6 +38,7 @@
   {{ with resources.Get "js/appearance.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
   {{ end }}
+  {{ with resources.Get "js/copy.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
   {{ with resources.Get "js/toc.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>{{ end }}
 </body>
 </html>
