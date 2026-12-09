@@ -38,22 +38,7 @@ func (Reload) Description() string {
 }
 
 func (r *Reload) CompleteStyle(s string) []string {
-	var files []string
-	for _, dir := range config.Ui().ThemeDirs {
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			log.Debugf("could not read directory '%s': %v", dir,
-				err)
-			continue
-		}
-		for _, e := range entries {
-			if e.IsDir() {
-				continue
-			}
-			files = append(files, e.Name())
-		}
-	}
-	return FilterList(files, s, nil)
+	return FilterList(themeIDs(), s, nil)
 }
 
 func (Reload) Context() CommandContext {
@@ -91,20 +76,35 @@ func (r Reload) Execute(args []string) error {
 	}
 
 	if r.Style != "" {
-		config.Ui().ClearCache()
-		config.Ui().ThemeName = r.Style
-		err := config.Ui().LoadStyle()
-		if err != nil {
+		if err := loadTheme(r.Style); err != nil {
 			return err
 		}
 		app.PushSuccess("Theme: " + r.Style)
 		reconfigure = true
 	}
 
-	if !reconfigure {
-		return nil
+	if reconfigure {
+		reconfigureViews()
 	}
+	return nil
+}
 
+// loadTheme makes name the theme of every view; widgets pick it up at their
+// next draw.
+func loadTheme(name string) error {
+	config.Ui().ClearCache()
+	config.Ui().ThemeName = name
+	if err := config.Ui().LoadStyle(); err != nil {
+		return err
+	}
+	ui.Invalidate()
+	return nil
+}
+
+// reconfigureViews rebuilds what a configuration change can alter: account
+// views and their message stores, message viewers (whose filters run again)
+// and composers.
+func reconfigureViews() {
 	// reload account views and message stores
 	for _, name := range app.AccountNames() {
 
@@ -163,8 +163,6 @@ func (r Reload) Execute(args []string) error {
 		}
 		_ = c.SwitchAccount(c.Account())
 	})
-
-	return nil
 }
 
 func adjustDirlist(d app.DirectoryLister, wantTree bool) app.DirectoryLister {

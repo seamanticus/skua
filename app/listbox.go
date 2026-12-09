@@ -2,6 +2,7 @@ package app
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"sync"
 
@@ -27,6 +28,7 @@ type ListBox struct {
 	uiConfig    *config.UIConfig
 	textFilter  func([]string, string) []string
 	cb          func(string)
+	onMove      func(string)
 }
 
 func NewListBox(title string, lines []string, uiConfig *config.UIConfig, cb func(string)) *ListBox {
@@ -57,6 +59,24 @@ func NewListBox(title string, lines []string, uiConfig *config.UIConfig, cb func
 
 func (lb *ListBox) SetTextFilter(fn func([]string, string) []string) *ListBox {
 	lb.textFilter = fn
+	return lb
+}
+
+// OnMove sets a function called with the highlighted line each time it
+// changes, by moving or by filtering; with "" when no line matches.
+func (lb *ListBox) OnMove(fn func(string)) *ListBox {
+	lb.onMove = fn
+	return lb
+}
+
+// Select highlights line, if the list has it.
+func (lb *ListBox) Select(line string) *ListBox {
+	for i, l := range lb.filtered() {
+		if l == line {
+			lb.selected, lb.cursorPos, lb.showCursor = l, i, true
+			break
+		}
+	}
 	return lb
 }
 
@@ -222,8 +242,9 @@ func (lb *ListBox) drawBox(ctx *ui.Context) {
 }
 
 func (lb *ListBox) drawScrollbar(ctx *ui.Context) {
-	gutterStyle := vaxis.Style{}
-	pillStyle := vaxis.Style{Attribute: vaxis.AttrReverse}
+	gutterStyle := lb.uiConfig.GetStyle(config.STYLE_DEFAULT)
+	pillStyle := gutterStyle
+	pillStyle.Attribute |= vaxis.AttrReverse
 
 	// gutter
 	h := ctx.Height()
@@ -240,6 +261,26 @@ func (lb *ListBox) Invalidate() {
 }
 
 func (lb *ListBox) Event(event vaxis.Event) bool {
+	if lb.onMove == nil {
+		return lb.event(event)
+	}
+	before := lb.selected
+	handled := lb.event(event)
+	// Filtering changes the highlighted line only at the next Draw: settle
+	// it now so the hook sees the line that will be shown.
+	if list := lb.filtered(); !slices.Contains(list, lb.selected) {
+		lb.selected = ""
+		if len(list) > 0 {
+			lb.moveCursor(0)
+		}
+	}
+	if lb.selected != before {
+		lb.onMove(lb.selected)
+	}
+	return handled
+}
+
+func (lb *ListBox) event(event vaxis.Event) bool {
 	showFilter := lb.showFilterField()
 	if key, ok := event.(vaxis.Key); ok {
 		switch {

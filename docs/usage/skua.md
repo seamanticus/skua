@@ -341,6 +341,18 @@ Sending the **SIGHUP** signal to the **skua** process will cause **:reload** to 
 
 Repeats skua's previously executed command when you last pressed **:**.
 
+#### :theme
+
+**:theme** [_\<name>_]
+
+Without a name, opens a bar on the right listing every theme, built in or found in **theme-dirs**, by name and whether it is dark or light. The interface takes the highlighted theme as you move through the list, so each one is previewed in place; typing filters the list. **\<Enter>** keeps the highlighted theme, **\<Esc>** goes back to the theme you had.
+
+With a name, switches to that theme directly; **\<Tab>** completes the names.
+
+Either way, the chosen theme is written to the **theme** option in the **[ui]** section of _skua.conf_: an existing **theme** line there is replaced, otherwise one is added. The rest of the file is kept as written. Messages that are open are filtered again, so the message bodies take the new colours too.
+
+The preview changes the colours skua draws itself. A theme set for an account in a **[ui:account=...]** section still wins in that account, and programs in an embedded terminal, such as the editor or **:term**, keep the terminal's own colours.
+
 #### :suspend
 
 **:suspend**
